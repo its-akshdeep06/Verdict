@@ -158,7 +158,7 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 | Path | Responsibility |
 | --- | --- |
-| `src/components/ui/BrandMark.tsx` | Rounded architectural SVG monogram (`BrandLogoMark`) with subtle hover tilt and `BrandMark` wordmark lockup. |
+| `src/components/ui/BrandMark.tsx` | Rounded architectural balance-scale (weighing scales) SVG logo (`BrandLogoMark`) with vermilion fulcrum & gentle beam-tilt hover animation, plus `BrandMark` wordmark lockup. |
 | `src/components/ui/Primitives.tsx` | Core controls & displays: `Button`, `ButtonLink`, `IconButton` (with sheen & lift hover), `Input`, `Textarea`, `Select`, `Card`, `StatCard` (animated top accent bar), `SectionHeader`, `StatusBadge` (pill with live pulse for active states), `ProgressBar`, `Countdown`, and `LinkField`. |
 | `src/components/ui/Motion.tsx` | Motion primitives: `PageTransition`, `ScrollReveal` (directional), `ScrollProgressBar`, `ParallaxDocket`, `StaggerGroup`, `StaggerItem`, `AnimatedMetric` (count-up on view), and mandatory `FooterCurtain`. |
 | `src/components/ui/Overlays.tsx` | Accessible keyboard-dismissible `Modal`, `ConfirmDialog`, and slide-over `Drawer` with smooth curved corners. |
@@ -191,3 +191,4 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 | 2026-12-23 | Added smooth curved radii (`rounded-lg`/`rounded-xl`/`rounded-2xl`/`rounded-full`) across all components and pages, hover/micro-interaction utilities (`.editorial-link`, `.lift-card`, `.lift-card-subtle`, `.btn-sheen`, marquee, seal pulse), scroll progress bar, parallax hero docket, staggered grid reveals, and animated metric counters. |
 | 2026-12-23 | Removed raw judge scoring previews from the landing page hero and `#transparency` section; replaced with interactive 4-stage Chamber Flow hero console and 4-chapter Chamber Architecture explorer in `LandingInsightsShowcase.tsx`. |
 | 2026-12-23 | Added full folder/file inventory and mandatory update rule to `AGENTS.md`, plus GitHub-ready `.gitignore`, `.env.example`, and `README.md`. |
+| 2026-12-23 | Replaced the VERDICT V-monogram logo in `src/components/ui/BrandMark.tsx` with a geometric balance-scale (weighing scales) icon featuring a vermilion fulcrum and subtle beam-tilt hover animation. |
