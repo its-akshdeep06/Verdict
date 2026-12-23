@@ -4,7 +4,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { FileText, RefreshCw, RotateCcw, Search, ShieldAlert } from "lucide-react";
 import { WorkspaceShell } from "@/components/layout/WorkspaceShell";
 import { PageTransition } from "@/components/ui/Motion";
-import { Button, Card, Input, StatusBadge, Textarea } from "@/components/ui/Primitives";
+import { Button, ButtonLink, Card, Input, StatusBadge, Textarea } from "@/components/ui/Primitives";
 import { DataTable, EmptyState, NoEventSelected } from "@/components/ui/DataDisplay";
 import { Drawer, Modal } from "@/components/ui/Overlays";
 import { useVerdict } from "@/context/VerdictContext";

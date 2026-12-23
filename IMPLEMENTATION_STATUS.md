@@ -129,3 +129,13 @@ Last audited: 2026-12-23
 - Draft and final validation are separate: draft saves may be incomplete, while final submissions require every criterion score, all required written rationales, and an overall summary. Submitted evaluations are read-only.
 - Added conflict-of-interest declaration and recusal from the assigned dossier. The UI does not expose any other judge's evaluation.
 - The judge review UI uses only the assigned-dossier endpoint. No migration, remote database change, push, or deployment was performed.
+
+## Judge evaluation and private receipt recovery (2026-12-23)
+
+- Replaced the judge Review Chamber dashboard with the assigned-dossiers API; only the current judge's own assignments and statuses are displayed.
+- Added the assigned dossier workspace with the full judge-visible project brief and confirmed supporting files via signed downloads.
+- Draft evaluation saving and final evaluation submission use separate API operations. Drafts may be incomplete and may be saved before the official judging window; final submission requires every criterion score, required comments, and an overall summary, and is enabled only while the judging window is open.
+- Weighted score preview normalizes each criterion score to its max score before applying the configured percentage weight. Closed judging windows disable both draft edits and final submission; server-side schedule/extension checks remain authoritative.
+- Conflict declaration records a reason and recuses the judge from that assignment. Submitted evaluations are locked and displayed read-only.
+- Replaced judge Insights mock-state dependencies with the own-evaluations API. It shows only the current judge's own criterion scores/comments, summary, and receipt timestamps, never peer statistics or evaluations, even after reveal.
+- No remote database change, migration, push, or deployment was performed.
