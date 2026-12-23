@@ -384,7 +384,6 @@ export const judgeApi = {
           title: string;
           tagline: string;
           trackId: string | null;
-          teamName: string;
         } | null;
       }>;
       hasOpenTieBreakAssignment: boolean;
@@ -402,7 +401,6 @@ export const judgeApi = {
         solution: string;
         tech_stack: string[] | null;
       };
-      teamName: string;
       files: Array<Record<string, unknown>>;
       rubricVersionId: string | null;
       rubric: Array<{

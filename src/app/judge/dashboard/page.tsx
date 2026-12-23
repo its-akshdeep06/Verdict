@@ -125,7 +125,7 @@ export default function JudgeDashboardPage() {
                         <span className="font-mono text-[9px] uppercase text-ash">{windowLabel}</span>
                       </div>
                       <p className="font-editorial text-xl font-semibold text-ink truncate">{submission?.title ?? "Assigned project"}</p>
-                      <p className="text-xs text-umber">{submission?.teamName ?? "Team details"} · {submission?.tagline ?? "Project submission"}</p>
+                      <p className="text-xs text-umber">{submission?.tagline ?? "Project submission"}</p>
                     </div>
                     {submission ? (
                       <ButtonLink href={"/judge/review/" + encodeURIComponent(submission.id)} size="sm" variant="secondary">

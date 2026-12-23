@@ -19,7 +19,7 @@ export async function GET(
           .single(),
         supabase
           .from("submission_files")
-          .select("id, original_filename, mime_type, size_bytes, category, upload_status, created_at")
+          .select("id, mime_type, size_bytes, category, upload_status, created_at")
           .eq("submission_id", submissionId)
           .eq("upload_status", "confirmed"),
         supabase
@@ -47,7 +47,7 @@ export async function GET(
     const activeRubricVersionId =
       ownEval?.rubric_version_id ?? rubricVersions?.[0]?.id ?? null;
 
-    const [{ data: criteria }, { data: scores }, { data: team }] = await Promise.all([
+    const [{ data: criteria }, { data: scores }] = await Promise.all([
       activeRubricVersionId
         ? supabase
             .from("rubric_criteria")
@@ -61,11 +61,6 @@ export async function GET(
             .select("criterion_id, score, comment")
             .eq("evaluation_id", ownEval.id)
         : Promise.resolve({ data: [] }),
-      supabase
-        .from("teams")
-        .select("id, name, track_id")
-        .eq("id", submission.team_id)
-        .maybeSingle(),
     ]);
 
     const judgingWindow = schedule
@@ -98,7 +93,6 @@ export async function GET(
       assignment,
       judgingWindow,
       submission,
-      teamName: team?.name ?? "Team",
       files: files ?? [],
       rubricVersionId: activeRubricVersionId,
       rubric: criteria ?? [],

@@ -37,17 +37,11 @@ export async function GET(
     const { data: submissions } = subIds.length
       ? await ctx.supabase
           .from("submissions")
-          .select("id, docket_id, title, tagline, track_id, team_id, status")
+          .select("id, docket_id, title, tagline, track_id, status")
           .in("id", subIds)
       : { data: [] };
 
-    const teamIds = Array.from(new Set((submissions ?? []).map((s) => s.team_id)));
-    const { data: teams } = teamIds.length
-      ? await ctx.supabase.from("teams").select("id, name").in("id", teamIds)
-      : { data: [] };
-
     const subMap = new Map((submissions ?? []).map((s) => [s.id, s]));
-    const teamMap = new Map((teams ?? []).map((t) => [t.id, t.name]));
 
     const scheduleDates = schedule
       ? {
@@ -91,7 +85,6 @@ export async function GET(
                 title: sub.title,
                 tagline: sub.tagline,
                 trackId: sub.track_id,
-                teamName: teamMap.get(sub.team_id) ?? "Assigned Team",
               }
             : null,
         };
