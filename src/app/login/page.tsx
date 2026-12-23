@@ -24,7 +24,8 @@ export default function LoginPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const requestedRedirect = new URLSearchParams(window.location.search).get("redirect");
+    const searchParams = new URLSearchParams(window.location.search);
+    const requestedRedirect = searchParams.get("redirect") ?? searchParams.get("next");
     const postAuthRedirect = requestedRedirect?.startsWith("/") && !requestedRedirect.startsWith("//") ? requestedRedirect : null;
     const nextErrors: { email?: string; password?: string } = {};
     if (!isValidEmail(email)) {
@@ -40,8 +41,19 @@ export default function LoginPage() {
 
     setErrors({});
     setLoading(true);
-    const res = await login(email, password);
-    setLoading(false);
+    let res;
+    try {
+      res = await login(email, password);
+    } catch (error) {
+      setErrors({
+        form: error instanceof Error
+          ? error.message
+          : "Sign-in failed unexpectedly. Please try again.",
+      });
+      return;
+    } finally {
+      setLoading(false);
+    }
     if (!res.ok || !res.role) {
       setErrors({ form: res.error ?? "Unable to sign in. Check your credentials." });
       return;
