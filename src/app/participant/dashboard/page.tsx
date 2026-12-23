@@ -224,9 +224,9 @@ export default function ParticipantDashboardPage() {
       }
     : !submission
     ? {
-        title: "Start your project submission",
-        desc: "Walk through the project submission form. Save drafts anytime before the cutoff.",
-        cta: "Start Submission",
+        title: "Prepare your project submission",
+        desc: "Complete the five-step form during the scheduled submission window and save progress until the cutoff.",
+        cta: "View Submission Window",
         href: "/participant/submission",
       }
     : submission.status === "Draft" || submission.status === "Reopened"
@@ -329,11 +329,11 @@ export default function ParticipantDashboardPage() {
                 <p className="text-xs text-umber">
                   {submission
                     ? `${submission.docketId} · Updated ${formatDateTime(submission.updatedAt, selectedEvent.timezone).split(" (")[0]}`
-                    : "Begin the five-step submission wizard."}
+                    : "The five-step wizard becomes available when submissions open."}
                 </p>
               </div>
               <span className="mt-4 inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-[0.1em] text-ink">
-                {submission ? "Open project" : "Start Submission"} <ArrowRight className="h-3 w-3" />
+                {submission ? "Open project" : "View Window"} <ArrowRight className="h-3 w-3" />
               </span>
             </Card>
           </Link>
