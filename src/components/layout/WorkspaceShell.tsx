@@ -18,6 +18,7 @@ import {
   ListChecks,
   LogOut,
   Menu,
+  Plus,
   Scale,
   Settings2,
   ShieldCheck,
@@ -61,6 +62,7 @@ function getNavForRole(role: UserRole, eventSlug?: string): NavItem[] {
   }
   return [
     { href: "/organizer/dashboard", label: "Dashboard", icon: LayoutDashboard },
+    { href: "/organizer/events/new", label: "Create Event", icon: Plus },
     { href: "/organizer/event", label: "Event Setup", icon: Settings2 },
     { href: "/organizer/teams", label: "Teams & Participants", icon: Users },
     { href: "/organizer/organizers", label: "Organizer Management", icon: ShieldCheck },

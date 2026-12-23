@@ -107,6 +107,14 @@ export const authApi = {
 
 /* ---------------- PUBLIC EVENTS & INVITES ---------------- */
 export const eventsApi = {
+  create: (payload: {
+    name: string; tagline: string; description: string; organizerOrg: string; contactEmail: string;
+    location: string; format: "Online" | "Hybrid" | "In-Person"; timezone: string; eligibility: string;
+    schedule: Record<string, string>; tracks: Array<{ name: string; description: string; position: number }>;
+    rules: { soloAllowed: boolean; minTeamSize: number; maxTeamSize: number; judgesRequiredPerProject: number; scoreScaleMax: number };
+  }) => apiFetch<{ event: { id: string; slug: string; docketCode: string; name: string; status: string } }>(
+    "/api/v1/events", { method: "POST", body: JSON.stringify(payload) }
+  ),
   list: () =>
     apiFetch<{
       events: Array<{
