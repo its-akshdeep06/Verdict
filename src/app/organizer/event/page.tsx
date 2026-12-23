@@ -488,6 +488,7 @@ function OrganizerEventSetupForm({
               type="button"
               role="tab"
               aria-selected={tab === item.id}
+              aria-label={item.label}
               onClick={() => switchTab(item.id)}
               className={cn(
                 "px-4 py-3 text-xs font-semibold whitespace-nowrap border-b-2 transition-colors cursor-pointer",
