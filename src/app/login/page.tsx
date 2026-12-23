@@ -54,12 +54,24 @@ export default function LoginPage() {
     } finally {
       setLoading(false);
     }
-    if (!res.ok || !res.role) {
+    if (!res.ok) {
       setErrors({ form: res.error ?? "Unable to sign in. Check your credentials." });
       return;
     }
+    if (!res.role) {
+      pushToast(
+        "Signed in",
+        "Your account is active. Join a public event or accept an invitation to access a workspace.",
+        "success"
+      );
+      router.push("/events");
+      return;
+    }
     pushToast("Signed in", `Entering ${getWorkspaceName(res.role)}`, "success");
-    router.push(postAuthRedirect ?? getHomeRouteForRole(res.role));
+    const roleRedirect = postAuthRedirect?.startsWith(`/${res.role}/`)
+      ? postAuthRedirect
+      : null;
+    router.push(roleRedirect ?? getHomeRouteForRole(res.role));
   };
 
   return (

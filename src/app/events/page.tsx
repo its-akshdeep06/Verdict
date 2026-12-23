@@ -14,9 +14,10 @@ import { cn } from "@/lib/formatters";
 type EventFilter = "all" | "active" | "upcoming" | "published";
 
 export default function ExploreEventsPage() {
-  const { events, loadingEvents, backendError } = useVerdict();
+  const { events, loadingEvents, backendError, currentUser } = useVerdict();
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<EventFilter>("all");
+  const accessNotice = Boolean(currentUser && currentUser.memberships.length === 0);
 
   const filtered = useMemo(() => {
     return events.filter((evt) => {
@@ -69,6 +70,11 @@ export default function ExploreEventsPage() {
         </div>
 
         <div className="max-w-[1360px] mx-auto px-5 sm:px-8 py-10 sm:py-14 space-y-8">
+          {accessNotice && (
+            <div role="status" className="rounded-xl border border-stone-strong bg-paper-soft px-5 py-4 text-sm text-umber">
+              You are signed in, but this account does not have an active membership for that workspace. Join an open event or accept an event invitation to continue.
+            </div>
+          )}
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-stone">
             <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filter events">
               {filterOptions.map((opt) => (
@@ -100,8 +106,12 @@ export default function ExploreEventsPage() {
             <EmptyState title="Event listings are unavailable" description={backendError} />
           ) : filtered.length === 0 ? (
             <EmptyState
-              title="No matching events"
-              description="Try clearing your search or switching the event filter."
+              title={events.length === 0 ? "No events are available yet" : "No matching events"}
+              description={
+                events.length === 0
+                  ? "Your account can sign in now. When an organizer publishes an event or sends you an invitation, you can join it here."
+                  : "Try clearing your search or switching the event filter."
+              }
               action={
                 <button
                   type="button"

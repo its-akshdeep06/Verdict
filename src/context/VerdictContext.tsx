@@ -263,11 +263,13 @@ export function VerdictProvider({ children }: { children: React.ReactNode }) {
       if (!sessionRestored) {
         return { ok: false, error: "Credentials accepted, but session restoration failed. Please try again." };
       }
+      if (res.data.memberships.length === 0) {
+        return { ok: true };
+      }
       const firstRole =
         (selectedEvent &&
           res.data.memberships.find((m) => m.eventId === selectedEvent.id)?.role) ||
-        res.data.memberships[0]?.role ||
-        "participant";
+        res.data.memberships[0]?.role;
       return { ok: true, role: firstRole };
     },
     [refreshSession, selectedEvent]
