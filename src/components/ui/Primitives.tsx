@@ -6,8 +6,8 @@ import { ExternalLink, Loader2, ShieldAlert } from "lucide-react";
 import { cn, getCountdownParts, safeExternalHref } from "@/lib/formatters";
 
 /* ---------------- BUTTON ---------------- */
-export type ButtonVariant = "primary" | "secondary" | "accent" | "ghost" | "danger" | "outlineLight";
-export type ButtonSize = "sm" | "md" | "lg";
+type ButtonVariant = "primary" | "secondary" | "accent" | "ghost" | "danger" | "outlineLight";
+type ButtonSize = "sm" | "md" | "lg";
 
 const buttonBase =
   "group btn-sheen inline-flex items-center justify-center gap-2 font-medium tracking-[-0.01em] transition-all duration-200 ease-out select-none cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed hover:-translate-y-[1px] active:translate-y-[1px] active:scale-[0.985] rounded-lg";
@@ -33,7 +33,7 @@ const buttonSizes: Record<ButtonSize, string> = {
   lg: "text-sm px-6 py-3 min-h-[48px]",
 };
 
-export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: ButtonVariant;
   size?: ButtonSize;
   loading?: boolean;
@@ -62,7 +62,7 @@ export function Button({
   );
 }
 
-export interface ButtonLinkProps extends React.ComponentProps<typeof Link> {
+interface ButtonLinkProps extends React.ComponentProps<typeof Link> {
   variant?: ButtonVariant;
   size?: ButtonSize;
 }
@@ -84,41 +84,11 @@ export function ButtonLink({
   );
 }
 
-export interface IconButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  label: string;
-  size?: "sm" | "md";
-}
-
-export function IconButton({
-  label,
-  size = "md",
-  className,
-  children,
-  type = "button",
-  ...rest
-}: IconButtonProps) {
-  return (
-    <button
-      type={type}
-      aria-label={label}
-      title={label}
-      className={cn(
-        "inline-flex items-center justify-center rounded-lg border border-transparent text-umber hover:text-ink hover:bg-bone/80 hover:border-stone transition-all duration-150 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed active:scale-95",
-        size === "sm" ? "h-8 w-8" : "h-9 w-9",
-        className
-      )}
-      {...rest}
-    >
-      {children}
-    </button>
-  );
-}
-
 /* ---------------- FORM CONTROLS ---------------- */
 const fieldBase =
   "w-full bg-ivory border border-stone-strong text-ink placeholder:text-ash/70 rounded-lg px-3.5 py-2.5 text-sm transition-all duration-150 hover:border-umber/60 focus:outline-none focus:border-ink focus:ring-2 focus:ring-ink/10 disabled:bg-bone disabled:text-ash";
 
-export interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
+interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
   label?: string;
   error?: string;
   hint?: string;
@@ -155,7 +125,7 @@ export function Input({ label, error, hint, id, className, ...rest }: InputProps
   );
 }
 
-export interface TextareaProps extends React.TextareaHTMLAttributes<HTMLTextAreaElement> {
+interface TextareaProps extends React.TextareaHTMLAttributes<HTMLTextAreaElement> {
   label?: string;
   error?: string;
   hint?: string;
@@ -193,7 +163,7 @@ export function Textarea({ label, error, hint, id, className, ...rest }: Textare
   );
 }
 
-export interface SelectProps extends React.SelectHTMLAttributes<HTMLSelectElement> {
+interface SelectProps extends React.SelectHTMLAttributes<HTMLSelectElement> {
   label?: string;
   error?: string;
   hint?: string;
@@ -301,64 +271,6 @@ export function StatCard({
 
   if (href) return <Link href={href} className="block">{inner}</Link>;
   return inner;
-}
-
-export function SectionHeader({
-  eyebrow,
-  title,
-  description,
-  action,
-  tone = "dark",
-  className,
-}: {
-  eyebrow?: string;
-  title: string;
-  description?: string;
-  action?: React.ReactNode;
-  tone?: "dark" | "light";
-  className?: string;
-}) {
-  return (
-    <div
-      className={cn(
-        "flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b pb-5",
-        tone === "light" ? "border-chamber-rule" : "border-stone",
-        className
-      )}
-    >
-      <div className="space-y-1.5 max-w-2xl">
-        {eyebrow && (
-          <p
-            className={cn(
-              "font-mono text-[11px] uppercase tracking-[0.16em]",
-              tone === "light" ? "text-brass-bright" : "text-vermilion"
-            )}
-          >
-            {eyebrow}
-          </p>
-        )}
-        <h2
-          className={cn(
-            "font-editorial text-2xl sm:text-3xl font-semibold tracking-[-0.025em] leading-[1.15]",
-            tone === "light" ? "text-paper" : "text-ink"
-          )}
-        >
-          {title}
-        </h2>
-        {description && (
-          <p
-            className={cn(
-              "text-sm leading-relaxed",
-              tone === "light" ? "text-stone" : "text-umber"
-            )}
-          >
-            {description}
-          </p>
-        )}
-      </div>
-      {action && <div className="shrink-0 flex items-center gap-2.5">{action}</div>}
-    </div>
-  );
 }
 
 /* ---------------- STATUS BADGE ---------------- */

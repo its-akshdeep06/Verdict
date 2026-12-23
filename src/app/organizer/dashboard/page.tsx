@@ -120,15 +120,15 @@ export default function OrganizerDashboardPage() {
 
   if (!hydrated) {
     return (
-      <WorkspaceShell requiredRole="organizer" pageTitle="Command Dashboard" breadcrumb="Command Hall">
-        <div className="py-16 text-center text-sm text-ash">Loading Command Hall…</div>
+      <WorkspaceShell requiredRole="organizer" pageTitle="Organizer Dashboard" breadcrumb="Organizer Workspace">
+        <div className="py-16 text-center text-sm text-ash">Loading Organizer Workspace…</div>
       </WorkspaceShell>
     );
   }
 
   if (!selectedEvent || !currentUser) {
     return (
-      <WorkspaceShell requiredRole="organizer" pageTitle="Command Dashboard" breadcrumb="Command Hall">
+      <WorkspaceShell requiredRole="organizer" pageTitle="Organizer Dashboard" breadcrumb="Organizer Workspace">
         <NoEventSelected />
       </WorkspaceShell>
     );
@@ -136,7 +136,7 @@ export default function OrganizerDashboardPage() {
 
   if (loading) {
     return (
-      <WorkspaceShell requiredRole="organizer" pageTitle="Command Dashboard" breadcrumb={"Command Hall · " + selectedEvent.name}>
+      <WorkspaceShell requiredRole="organizer" pageTitle="Organizer Dashboard" breadcrumb={"Organizer Workspace · " + selectedEvent.name}>
         <div className="py-16 text-center text-sm text-ash">Loading operational counts and audit activity…</div>
       </WorkspaceShell>
     );
@@ -144,7 +144,7 @@ export default function OrganizerDashboardPage() {
 
   if (!dashboard) {
     return (
-      <WorkspaceShell requiredRole="organizer" pageTitle="Command Dashboard" breadcrumb={"Command Hall · " + selectedEvent.name}>
+      <WorkspaceShell requiredRole="organizer" pageTitle="Organizer Dashboard" breadcrumb={"Organizer Workspace · " + selectedEvent.name}>
         <EmptyState title="Organizer dashboard unavailable" description={loadError ?? "Unable to load this event's operational dashboard."} />
       </WorkspaceShell>
     );
@@ -170,7 +170,7 @@ export default function OrganizerDashboardPage() {
   if (counts.evaluationsPending > 0) {
     tasks.push({
       label: counts.evaluationsPending + " evaluation(s) pending",
-      detail: "Track operational completion across assigned dossiers. Individual scores remain concealed until reveal.",
+      detail: "Track progress across assigned projects. Individual scores remain concealed until reveal.",
       href: "/organizer/judging",
     });
   }
@@ -213,8 +213,8 @@ export default function OrganizerDashboardPage() {
   return (
     <WorkspaceShell
       requiredRole="organizer"
-      pageTitle="Command Dashboard"
-      breadcrumb={"Command Hall · " + selectedEvent.name}
+      pageTitle="Organizer Dashboard"
+      breadcrumb={"Organizer Workspace · " + selectedEvent.name}
     >
       <PageTransition className="space-y-6">
         <Card className="p-6 border-t-[3px] border-t-vermilion bg-ivory">
@@ -408,7 +408,7 @@ export default function OrganizerDashboardPage() {
           open={annOpen}
           onClose={() => setAnnOpen(false)}
           title="Post Event Announcement"
-          description="Announcements appear on participant Mission Scrolls dashboards."
+          description="Announcements appear on participant dashboards."
           size="sm"
         >
           <form onSubmit={handlePostAnnouncement} className="space-y-4">

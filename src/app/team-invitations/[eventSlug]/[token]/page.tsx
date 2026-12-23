@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { ArrowRight, MailCheck, ShieldCheck } from "lucide-react";
 import { PublicShell } from "@/components/layout/PublicShell";

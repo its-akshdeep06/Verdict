@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -152,15 +152,15 @@ export default function ParticipantDashboardPage() {
 
   if (!hydrated) {
     return (
-      <WorkspaceShell requiredRole="participant" pageTitle="Mission Dashboard" breadcrumb="Mission Scrolls">
-        <div className="py-16 text-center text-sm text-ash">Loading Mission Scrolls…</div>
+      <WorkspaceShell requiredRole="participant" pageTitle="Mission Dashboard" breadcrumb="Participant Workspace">
+        <div className="py-16 text-center text-sm text-ash">Loading Participant Workspace…</div>
       </WorkspaceShell>
     );
   }
 
   if (!selectedEvent || !currentUser) {
     return (
-      <WorkspaceShell requiredRole="participant" pageTitle="Mission Dashboard" breadcrumb="Mission Scrolls">
+      <WorkspaceShell requiredRole="participant" pageTitle="Mission Dashboard" breadcrumb="Participant Workspace">
         <NoEventSelected />
       </WorkspaceShell>
     );
@@ -168,7 +168,7 @@ export default function ParticipantDashboardPage() {
 
   if (loading) {
     return (
-      <WorkspaceShell requiredRole="participant" pageTitle="Mission Dashboard" breadcrumb={"Mission Scrolls · " + selectedEvent.name}>
+      <WorkspaceShell requiredRole="participant" pageTitle="Mission Dashboard" breadcrumb={"Participant Workspace · " + selectedEvent.name}>
         <div className="py-16 text-center text-sm text-ash">Loading your team and submission…</div>
       </WorkspaceShell>
     );
@@ -176,7 +176,7 @@ export default function ParticipantDashboardPage() {
 
   if (!dashboard) {
     return (
-      <WorkspaceShell requiredRole="participant" pageTitle="Mission Dashboard" breadcrumb={"Mission Scrolls · " + selectedEvent.name}>
+      <WorkspaceShell requiredRole="participant" pageTitle="Mission Dashboard" breadcrumb={"Participant Workspace · " + selectedEvent.name}>
         <EmptyState title="Mission data unavailable" description={loadError ?? "Unable to load this event's participant data."} />
       </WorkspaceShell>
     );
@@ -218,14 +218,14 @@ export default function ParticipantDashboardPage() {
   const nextAction = !team
     ? {
         title: "Form or join your team",
-        desc: "You need an active team (solo allowed if permitted by event rules) before starting a project dossier.",
+        desc: "You need an active team (solo allowed if permitted by event rules) before starting a project submission.",
         cta: "Open My Team",
         href: "/participant/team",
       }
     : !submission
     ? {
         title: "Start your project submission",
-        desc: "Walk through the calm five-step Mission Scroll wizard. Save drafts anytime before the cutoff.",
+        desc: "Walk through the project submission form. Save drafts anytime before the cutoff.",
         cta: "Start Submission",
         href: "/participant/submission",
       }
@@ -244,7 +244,7 @@ export default function ParticipantDashboardPage() {
       }
     : {
         title: "Submission locked — check receipt",
-        desc: `Your dossier (${submission.docketId}) is safely recorded for independent judging.`,
+        desc: `Your submission (${submission.docketId}) is safely recorded for independent judging.`,
         cta: "View Receipt",
         href: "/participant/submission/status",
       };
@@ -253,7 +253,7 @@ export default function ParticipantDashboardPage() {
     <WorkspaceShell
       requiredRole="participant"
       pageTitle="Mission Dashboard"
-      breadcrumb={`Mission Scrolls · ${selectedEvent.name}`}
+      breadcrumb={`Participant Workspace · ${selectedEvent.name}`}
     >
       <PageTransition className="space-y-6">
         {/* Hero Greeting Card */}
@@ -271,8 +271,8 @@ export default function ParticipantDashboardPage() {
               </h2>
               <p className="text-sm text-umber leading-relaxed">
                 {selectedEvent.status === "Published"
-                  ? "Final results are approved and published. Visit the Hall of Champions to inspect the leaderboard."
-                  : "Track your team readiness, finish every submission section, and lock your project dossier before cutoff."}
+                  ? "Final results are approved and published. Visit the Published Results to inspect the leaderboard."
+                  : "Track your team readiness, finish every submission section, and submit your project before the deadline."}
               </p>
             </div>
             <div className="shrink-0">
@@ -335,7 +335,7 @@ export default function ParticipantDashboardPage() {
                 </p>
               </div>
               <span className="mt-4 inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-[0.1em] text-ink">
-                {submission ? "Open Dossier" : "Start Submission"} <ArrowRight className="h-3 w-3" />
+                {submission ? "Open project" : "Start Submission"} <ArrowRight className="h-3 w-3" />
               </span>
             </Card>
           </Link>

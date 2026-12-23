@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Plus, Save, Trash2, Clock, ShieldCheck } from "lucide-react";
 import { WorkspaceShell } from "@/components/layout/WorkspaceShell";
 import { PageTransition } from "@/components/ui/Motion";
@@ -51,7 +51,7 @@ const SCHEDULE_FIELDS: { key: ScheduleField; label: string; description: string 
   { key: "team_formation_closes_at", label: "Team Formation Closes", description: "Final cutoff for creating or joining a team." },
   { key: "event_starts_at", label: "Event Starts", description: "Official beginning of the event." },
   { key: "event_ends_at", label: "Event Ends", description: "Official end of the event." },
-  { key: "submission_opens_at", label: "Submission Opens", description: "When team leaders may start submitting project dossiers." },
+  { key: "submission_opens_at", label: "Submission Opens", description: "When team leaders may start submitting projects." },
   { key: "submission_closes_at", label: "Submission Closes", description: "Final submission deadline." },
   { key: "judging_starts_at", label: "Judging Starts", description: "When judges may submit final evaluations." },
   { key: "judging_closes_at", label: "Judging Closes", description: "Final judging deadline, including authorized assignment extensions." },
@@ -206,7 +206,7 @@ export default function OrganizerEventSetupPage() {
 
   if (!hydrated) {
     return (
-      <WorkspaceShell requiredRole="organizer" pageTitle="Event Setup" breadcrumb="Command Hall">
+      <WorkspaceShell requiredRole="organizer" pageTitle="Event Setup" breadcrumb="Organizer Workspace">
         <div className="py-16 text-center text-sm text-ash">Loading event configurationâ€¦</div>
       </WorkspaceShell>
     );
@@ -214,7 +214,7 @@ export default function OrganizerEventSetupPage() {
 
   if (!selectedEvent || !currentUser) {
     return (
-      <WorkspaceShell requiredRole="organizer" pageTitle="Event Setup" breadcrumb="Command Hall">
+      <WorkspaceShell requiredRole="organizer" pageTitle="Event Setup" breadcrumb="Organizer Workspace">
         <NoEventSelected />
       </WorkspaceShell>
     );
@@ -222,7 +222,7 @@ export default function OrganizerEventSetupPage() {
 
   if (loading) {
     return (
-      <WorkspaceShell requiredRole="organizer" pageTitle="Event Setup" breadcrumb={"Command Hall Â· " + selectedEvent.name}>
+      <WorkspaceShell requiredRole="organizer" pageTitle="Event Setup" breadcrumb={"Organizer Workspace Â· " + selectedEvent.name}>
         <div className="py-16 text-center text-sm text-ash">Loading event configuration from VERDICTâ€¦</div>
       </WorkspaceShell>
     );
@@ -230,7 +230,7 @@ export default function OrganizerEventSetupPage() {
 
   if (!setup) {
     return (
-      <WorkspaceShell requiredRole="organizer" pageTitle="Event Setup" breadcrumb={"Command Hall Â· " + selectedEvent.name}>
+      <WorkspaceShell requiredRole="organizer" pageTitle="Event Setup" breadcrumb={"Organizer Workspace Â· " + selectedEvent.name}>
         <EmptyState title="Event configuration unavailable" description={loadError ?? "Unable to load this event's configuration."} />
       </WorkspaceShell>
     );
@@ -471,7 +471,7 @@ function OrganizerEventSetupForm({
     <WorkspaceShell
       requiredRole="organizer"
       pageTitle="Event Setup"
-      breadcrumb={"Command Hall Â· " + event.name}
+      breadcrumb={"Organizer Workspace Â· " + event.name}
     >
       <PageTransition className="space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">

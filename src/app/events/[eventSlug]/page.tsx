@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import {
@@ -199,7 +199,7 @@ export default function EventDetailsPage() {
       return;
     }
     await refreshSession();
-    pushToast("Event joined", "Opening " + event.name + " in Mission Scrolls.", "success");
+    pushToast("Event joined", "Opening " + event.name + " in Participant Workspace.", "success");
     router.push("/participant/dashboard");
   };
 
@@ -218,7 +218,7 @@ export default function EventDetailsPage() {
         </p>
         <p className="text-xs text-umber leading-relaxed">
           {registrationOpen
-            ? "Create a participant account, form your team, and prepare your submission inside Mission Scrolls."
+            ? "Create a participant account, form your team, and prepare your submission inside Participant Workspace."
             : event.status === "Published"
             ? "Judging is closed and the verified leaderboard is now public."
             : "Registration has closed for this cycle. You can still inspect event rules, schedule, and results status."}

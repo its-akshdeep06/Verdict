@@ -29,7 +29,7 @@ export const signupSchema = z.object({
   email: z.string().trim().email("Enter a valid email address.").max(254),
   password: passwordSchema,
   acceptTerms: z.literal(true, {
-    error: "You must accept the participation charter to register.",
+    error: "You must accept the event participation rules to register.",
   }),
 });
 

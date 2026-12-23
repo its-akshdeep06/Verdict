@@ -126,19 +126,19 @@ export default function OrganizerJudgesPage() {
   }, [eventId, eventSlug, currentUser, reloadKey]);
 
   if (!hydrated) {
-    return <WorkspaceShell requiredRole="organizer" pageTitle="Judge Management" breadcrumb="Command Hall"><div className="py-16 text-center text-sm text-ash">Loading judge roster…</div></WorkspaceShell>;
+    return <WorkspaceShell requiredRole="organizer" pageTitle="Judge Management" breadcrumb="Organizer Workspace"><div className="py-16 text-center text-sm text-ash">Loading judge roster…</div></WorkspaceShell>;
   }
 
   if (!selectedEvent || !currentUser) {
-    return <WorkspaceShell requiredRole="organizer" pageTitle="Judge Management" breadcrumb="Command Hall"><NoEventSelected /></WorkspaceShell>;
+    return <WorkspaceShell requiredRole="organizer" pageTitle="Judge Management" breadcrumb="Organizer Workspace"><NoEventSelected /></WorkspaceShell>;
   }
 
   if (loading) {
-    return <WorkspaceShell requiredRole="organizer" pageTitle="Judge Management" breadcrumb={"Command Hall · " + selectedEvent.name}><div className="py-16 text-center text-sm text-ash">Loading invited judges and assignments…</div></WorkspaceShell>;
+    return <WorkspaceShell requiredRole="organizer" pageTitle="Judge Management" breadcrumb={"Organizer Workspace · " + selectedEvent.name}><div className="py-16 text-center text-sm text-ash">Loading invited judges and assignments…</div></WorkspaceShell>;
   }
 
   if (loadError) {
-    return <WorkspaceShell requiredRole="organizer" pageTitle="Judge Management" breadcrumb={"Command Hall · " + selectedEvent.name}><EmptyState title="Judge roster unavailable" description={loadError} /></WorkspaceShell>;
+    return <WorkspaceShell requiredRole="organizer" pageTitle="Judge Management" breadcrumb={"Organizer Workspace · " + selectedEvent.name}><EmptyState title="Judge roster unavailable" description={loadError} /></WorkspaceShell>;
   }
 
   const handleInvite = async (event: React.FormEvent) => {
@@ -188,7 +188,7 @@ export default function OrganizerJudgesPage() {
     <WorkspaceShell
       requiredRole="organizer"
       pageTitle="Judge Management"
-      breadcrumb={"Command Hall · " + selectedEvent.name}
+      breadcrumb={"Organizer Workspace · " + selectedEvent.name}
     >
       <PageTransition className="space-y-5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -322,7 +322,7 @@ export default function OrganizerJudgesPage() {
         <Modal
           open={inviteOpen}
           onClose={() => setInviteOpen(false)}
-          title="Invite Judge to Review Chamber"
+          title="Invite Judge to Judge Workspace"
           description="The invitation is scoped to this event. The judge gains access only after accepting it with the invited email account."
           size="sm"
         >

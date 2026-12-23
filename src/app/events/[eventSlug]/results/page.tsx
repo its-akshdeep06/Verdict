@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { ArrowLeft, ExternalLink, Lock, Trophy } from "lucide-react";
@@ -93,7 +93,7 @@ export default function PublicResultsPage() {
             <div className="flex flex-wrap items-center gap-2.5 mb-3">
               <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-brass font-semibold inline-flex items-center gap-1.5">
                 <Trophy className="h-3.5 w-3.5" />
-                Hall of Champions
+                Published Results
               </span>
               <StatusBadge status={published ? "Published" : "Unpublished"} />
             </div>

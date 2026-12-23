@@ -2,7 +2,7 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { apiOk, DomainError, handleApiError } from "@/lib/api/response";
 
 /**
- * Public Hall of Champions endpoint.
+ * Public Published Results endpoint.
  * Returns ONLY the currently published immutable publication snapshot.
  * NEVER computes or leaks unpublished rankings, drafts, private comments, or personal emails.
  */

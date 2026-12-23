@@ -135,7 +135,7 @@ export async function requireAssignedJudge(submissionId: string) {
     throw new DomainError(
       403,
       "FORBIDDEN",
-      "This project is not assigned to your Review Chamber."
+      "This project is not assigned to your Judge Workspace."
     );
   }
 

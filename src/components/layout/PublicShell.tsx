@@ -12,21 +12,19 @@ import { useVerdict } from "@/context/VerdictContext";
 import { getHomeRouteForRole, getWorkspaceName } from "@/lib/routes";
 import { cn } from "@/lib/formatters";
 
-export function PublicHeader() {
+function PublicHeader() {
   const pathname = usePathname();
   const { currentUser, currentRole, events } = useVerdict();
   const [mobileOpen, setMobileOpen] = useState(false);
 
-  const publishedEvent =
-    events.find((e) => e.status === "Published") ?? events[0];
+  const publishedEvent = events.find((event) => event.status === "Published");
 
   const navItems = [
     { href: "/events", label: "Explore Events" },
     { href: "/#how-it-works", label: "How It Works" },
-    {
-      href: publishedEvent ? `/events/${publishedEvent.slug}/results` : "/events",
-      label: "Results",
-    },
+    ...(publishedEvent
+      ? [{ href: `/events/${publishedEvent.slug}/results`, label: "Results" }]
+      : []),
   ];
 
   return (
@@ -152,10 +150,10 @@ export function PublicHeader() {
   );
 }
 
-export function PublicFooter() {
+function PublicFooter() {
   const { events, currentUser } = useVerdict();
-  const featured = events.slice(0, 3);
-  const publishedEvent = events.find((e) => e.status === "Published") ?? events[0];
+  const featured = events.filter((event) => event.featured).slice(0, 3);
+  const publishedEvent = events.find((event) => event.status === "Published");
 
   return (
     <footer className="bg-chamber text-paper chamber-grain overflow-hidden border-t border-chamber-rule">
@@ -165,15 +163,14 @@ export function PublicFooter() {
           <div className="lg:col-span-5 space-y-5">
             <BrandMark tone="light" showTagline size="md" />
             <p className="font-editorial text-2xl sm:text-3xl leading-[1.2] text-paper/95 max-w-md tracking-[-0.02em]">
-              Transparent and secure judgement for every team that builds.
+              Independent judging and clear results for every hackathon.
             </p>
             <p className="text-sm text-stone/80 leading-relaxed max-w-sm">
-              Structured submissions, independent blind review, neutral Evaluation
-              Insights, and organizer-approved leaderboards—inside one accountable platform.
+              Manage event setup, team submissions, judge assignments, reviews, and result publication in one place.
             </p>
           </div>
 
-          <div className="lg:col-span-7 grid grid-cols-2 sm:grid-cols-3 gap-8 text-sm">
+          <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-8 text-sm">
             <div className="space-y-3">
               <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-brass-bright">
                 Platform
@@ -209,52 +206,39 @@ export function PublicFooter() {
 
             <div className="space-y-3">
               <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-brass-bright">
-                Active & Published
+                Featured events
               </p>
               <ul className="space-y-2.5 text-stone/90">
-                {featured.map((evt) => (
-                  <li key={evt.id}>
+                {featured.length > 0 ? featured.map((event) => (
+                  <li key={event.id}>
                     <Link
-                      href={`/events/${evt.slug}`}
+                      href={`/events/${event.slug}`}
                       className="hover:text-paper transition-colors block leading-snug"
                     >
-                      {evt.name}
+                      {event.name}
                     </Link>
                   </li>
-                ))}
-                <li>
-                  <Link
-                    href={publishedEvent ? `/events/${publishedEvent.slug}/results` : "/events"}
-                    className="hover:text-paper transition-colors text-brass-bright"
-                  >
-                    Hall of Champions →
-                  </Link>
-                </li>
+                )) : (
+                  <li>
+                    <Link href="/events" className="hover:text-paper transition-colors">
+                      Browse all events
+                    </Link>
+                  </li>
+                )}
+                {publishedEvent && (
+                  <li>
+                    <Link
+                      href={`/events/${publishedEvent.slug}/results`}
+                      className="hover:text-paper transition-colors text-brass-bright"
+                    >
+                      Published results →
+                    </Link>
+                  </li>
+                )}
               </ul>
             </div>
 
-            <div className="space-y-3 col-span-2 sm:col-span-1">
-              <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-brass-bright">
-                Chamber Desk
-              </p>
-              <ul className="space-y-2.5 text-stone/90">
-                <li>
-                  <a
-                    href="mailto:chamber@verdict.platform"
-                    className="hover:text-paper transition-colors"
-                  >
-                    chamber@verdict.platform
-                  </a>
-                </li>
-                <li>
-                  <Link href="/#transparency" className="hover:text-paper transition-colors">
-                    Judging Charter
-                  </Link>
-                </li>
-                <li className="text-stone/60">Privacy & Retention</li>
-                <li className="text-stone/60">Terms of Participation</li>
-              </ul>
-            </div>
+
           </div>
         </div>
 
@@ -264,18 +248,11 @@ export function PublicFooter() {
             <p className="font-editorial font-bold uppercase tracking-[0.06em] text-paper/[0.94] leading-[0.82] text-[clamp(3.4rem,13vw,9.8rem)]">
               Verdict<span className="text-vermilion">.</span>
             </p>
-            <div className="hidden md:flex flex-col items-end text-right pb-2">
-              <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-stone/70">
-                Record Ref.
-              </span>
-              <span className="font-mono text-xs text-paper/85 mt-1">
-                VERDICT-CHAMBER-V1
-              </span>
-            </div>
+
           </div>
         </div>
 
-        {/* Legal & architecture disclosure bar */}
+        {/* Footer details */}
         <div className="pt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 font-mono text-[10px] uppercase tracking-[0.12em] text-stone/65">
           <p>© {new Date().getFullYear()} VERDICT Platform. Every project deserves a fair verdict.</p>
           <p>Transparent Judging · Secure Results</p>

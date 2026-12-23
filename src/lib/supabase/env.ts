@@ -27,14 +27,3 @@ export function getAppBaseUrl(): string {
   }
   return "http://localhost:3000";
 }
-
-/**
- * Demo mode is strictly disabled in production builds.
- * Even in local dev, it only activates when explicitly opted in.
- */
-export function isDemoModeAllowed(): boolean {
-  return (
-    process.env.NODE_ENV !== "production" &&
-    process.env.NEXT_PUBLIC_ENABLE_DEMO_MODE === "true"
-  );
-}

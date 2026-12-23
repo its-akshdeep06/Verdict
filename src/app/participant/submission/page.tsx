@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight, Check, Lock, Save, ShieldAlert, Eye } from "lucide-react";
 import { WorkspaceShell } from "@/components/layout/WorkspaceShell";
@@ -89,27 +89,27 @@ export default function SubmissionWizardPage() {
   }, [eventId, eventSlug, currentUser]);
 
   if (!hydrated) {
-    return <WorkspaceShell requiredRole="participant" pageTitle="Project Submission" breadcrumb="Mission Scrolls"><div className="py-16 text-center text-sm text-ash">Loading Mission Scrolls…</div></WorkspaceShell>;
+    return <WorkspaceShell requiredRole="participant" pageTitle="Project Submission" breadcrumb="Participant Workspace"><div className="py-16 text-center text-sm text-ash">Loading Participant Workspace…</div></WorkspaceShell>;
   }
   if (!selectedEvent || !currentUser) {
-    return <WorkspaceShell requiredRole="participant" pageTitle="Project Submission" breadcrumb="Mission Scrolls"><NoEventSelected /></WorkspaceShell>;
+    return <WorkspaceShell requiredRole="participant" pageTitle="Project Submission" breadcrumb="Participant Workspace"><NoEventSelected /></WorkspaceShell>;
   }
   if (loading) {
-    return <WorkspaceShell requiredRole="participant" pageTitle="Project Submission" breadcrumb={"Mission Scrolls · " + selectedEvent.name}><div className="py-16 text-center text-sm text-ash">Loading your saved project dossier…</div></WorkspaceShell>;
+    return <WorkspaceShell requiredRole="participant" pageTitle="Project Submission" breadcrumb={"Participant Workspace · " + selectedEvent.name}><div className="py-16 text-center text-sm text-ash">Loading your saved project…</div></WorkspaceShell>;
   }
   if (!submissionData || !eventData) {
-    return <WorkspaceShell requiredRole="participant" pageTitle="Project Submission" breadcrumb={"Mission Scrolls · " + selectedEvent.name}><EmptyState title="Submission data unavailable" description={loadError ?? "Unable to load your team's submission."} /></WorkspaceShell>;
+    return <WorkspaceShell requiredRole="participant" pageTitle="Project Submission" breadcrumb={"Participant Workspace · " + selectedEvent.name}><EmptyState title="Submission data unavailable" description={loadError ?? "Unable to load your team's submission."} /></WorkspaceShell>;
   }
   if (!submissionData.teamId) {
-    return <WorkspaceShell requiredRole="participant" pageTitle="Project Submission" breadcrumb="Mission Scrolls"><EmptyState title="Join or create a team first" description="Submissions belong to a registered team. Create your team or join with an invite code to open the Mission Scroll wizard." action={<ButtonLink href="/participant/team">Go to My Team</ButtonLink>} /></WorkspaceShell>;
+    return <WorkspaceShell requiredRole="participant" pageTitle="Project Submission" breadcrumb="Participant Workspace"><EmptyState title="Join or create a team first" description="Submissions belong to a registered team. Create your team or join with an invite code to open the project submission form." action={<ButtonLink href="/participant/team">Go to My Team</ButtonLink>} /></WorkspaceShell>;
   }
   if (!submissionData.isLeader) {
     return (
-      <WorkspaceShell requiredRole="participant" pageTitle="Project Submission" breadcrumb={"Mission Scrolls · " + submissionData.teamName}>
+      <WorkspaceShell requiredRole="participant" pageTitle="Project Submission" breadcrumb={"Participant Workspace · " + submissionData.teamName}>
         <Card className="max-w-2xl mx-auto p-8 sm:p-10 space-y-5">
           <div className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.16em] text-ink bg-paper-soft border border-stone px-2.5 py-1"><Lock className="h-3 w-3" /> Team leader editing</div>
           <h2 className="font-editorial text-3xl font-semibold text-ink">{submissionData.submission?.title || "The team submission"}</h2>
-          <p className="text-sm text-umber leading-relaxed">Only the team leader for {submissionData.teamName} can edit, save, upload materials, or submit the dossier. All team members can review the saved judge-facing preview and receipt.</p>
+          <p className="text-sm text-umber leading-relaxed">Only the team leader for {submissionData.teamName} can edit, save, upload materials, or submit the project. All team members can review the saved judge-facing preview and receipt.</p>
           <div className="flex flex-wrap gap-3"><ButtonLink href="/participant/submission/preview" variant="secondary">View Judge Preview</ButtonLink><ButtonLink href="/participant/submission/status">View Submission Status</ButtonLink></div>
         </Card>
       </WorkspaceShell>
@@ -315,7 +315,7 @@ function SubmissionWizardForm({
       <WorkspaceShell
         requiredRole="participant"
         pageTitle="Project Submission"
-        breadcrumb={"Mission Scrolls · " + teamName}
+        breadcrumb={"Participant Workspace · " + teamName}
       >
         <Card className="p-8 sm:p-10 max-w-2xl mx-auto space-y-5">
           <div className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.16em] text-pine bg-pine-soft border border-pine-border px-2.5 py-1">
@@ -341,7 +341,7 @@ function SubmissionWizardForm({
     <WorkspaceShell
       requiredRole="participant"
       pageTitle="Project Submission"
-      breadcrumb={"Mission Scrolls · " + teamName}
+      breadcrumb={"Participant Workspace · " + teamName}
     >
       <PageTransition className="space-y-6 max-w-4xl mx-auto">
         {existing?.status === "Reopened" && (

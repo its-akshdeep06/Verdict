@@ -121,19 +121,19 @@ export default function OrganizerSubmissionsPage() {
   }, [rows, query, filter]);
 
   if (!hydrated) {
-    return <WorkspaceShell requiredRole="organizer" pageTitle="Submission Oversight" breadcrumb="Command Hall"><div className="py-16 text-center text-sm text-ash">Loading submission registry…</div></WorkspaceShell>;
+    return <WorkspaceShell requiredRole="organizer" pageTitle="Submission Oversight" breadcrumb="Organizer Workspace"><div className="py-16 text-center text-sm text-ash">Loading submission registry…</div></WorkspaceShell>;
   }
 
   if (!selectedEvent || !currentUser) {
-    return <WorkspaceShell requiredRole="organizer" pageTitle="Submission Oversight" breadcrumb="Command Hall"><NoEventSelected /></WorkspaceShell>;
+    return <WorkspaceShell requiredRole="organizer" pageTitle="Submission Oversight" breadcrumb="Organizer Workspace"><NoEventSelected /></WorkspaceShell>;
   }
 
   if (loading) {
-    return <WorkspaceShell requiredRole="organizer" pageTitle="Submission Oversight" breadcrumb={"Command Hall · " + selectedEvent.name}><div className="py-16 text-center text-sm text-ash">Loading submitted dossiers…</div></WorkspaceShell>;
+    return <WorkspaceShell requiredRole="organizer" pageTitle="Submission Oversight" breadcrumb={"Organizer Workspace · " + selectedEvent.name}><div className="py-16 text-center text-sm text-ash">Loading submitted projects…</div></WorkspaceShell>;
   }
 
   if (loadError) {
-    return <WorkspaceShell requiredRole="organizer" pageTitle="Submission Oversight" breadcrumb={"Command Hall · " + selectedEvent.name}><EmptyState title="Submission registry unavailable" description={loadError} /></WorkspaceShell>;
+    return <WorkspaceShell requiredRole="organizer" pageTitle="Submission Oversight" breadcrumb={"Organizer Workspace · " + selectedEvent.name}><EmptyState title="Submission registry unavailable" description={loadError} /></WorkspaceShell>;
   }
 
   const handleReopen = async (event: React.FormEvent) => {
@@ -167,7 +167,7 @@ export default function OrganizerSubmissionsPage() {
   const statuses = ["all", ...Array.from(new Set(rows.map((row) => row.status.toLowerCase())))];
 
   return (
-    <WorkspaceShell requiredRole="organizer" pageTitle="Submission Oversight" breadcrumb={"Command Hall · " + selectedEvent.name}>
+    <WorkspaceShell requiredRole="organizer" pageTitle="Submission Oversight" breadcrumb={"Organizer Workspace · " + selectedEvent.name}>
       <PageTransition className="space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <p className="text-sm text-umber">Review the event’s submission registry, operational status, assignment coverage, and supporting-file counts.</p>
@@ -186,7 +186,7 @@ export default function OrganizerSubmissionsPage() {
           </div>
 
           {filtered.length === 0 ? (
-            <EmptyState icon={FileText} title="No matching submissions" description={rows.length === 0 ? "Submitted and draft dossiers will appear here as teams save and finalize their work." : "Try clearing the search or status filter."} />
+            <EmptyState icon={FileText} title="No matching submissions" description={rows.length === 0 ? "Submitted projects and saved drafts will appear here." : "Try clearing the search or status filter."} />
           ) : (
             <DataTable
               rows={filtered}

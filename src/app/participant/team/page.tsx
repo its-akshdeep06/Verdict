@@ -156,7 +156,7 @@ function ParticipantTeamPageContent() {
 
   if (!hydrated) {
     return (
-      <WorkspaceShell requiredRole="participant" pageTitle="My Team" breadcrumb="Mission Scrolls">
+      <WorkspaceShell requiredRole="participant" pageTitle="My Team" breadcrumb="Participant Workspace">
         <div className="py-16 text-center text-sm text-ash">Loading your team workspace…</div>
       </WorkspaceShell>
     );
@@ -164,7 +164,7 @@ function ParticipantTeamPageContent() {
 
   if (!currentUser) {
     return (
-      <WorkspaceShell requiredRole="participant" pageTitle="My Team" breadcrumb="Mission Scrolls">
+      <WorkspaceShell requiredRole="participant" pageTitle="My Team" breadcrumb="Participant Workspace">
         <EmptyState
           title="Sign in to manage your team"
           description="Team rosters and invitations are private to event participants. Sign in with the account invited to your team."
@@ -176,7 +176,7 @@ function ParticipantTeamPageContent() {
 
   if (!selectedEvent) {
     return (
-      <WorkspaceShell requiredRole="participant" pageTitle="My Team" breadcrumb="Mission Scrolls">
+      <WorkspaceShell requiredRole="participant" pageTitle="My Team" breadcrumb="Participant Workspace">
         <NoEventSelected />
       </WorkspaceShell>
     );
@@ -184,7 +184,7 @@ function ParticipantTeamPageContent() {
 
   if (loading) {
     return (
-      <WorkspaceShell requiredRole="participant" pageTitle="My Team" breadcrumb={"Mission Scrolls · " + selectedEvent.name}>
+      <WorkspaceShell requiredRole="participant" pageTitle="My Team" breadcrumb={"Participant Workspace · " + selectedEvent.name}>
         <div className="py-16 text-center text-sm text-ash">Loading your private team information…</div>
       </WorkspaceShell>
     );
@@ -192,7 +192,7 @@ function ParticipantTeamPageContent() {
 
   if (!teamData || !eventData) {
     return (
-      <WorkspaceShell requiredRole="participant" pageTitle="My Team" breadcrumb={"Mission Scrolls · " + selectedEvent.name}>
+      <WorkspaceShell requiredRole="participant" pageTitle="My Team" breadcrumb={"Participant Workspace · " + selectedEvent.name}>
         <EmptyState title="Team data unavailable" description={loadError ?? "Unable to load this event's team information."} />
       </WorkspaceShell>
     );
@@ -336,7 +336,7 @@ function ParticipantTeamPageContent() {
     <WorkspaceShell
       requiredRole="participant"
       pageTitle="My Team"
-      breadcrumb={"Mission Scrolls · " + selectedEvent.name}
+      breadcrumb={"Participant Workspace · " + selectedEvent.name}
     >
       <PageTransition className="space-y-6">
         {inviteStatus && (
@@ -571,7 +571,7 @@ function ParticipantTeamPageContent() {
                   <ShieldCheck className="h-4 w-4 text-pine" /> Submission Ownership
                 </p>
                 <p className="text-xs text-umber leading-relaxed">
-                  All team members can view their team dossier. Only the team leader can edit and submit it for {selectedEvent.name}.
+                  All team members can view their team&apos;s project submission. Only the team leader can edit and submit it for {selectedEvent.name}.
                 </p>
               </Card>
 

@@ -75,7 +75,7 @@ export async function PUT(
           eventId: event.id,
           recipientUserId: jId,
           title: "New project assigned",
-          body: `A new dossier has been assigned to your Review Chamber for ${event.name}.`,
+          body: `A new project has been assigned to your judge workspace for ${event.name}.`,
           href: `/judge/projects/${submissionId}`,
         });
       }

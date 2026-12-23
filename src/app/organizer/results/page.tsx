@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   CheckCircle2,
   Circle,
@@ -201,15 +201,15 @@ export default function OrganizerResultsPage() {
 
   if (!hydrated) {
     return (
-      <WorkspaceShell requiredRole="organizer" pageTitle="Results & Publishing" breadcrumb="Command Hall">
-        <div className="py-16 text-center text-sm text-ash">Loading Command Hall…</div>
+      <WorkspaceShell requiredRole="organizer" pageTitle="Results & Publishing" breadcrumb="Organizer Workspace">
+        <div className="py-16 text-center text-sm text-ash">Loading Organizer Workspace…</div>
       </WorkspaceShell>
     );
   }
 
   if (!selectedEvent) {
     return (
-      <WorkspaceShell requiredRole="organizer" pageTitle="Results & Publishing" breadcrumb="Command Hall">
+      <WorkspaceShell requiredRole="organizer" pageTitle="Results & Publishing" breadcrumb="Organizer Workspace">
         <NoEventSelected />
       </WorkspaceShell>
     );
@@ -217,7 +217,7 @@ export default function OrganizerResultsPage() {
 
   if (loading) {
     return (
-      <WorkspaceShell requiredRole="organizer" pageTitle="Results & Publishing" breadcrumb={"Command Hall · " + selectedEvent.name}>
+      <WorkspaceShell requiredRole="organizer" pageTitle="Results & Publishing" breadcrumb={"Organizer Workspace · " + selectedEvent.name}>
         <div className="py-16 text-center text-sm text-ash">Checking publication readiness with VERDICT…</div>
       </WorkspaceShell>
     );
@@ -225,7 +225,7 @@ export default function OrganizerResultsPage() {
 
   if (blindReviewSealed) {
     return (
-      <WorkspaceShell requiredRole="organizer" pageTitle="Results & Publishing" breadcrumb={"Command Hall · " + selectedEvent.name}>
+      <WorkspaceShell requiredRole="organizer" pageTitle="Results & Publishing" breadcrumb={"Organizer Workspace · " + selectedEvent.name}>
         <PageTransition className="space-y-6">
           <Card className="p-8 sm:p-12 max-w-3xl border-t-[3px] border-t-brass space-y-4">
             <div className="flex items-center gap-2">
@@ -234,9 +234,9 @@ export default function OrganizerResultsPage() {
             </div>
             <h2 className="font-editorial text-3xl font-semibold text-ink">Standings remain concealed</h2>
             <p className="text-sm text-umber leading-relaxed">
-              VERDICT will unlock the results preview and tie detection only after an organizer enables the official reveal and the configured judging deadline has closed. Operational progress remains available on the Command Hall dashboard.
+              VERDICT will unlock the results preview and tie detection only after an organizer enables the official reveal and the configured judging deadline has closed. Operational progress remains available on the Organizer Workspace dashboard.
             </p>
-            <ButtonLink href="/organizer/dashboard" variant="secondary">Return to Command Hall</ButtonLink>
+            <ButtonLink href="/organizer/dashboard" variant="secondary">Return to Organizer Workspace</ButtonLink>
           </Card>
         </PageTransition>
       </WorkspaceShell>
@@ -245,7 +245,7 @@ export default function OrganizerResultsPage() {
 
   if (!preview) {
     return (
-      <WorkspaceShell requiredRole="organizer" pageTitle="Results & Publishing" breadcrumb={"Command Hall · " + selectedEvent.name}>
+      <WorkspaceShell requiredRole="organizer" pageTitle="Results & Publishing" breadcrumb={"Organizer Workspace · " + selectedEvent.name}>
         <EmptyState title="Publication data unavailable" description={loadError ?? "VERDICT could not load the results preview."} />
       </WorkspaceShell>
     );
@@ -365,7 +365,7 @@ export default function OrganizerResultsPage() {
     <WorkspaceShell
       requiredRole="organizer"
       pageTitle="Results & Publishing"
-      breadcrumb={"Command Hall · " + selectedEvent.name}
+      breadcrumb={"Organizer Workspace · " + selectedEvent.name}
     >
       <PageTransition className="space-y-6">
         {isPublished && latestPublishedSnapshot ? (
@@ -373,7 +373,7 @@ export default function OrganizerResultsPage() {
             <div className="space-y-1">
               <div className="flex items-center gap-2">
                 <StatusBadge status="Published" />
-                <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-pine font-semibold">Hall of Champions Live</span>
+                <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-pine font-semibold">Published results</span>
               </div>
               <h2 className="font-editorial text-2xl font-semibold text-ink">Approved results are publicly accessible</h2>
               <p className="font-mono text-xs text-umber">
@@ -398,7 +398,7 @@ export default function OrganizerResultsPage() {
                 <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-vermilion font-semibold">Publication Readiness</p>
                 <h2 className="font-editorial text-2xl font-semibold text-ink">Verify every gate before releasing the leaderboard</h2>
                 <p className="text-xs text-ash">
-                  {totalProjects} finalized project dossiers · {completeProjects} have met the required judge count
+                  {totalProjects} finalized projects · {completeProjects} have met the required judge count
                 </p>
               </div>
               <div className="flex flex-wrap gap-2">

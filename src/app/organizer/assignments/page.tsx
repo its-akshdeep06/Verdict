@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { CheckCircle2, Save, ShieldAlert, Users, RefreshCw } from "lucide-react";
 import { WorkspaceShell } from "@/components/layout/WorkspaceShell";
 import { PageTransition } from "@/components/ui/Motion";
@@ -187,19 +187,19 @@ export default function OrganizerAssignmentsPage() {
   }, [selectedProjectId, selectedProject]);
 
   if (!hydrated) {
-    return <WorkspaceShell requiredRole="organizer" pageTitle="Judge Assignments" breadcrumb="Command Hall"><div className="py-16 text-center text-sm text-ash">Loading assignment board…</div></WorkspaceShell>;
+    return <WorkspaceShell requiredRole="organizer" pageTitle="Judge Assignments" breadcrumb="Organizer Workspace"><div className="py-16 text-center text-sm text-ash">Loading assignment board…</div></WorkspaceShell>;
   }
 
   if (!selectedEvent || !currentUser) {
-    return <WorkspaceShell requiredRole="organizer" pageTitle="Judge Assignments" breadcrumb="Command Hall"><NoEventSelected /></WorkspaceShell>;
+    return <WorkspaceShell requiredRole="organizer" pageTitle="Judge Assignments" breadcrumb="Organizer Workspace"><NoEventSelected /></WorkspaceShell>;
   }
 
   if (loading) {
-    return <WorkspaceShell requiredRole="organizer" pageTitle="Judge Assignments" breadcrumb={"Command Hall · " + selectedEvent.name}><div className="py-16 text-center text-sm text-ash">Loading submissions, judge eligibility, and existing assignments…</div></WorkspaceShell>;
+    return <WorkspaceShell requiredRole="organizer" pageTitle="Judge Assignments" breadcrumb={"Organizer Workspace · " + selectedEvent.name}><div className="py-16 text-center text-sm text-ash">Loading submissions, judge eligibility, and existing assignments…</div></WorkspaceShell>;
   }
 
   if (loadError) {
-    return <WorkspaceShell requiredRole="organizer" pageTitle="Judge Assignments" breadcrumb={"Command Hall · " + selectedEvent.name}><EmptyState title="Assignment board unavailable" description={loadError} /></WorkspaceShell>;
+    return <WorkspaceShell requiredRole="organizer" pageTitle="Judge Assignments" breadcrumb={"Organizer Workspace · " + selectedEvent.name}><EmptyState title="Assignment board unavailable" description={loadError} /></WorkspaceShell>;
   }
 
   const eligibleJudges = judges.filter((judge) => ["Active", "Accepted", "Invited"].includes(judge.roleStatus));
@@ -236,7 +236,7 @@ export default function OrganizerAssignmentsPage() {
     <WorkspaceShell
       requiredRole="organizer"
       pageTitle="Judge Assignments"
-      breadcrumb={"Command Hall · " + selectedEvent.name}
+      breadcrumb={"Organizer Workspace · " + selectedEvent.name}
     >
       <PageTransition className="space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -255,7 +255,7 @@ export default function OrganizerAssignmentsPage() {
           <div className="grid grid-cols-1 xl:grid-cols-12 gap-6">
             <Card className="xl:col-span-5 p-5 space-y-3">
               <div className="flex items-center justify-between">
-                <h3 className="font-editorial text-lg font-semibold text-ink">Project Dossiers</h3>
+                <h3 className="font-editorial text-lg font-semibold text-ink">Projects</h3>
                 <StatusBadge status={projects.length + " projects"} />
               </div>
               <div className="divide-y divide-stone">
@@ -290,7 +290,7 @@ export default function OrganizerAssignmentsPage() {
 
             <Card className="xl:col-span-7 p-5 space-y-5">
               {!selectedProject ? (
-                <EmptyState title="Select a project" description="Choose a dossier to configure its independent judging panel." />
+                <EmptyState title="Select a project" description="Choose a project to configure its judging panel." />
               ) : (
                 <>
                   <div className="border-b border-stone pb-4 space-y-1">
@@ -310,7 +310,7 @@ export default function OrganizerAssignmentsPage() {
                   {conflictsForSelected.length > 0 && (
                     <div className="border border-vermilion-border bg-vermilion-soft/50 rounded-lg p-3 flex items-start gap-2 text-xs text-umber">
                       <ShieldAlert className="h-4 w-4 text-vermilion shrink-0 mt-0.5" />
-                      {conflictsForSelected.length} judge(s) declared conflicts for this dossier and are disabled below.
+                      {conflictsForSelected.length} judge(s) declared conflicts for this project and are disabled below.
                     </div>
                   )}
 
@@ -350,7 +350,7 @@ export default function OrganizerAssignmentsPage() {
                   )}
 
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t border-stone">
-                    <p className="text-xs text-ash">Assignment changes are audited. Judges see only the dossiers assigned to them.</p>
+                    <p className="text-xs text-ash">Assignment changes are audited. Judges see only the projects assigned to them.</p>
                     <Button onClick={() => void handleSave()} loading={saving} disabled={saving || selectedJudgeIds.length !== requiredJudges}>
                       <Save className="h-3.5 w-3.5" /> Save Panel
                     </Button>

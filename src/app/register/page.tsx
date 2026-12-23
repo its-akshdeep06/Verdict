@@ -33,7 +33,7 @@ export default function RegisterPage() {
     const pwErr = validatePassword(password);
     if (pwErr) next.password = pwErr;
     if (confirm !== password) next.confirm = "Passwords do not match.";
-    if (!terms) next.terms = "You must accept the participation charter to register.";
+    if (!terms) next.terms = "You must accept the event participation rules to register.";
 
     if (Object.keys(next).length > 0) {
       setErrors(next);
@@ -53,7 +53,7 @@ export default function RegisterPage() {
       router.push("/login" + (postAuthRedirect ? "?redirect=" + encodeURIComponent(postAuthRedirect) : ""));
       return;
     }
-    pushToast("Participant account created", "Welcome to Mission Scrolls.", "success");
+    pushToast("Participant account created", "Welcome to Participant Workspace.", "success");
     router.push(postAuthRedirect ?? "/participant/dashboard");
   };
 

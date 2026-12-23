@@ -41,12 +41,6 @@ export function generateInviteToken(): string {
   return crypto.randomBytes(32).toString("base64url");
 }
 
-export function timingSafeEqualHex(a: string, b: string): boolean {
-  const bufA = Buffer.from(a, "hex");
-  const bufB = Buffer.from(b, "hex");
-  if (bufA.length !== bufB.length) return false;
-  return crypto.timingSafeEqual(bufA, bufB);
-}
 
 export function sha256Json(payload: unknown): string {
   return crypto

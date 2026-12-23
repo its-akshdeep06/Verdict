@@ -1,4 +1,4 @@
-﻿export type UserRole = "participant" | "judge" | "organizer";
+export type UserRole = "participant" | "judge" | "organizer";
 
 export type EventStage =
   | "Draft"
@@ -329,5 +329,3 @@ export interface VerdictState {
   currentUserId: string | null;
   selectedEventId: string | null;
 }
-
-export type RouteArea = "public" | "auth" | "participant" | "judge" | "organizer";

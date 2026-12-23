@@ -312,10 +312,6 @@ export function evaluatePublicationReadiness(
   };
 }
 
-export function formatScore(value: number | null, decimals = 1): string {
-  if (value === null || Number.isNaN(value)) return "—";
-  return value.toFixed(decimals);
-}
 
 export function formatAverage(value: number | null): string {
   if (value === null || Number.isNaN(value)) return "—";

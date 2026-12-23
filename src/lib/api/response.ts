@@ -15,12 +15,12 @@ export type ApiErrorCode =
   | "CONFIG_MISSING"
   | "INTERNAL_ERROR";
 
-export interface ApiSuccess<T> {
+interface ApiSuccess<T> {
   ok: true;
   data: T;
 }
 
-export interface ApiFailure {
+interface ApiFailure {
   ok: false;
   error: {
     code: ApiErrorCode;
@@ -29,7 +29,6 @@ export interface ApiFailure {
   };
 }
 
-export type ApiResponse<T> = ApiSuccess<T> | ApiFailure;
 
 export class DomainError extends Error {
   public readonly status: number;

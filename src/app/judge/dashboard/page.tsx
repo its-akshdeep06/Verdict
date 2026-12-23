@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { ArrowRight, ClipboardCheck, Clock, FileText, ShieldCheck } from "lucide-react";
 import { WorkspaceShell } from "@/components/layout/WorkspaceShell";
 import { PageTransition } from "@/components/ui/Motion";
@@ -46,19 +46,19 @@ export default function JudgeDashboardPage() {
   }, [eventId, eventSlug, currentUser, reloadKey]);
 
   if (!hydrated) {
-    return <WorkspaceShell requiredRole="judge" pageTitle="Review Chamber" breadcrumb="Judge Workspace"><div className="py-16 text-center text-sm text-ash">Checking your secure judge session…</div></WorkspaceShell>;
+    return <WorkspaceShell requiredRole="judge" pageTitle="Judge Workspace" breadcrumb="Judge Workspace"><div className="py-16 text-center text-sm text-ash">Checking your secure judge session…</div></WorkspaceShell>;
   }
 
   if (!selectedEvent || !currentUser) {
-    return <WorkspaceShell requiredRole="judge" pageTitle="Review Chamber" breadcrumb="Judge Workspace"><NoEventSelected /></WorkspaceShell>;
+    return <WorkspaceShell requiredRole="judge" pageTitle="Judge Workspace" breadcrumb="Judge Workspace"><NoEventSelected /></WorkspaceShell>;
   }
 
   if (loading) {
-    return <WorkspaceShell requiredRole="judge" pageTitle="Review Chamber" breadcrumb={"Review Chamber · " + selectedEvent.name}><div className="py-16 text-center text-sm text-ash">Loading your assigned dossiers…</div></WorkspaceShell>;
+    return <WorkspaceShell requiredRole="judge" pageTitle="Judge Workspace" breadcrumb={"Judge Workspace · " + selectedEvent.name}><div className="py-16 text-center text-sm text-ash">Loading your assigned projects…</div></WorkspaceShell>;
   }
 
   if (!data) {
-    return <WorkspaceShell requiredRole="judge" pageTitle="Review Chamber" breadcrumb={"Review Chamber · " + selectedEvent.name}><EmptyState title="Assignments unavailable" description={loadError ?? "Unable to load your assigned dossiers."} /></WorkspaceShell>;
+    return <WorkspaceShell requiredRole="judge" pageTitle="Judge Workspace" breadcrumb={"Judge Workspace · " + selectedEvent.name}><EmptyState title="Assignments unavailable" description={loadError ?? "Unable to load your assigned projects."} /></WorkspaceShell>;
   }
 
   const assignments = data.assignments;
@@ -68,7 +68,7 @@ export default function JudgeDashboardPage() {
   const closedWindow = assignments.filter((assignment) => assignment.judgingWindow === "closed").length;
 
   return (
-    <WorkspaceShell requiredRole="judge" pageTitle="Review Chamber" breadcrumb={"Review Chamber · " + selectedEvent.name}>
+    <WorkspaceShell requiredRole="judge" pageTitle="Judge Workspace" breadcrumb={"Judge Workspace · " + selectedEvent.name}>
       <PageTransition className="space-y-6">
         <Card className="p-6 sm:p-8 border-t-[3px] border-t-pine bg-ivory">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
@@ -79,7 +79,7 @@ export default function JudgeDashboardPage() {
               </div>
               <h2 className="font-editorial text-3xl sm:text-4xl font-semibold text-ink">{data.event.name}</h2>
               <p className="text-sm text-umber max-w-2xl">
-                Only dossiers assigned to you appear here. Your drafts and submitted evaluations remain private from other judges.
+                Only projects assigned to you appear here. Your drafts and submitted evaluations remain private from other judges.
               </p>
             </div>
             <Button variant="secondary" size="sm" onClick={() => setReloadKey((value) => value + 1)}>
@@ -105,11 +105,11 @@ export default function JudgeDashboardPage() {
 
         <Card className="p-5 space-y-4">
           <div className="flex items-center justify-between gap-3">
-            <h3 className="font-editorial text-xl font-semibold text-ink">Your Assigned Dossiers</h3>
+            <h3 className="font-editorial text-xl font-semibold text-ink">Assigned projects</h3>
             <StatusBadge status={assignments.length + " assigned"} />
           </div>
           {assignments.length === 0 ? (
-            <EmptyState icon={FileText} title="No assigned dossiers yet" description="When the organizer assigns a project to you, it will appear here." />
+            <EmptyState icon={FileText} title="No assigned projects yet" description="When the organizer assigns a project to you, it will appear here." />
           ) : (
             <div className="divide-y divide-stone">
               {assignments.map((assignment) => {
@@ -120,19 +120,19 @@ export default function JudgeDashboardPage() {
                   <div key={assignment.id} className="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div className="space-y-1 min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-mono text-[10px] uppercase text-ash">{submission?.docketId ?? "Dossier"}</span>
+                        <span className="font-mono text-[10px] uppercase text-ash">{submission?.docketId ?? "Project"}</span>
                         <StatusBadge status={submittedStatus ? "Submitted" : assignment.status} />
                         <span className="font-mono text-[9px] uppercase text-ash">{windowLabel}</span>
                       </div>
                       <p className="font-editorial text-xl font-semibold text-ink truncate">{submission?.title ?? "Assigned project"}</p>
-                      <p className="text-xs text-umber">{submission?.teamName ?? "Team details"} · {submission?.tagline ?? "Project dossier"}</p>
+                      <p className="text-xs text-umber">{submission?.teamName ?? "Team details"} · {submission?.tagline ?? "Project submission"}</p>
                     </div>
                     {submission ? (
                       <ButtonLink href={"/judge/review/" + encodeURIComponent(submission.id)} size="sm" variant="secondary">
-                        {submittedStatus ? "View My Receipt" : "Open Dossier"} <ArrowRight className="h-3.5 w-3.5" />
+                        {submittedStatus ? "View My Receipt" : "Open project"} <ArrowRight className="h-3.5 w-3.5" />
                       </ButtonLink>
                     ) : (
-                      <span className="text-xs text-ash">Dossier unavailable</span>
+                      <span className="text-xs text-ash">Project unavailable</span>
                     )}
                   </div>
                 );

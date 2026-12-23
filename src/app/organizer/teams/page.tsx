@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { RefreshCw, Users, FileText } from "lucide-react";
 import { WorkspaceShell } from "@/components/layout/WorkspaceShell";
 import { PageTransition } from "@/components/ui/Motion";
@@ -120,33 +120,33 @@ export default function OrganizerTeamsPage() {
   }, [teams, query]);
 
   if (!hydrated) {
-    return <WorkspaceShell requiredRole="organizer" pageTitle="Team Registry" breadcrumb="Command Hall"><div className="py-16 text-center text-sm text-ash">Loading team registry…</div></WorkspaceShell>;
+    return <WorkspaceShell requiredRole="organizer" pageTitle="Team Registry" breadcrumb="Organizer Workspace"><div className="py-16 text-center text-sm text-ash">Loading team registry…</div></WorkspaceShell>;
   }
 
   if (!selectedEvent || !currentUser) {
-    return <WorkspaceShell requiredRole="organizer" pageTitle="Team Registry" breadcrumb="Command Hall"><NoEventSelected /></WorkspaceShell>;
+    return <WorkspaceShell requiredRole="organizer" pageTitle="Team Registry" breadcrumb="Organizer Workspace"><NoEventSelected /></WorkspaceShell>;
   }
 
   if (loading) {
-    return <WorkspaceShell requiredRole="organizer" pageTitle="Team Registry" breadcrumb={"Command Hall · " + selectedEvent.name}><div className="py-16 text-center text-sm text-ash">Loading registered teams…</div></WorkspaceShell>;
+    return <WorkspaceShell requiredRole="organizer" pageTitle="Team Registry" breadcrumb={"Organizer Workspace · " + selectedEvent.name}><div className="py-16 text-center text-sm text-ash">Loading registered teams…</div></WorkspaceShell>;
   }
 
   if (loadError) {
-    return <WorkspaceShell requiredRole="organizer" pageTitle="Team Registry" breadcrumb={"Command Hall · " + selectedEvent.name}><EmptyState title="Team registry unavailable" description={loadError} /></WorkspaceShell>;
+    return <WorkspaceShell requiredRole="organizer" pageTitle="Team Registry" breadcrumb={"Organizer Workspace · " + selectedEvent.name}><EmptyState title="Team registry unavailable" description={loadError} /></WorkspaceShell>;
   }
 
   return (
-    <WorkspaceShell requiredRole="organizer" pageTitle="Team Registry" breadcrumb={"Command Hall · " + selectedEvent.name}>
+    <WorkspaceShell requiredRole="organizer" pageTitle="Team Registry" breadcrumb={"Organizer Workspace · " + selectedEvent.name}>
       <PageTransition className="space-y-5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <p className="text-sm text-umber">Organizer-only roster view. Participant-facing team membership and invitations remain managed through Mission Scrolls.</p>
+          <p className="text-sm text-umber">Organizer-only roster view. Participant-facing team membership and invitations remain managed through Participant Workspace.</p>
           <Button variant="secondary" size="sm" onClick={() => setReloadKey((value) => value + 1)}><RefreshCw className="h-3.5 w-3.5" /> Refresh</Button>
         </div>
 
         <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
           <Stat label="Teams" value={teams.length} />
           <Stat label="Team Members" value={teams.reduce((total, team) => total + team.members.length, 0)} />
-          <Stat label="Dossiers Started" value={teams.filter((team) => Boolean(team.submissionTitle)).length} />
+          <Stat label="Projects started" value={teams.filter((team) => Boolean(team.submissionTitle)).length} />
         </div>
 
         <Card className="p-5 space-y-4">

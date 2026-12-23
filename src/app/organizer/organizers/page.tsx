@@ -96,7 +96,7 @@ export default function OrganizerManagementPage() {
   if (loadedEvent !== eventId) return <WorkspaceShell requiredRole="organizer" pageTitle="Organizer Management"><div className="py-16 text-center text-sm text-ash">Loading organizers…</div></WorkspaceShell>;
 
   return (
-    <WorkspaceShell requiredRole="organizer" pageTitle="Organizer Management" breadcrumb={"Command Hall · " + selectedEvent.name}>
+    <WorkspaceShell requiredRole="organizer" pageTitle="Organizer Management" breadcrumb={"Organizer Workspace · " + selectedEvent.name}>
       <PageTransition className="space-y-5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <p className="text-sm text-umber">Manage who can administer this event. Access is granted only after the invited person signs in with the invited email and accepts.</p>

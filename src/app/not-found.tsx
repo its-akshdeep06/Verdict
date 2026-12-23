@@ -1,4 +1,3 @@
-import React from "react";
 import { PublicShell } from "@/components/layout/PublicShell";
 import { ButtonLink } from "@/components/ui/Primitives";
 import { Scale } from "lucide-react";

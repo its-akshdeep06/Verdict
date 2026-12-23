@@ -31,26 +31,6 @@ export function SearchInput({
   );
 }
 
-/* ---------------- FILTER BAR ---------------- */
-export function FilterBar({
-  children,
-  className,
-}: {
-  children: React.ReactNode;
-  className?: string;
-}) {
-  return (
-    <div
-      className={cn(
-        "flex flex-col md:flex-row md:items-center justify-between gap-3 py-3 border-b border-stone",
-        className
-      )}
-    >
-      {children}
-    </div>
-  );
-}
-
 /* ---------------- DATA TABLE ---------------- */
 export interface Column<T> {
   key: string;
@@ -198,7 +178,7 @@ export function AccessDenied({
     <div className="max-w-xl mx-auto my-12 border border-stone bg-ivory p-8 sm:p-10 rounded-2xl shadow-sm">
       <div className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.16em] text-vermilion border border-vermilion-border bg-vermilion-soft px-3 py-1 rounded-full mb-5">
         <Lock className="h-3 w-3" />
-         Chamber Access Guard
+         Workspace access
       </div>
       <h1 className="font-editorial text-3xl font-semibold text-ink tracking-[-0.02em]">
         {title}

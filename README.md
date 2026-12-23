@@ -2,92 +2,158 @@
 
 **Transparent Judging. Secure Results.**
 
-VERDICT is a modern hackathon management and independent judging platform built with **Next.js 16 (App Router)**, **React 19**, **TypeScript**, **Tailwind CSS v4**, and **Framer Motion**.
+VERDICT is a hackathon management and independent judging platform. It brings event setup, participant registration, team submissions, judge assignments, independent evaluations, audit history, and organizer-controlled results into one application.
 
-It unifies the complete hackathon lifecycle across **three authenticated workspaces** plus public event and results pages:
+- **Live application:** https://verdict001.vercel.app
+- **Source code:** https://github.com/its-akshdeep06/Verdict
+- **Hosting:** Vercel
+- **Database and authentication:** Supabase
 
-- **Participant — Mission Scrolls**: Team formation, five-step saved submission wizard, exact judge-facing preview, and locked docket receipt.
-- **Judge — Review Chamber**: Split-screen independent review workspace, assignment-only access guards, conflict-of-interest recusal, and post-reveal Evaluation Insights.
-- **Organizer — Command Hall**: 7-tab event setup, searchable team/submission/judge tables, manual conflict-aware assignments, 100% weight-checked rubric builder, judging progress, Evaluation Insights, tie-break tracking, and controlled leaderboard publishing.
-- **Public Website & Hall of Champions**: Editorial landing page with curtain-reveal footer, event directory, event details, and approved public leaderboards. No separate mentor or visitor portals exist.
+## What the platform does
 
----
+### Participants
+- Browse public events and register with an email/password account.
+- Create or join an event team using an invitation.
+- Invite teammates by email or share a team join code.
+- Complete, save, preview, and submit a project.
+- View the submission status and receipt.
 
-## Core Principles
+Only the team leader can edit or submit the team's project. Other team members can view it.
 
-- **Blind Independent Review**: Judges cannot see peer evaluations before reveal. Unassigned dossiers are blocked by route access guards.
-- **Neutral Evaluation Insights**: Differences between independent opinions are shown neutrally with written context—no automated bias flags, no forced consensus, no AI picking winners.
-- **Zero-Purple Editorial Design System**: Warm architectural alabaster paper (`#F5F1E8`), obsidian chamber (`#12100E`), carbon ink (`#141210`), signal vermilion (`#B53224`), burnished brass (`#9C6D24`), forest pine (`#1B5A42`), and deep verdigris (`#1E4E5E`).
-- **Frontend-Only Ready for Supabase**: All state and mock operations flow through `src/services/verdictService.ts` (`localStorage`-backed mock state) so backend integration can drop in cleanly.
+### Judges
+- Accept an event-specific judge invitation.
+- View only projects assigned to them.
+- Save private drafts and submit evaluations during the configured judging window.
+- Declare a conflict of interest.
+- Review their own evaluation receipts and statuses.
 
----
+Judges cannot view other judges' scores or comments.
 
-## Quick Start
+### Organizers
+- Create and configure events, schedules, tracks, team rules, and judging settings.
+- Invite other organizers and judges.
+- Review teams and submissions and assign judges to projects.
+- Configure and version judging rubrics.
+- Monitor judging progress without seeing individual evaluations before the official reveal.
+- Manage tie-breaks, review publication readiness, and publish results.
+
+Important event changes and authorized corrections are recorded in the audit history. Public results remain unavailable until an organizer publishes them.
+
+## Technology
+
+| Layer | Technology |
+| --- | --- |
+| Application | Next.js App Router, React, TypeScript |
+| Styling | Tailwind CSS |
+| Motion | Framer Motion |
+| Icons | Lucide React |
+| Authentication | Supabase Auth with server-side session handling |
+| Database | Supabase PostgreSQL |
+| File storage | Private Supabase Storage bucket for submission files |
+| Transactional email | Resend (optional) |
+| Hosting | Vercel |
+
+The application uses server-side API routes for event-scoped operations. Authorization is enforced by server-side role and membership checks, together with database policies and workflow functions.
+
+## Run locally
+
+### Requirements
+
+- Node.js (use an active LTS release)
+- npm
+- A Supabase project
+
+### Install
 
 ```bash
-npm install
+git clone https://github.com/its-akshdeep06/Verdict.git
+cd Verdict
+npm ci
+```
+
+Create a local environment file:
+
+**PowerShell**
+```powershell
+Copy-Item .env.example .env.local
+```
+
+**macOS / Linux**
+```bash
+cp .env.example .env.local
+```
+
+Set the required Supabase values in `.env.local`:
+
+```dotenv
+NEXT_PUBLIC_SUPABASE_URL=https://YOUR_PROJECT_REF.supabase.co
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=YOUR_SUPABASE_PUBLISHABLE_KEY
+```
+
+Then start the development server:
+
+```bash
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000).
+Open http://localhost:3000.
 
-### Production Build & Checks
+## Environment variables
+
+| Variable | Required | Purpose |
+| --- | --- | --- |
+| `NEXT_PUBLIC_SUPABASE_URL` | Yes | Supabase project URL |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Yes | Browser-safe Supabase publishable key |
+| `NEXT_PUBLIC_APP_URL` | No | Canonical application URL for links; defaults to the Vercel deployment URL when available |
+| `RESEND_API_KEY` | No | Enables transactional invitation email through Resend |
+| `EMAIL_FROM` | No | Verified sender address used by Resend |
+
+Never commit `.env.local`, service-role keys, database passwords, or other secrets. The browser should use only the publishable key; privileged operations belong on the server.
+
+## Database setup
+
+Database schema changes are versioned in `supabase/migrations/`. The repository includes migrations for identity and event governance, teams and invitations, submissions and private storage, judging and rubrics, results and tie-breaks, workflow hardening, event configuration, and existing-event backfills.
+
+For a new Supabase project:
+
+1. Create the project and configure its authentication settings and allowed redirect URLs.
+2. Link the Supabase CLI to that project.
+3. Apply the migrations in `supabase/migrations/` in filename order.
+4. Configure the required environment variables in the application environment.
+5. Verify the configured storage bucket and authentication email flow before inviting real users.
+
+The production application is already connected to its deployed Supabase project. Do not point a local development environment at production unless that is intentional.
+
+## Checks
+
+The repository currently includes a Vitest unit suite for scoring, schedule rules, and submission-data mapping.
 
 ```bash
+npm run lint
 npm run typecheck
+npm test
 npm run build
-npm run start
 ```
 
----
+Available scripts:
 
-## Demo Accounts (Local Mock Data)
+| Command | Purpose |
+| --- | --- |
+| `npm run dev` | Start the local development server |
+| `npm run build` | Create a production build |
+| `npm run start` | Serve the production build |
+| `npm run lint` | Run ESLint |
+| `npm run typecheck` | Run TypeScript checks |
+| `npm test` | Run the unit tests |
 
-Sign in on `/login` or use the built-in profile menu role switcher inside any workspace:
+API integration, database-policy, and browser end-to-end tests are not currently included in the automated test suite.
 
-| Role | Name | Email | Password |
-| --- | --- | --- | --- |
-| Participant (Has Draft) | Arjun Mehta | `arjun@kestrellab.dev` | `Password1` |
-| Participant (No Team) | Nina Kapoor | `nina@example.org` | `Password1` |
-| Judge | Dr. Maya Chen | `maya@civicledger.org` | `Password1` |
-| Organizer | Priya Nair | `priya@civicledger.org` | `Password1` |
+## Deployment
 
-*Sample events included:* **Civic Ledger 2026** (active, unpublished results, exact 82.5 tie ready for organizer review), **Meridian Systems 2026** (published Hall of Champions leaderboard), and **Foundry Open 2027** (open registration, reveal sealed).
+The production application is hosted on Vercel:
 
----
+**https://verdict001.vercel.app**
 
-## Route Inventory (27 Routes)
+The GitHub repository is connected to the Vercel project. Pushes to the production branch trigger a Vercel deployment. Configure the required Supabase environment variables in Vercel for each environment. Add the Resend variables only when transactional invitation email is enabled.
 
-- **Public (4)**: `/`, `/events`, `/events/[eventSlug]`, `/events/[eventSlug]/results`
-- **Auth (4)**: `/login`, `/register`, `/forgot-password`, `/reset-password`
-- **Participant (5)**: `/participant/dashboard`, `/participant/team`, `/participant/submission`, `/participant/submission/preview`, `/participant/submission/status`
-- **Judge (4)**: `/judge/dashboard`, `/judge/projects`, `/judge/projects/[submissionId]`, `/judge/insights`
-- **Organizer (10)**: `/organizer/dashboard`, `/organizer/event`, `/organizer/teams`, `/organizer/submissions`, `/organizer/judges`, `/organizer/assignments`, `/organizer/rubric`, `/organizer/judging`, `/organizer/insights`, `/organizer/results`
-
----
-
-## Repository Guide for Contributors & AI Agents
-
-See [`AGENTS.md`](./AGENTS.md) for the complete folder/file inventory, architecture rules, and the mandatory changelog rule for every edit.
-
----
-
-## Deploying to GitHub / Vercel
-
-1. Initialize and push (see instructions below or push directly to your remote):
-   ```bash
-   git init
-   git add .
-   git commit -m "feat: initial VERDICT frontend"
-   git branch -M main
-   git remote add origin https://github.com/<your-username>/<your-repo>.git
-   git push -u origin main
-   ```
-2. Connect the repository to **Vercel** (zero extra config required—Next.js 16 App Router is auto-detected).
-3. When connecting Supabase later, copy `.env.example` to `.env.local` and swap the functions inside `src/services/verdictService.ts`.
-
----
-
-## License
-
-Prepared as the VERDICT frontend platform codebase. Add your preferred license (`MIT`, `Apache-2.0`, etc.) before public release.
+For deployment settings and build output, use the Vercel project dashboard rather than adding credentials or deployment tokens to this repository.

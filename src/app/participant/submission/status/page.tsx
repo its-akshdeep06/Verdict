@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { CheckCircle2, Clock, FileText, Lock, ShieldAlert, Trophy, Fingerprint } from "lucide-react";
 import { WorkspaceShell } from "@/components/layout/WorkspaceShell";
 import { PageTransition } from "@/components/ui/Motion";
@@ -74,7 +74,7 @@ export default function SubmissionStatusPage() {
 
   if (!hydrated) {
     return (
-      <WorkspaceShell requiredRole="participant" pageTitle="Submission Status" breadcrumb="Mission Scrolls">
+      <WorkspaceShell requiredRole="participant" pageTitle="Submission Status" breadcrumb="Participant Workspace">
         <div className="py-16 text-center text-sm text-ash">Checking your participant session…</div>
       </WorkspaceShell>
     );
@@ -82,7 +82,7 @@ export default function SubmissionStatusPage() {
 
   if (!selectedEvent || !currentUser) {
     return (
-      <WorkspaceShell requiredRole="participant" pageTitle="Submission Status" breadcrumb="Mission Scrolls">
+      <WorkspaceShell requiredRole="participant" pageTitle="Submission Status" breadcrumb="Participant Workspace">
         <NoEventSelected />
       </WorkspaceShell>
     );
@@ -90,7 +90,7 @@ export default function SubmissionStatusPage() {
 
   if (loading) {
     return (
-      <WorkspaceShell requiredRole="participant" pageTitle="Submission Status" breadcrumb={"Mission Scrolls · " + selectedEvent.name}>
+      <WorkspaceShell requiredRole="participant" pageTitle="Submission Status" breadcrumb={"Participant Workspace · " + selectedEvent.name}>
         <div className="py-16 text-center text-sm text-ash">Loading your official submission record…</div>
       </WorkspaceShell>
     );
@@ -98,7 +98,7 @@ export default function SubmissionStatusPage() {
 
   if (!eventData) {
     return (
-      <WorkspaceShell requiredRole="participant" pageTitle="Submission Status" breadcrumb={"Mission Scrolls · " + selectedEvent.name}>
+      <WorkspaceShell requiredRole="participant" pageTitle="Submission Status" breadcrumb={"Participant Workspace · " + selectedEvent.name}>
         <EmptyState title="Submission status unavailable" description={loadError ?? "Unable to load your submission status."} />
       </WorkspaceShell>
     );
@@ -106,7 +106,7 @@ export default function SubmissionStatusPage() {
 
   if (!submission) {
     return (
-      <WorkspaceShell requiredRole="participant" pageTitle="Submission Status" breadcrumb={"Mission Scrolls · " + selectedEvent.name}>
+      <WorkspaceShell requiredRole="participant" pageTitle="Submission Status" breadcrumb={"Participant Workspace · " + selectedEvent.name}>
         <EmptyState
           icon={FileText}
           title="No submission on record"
@@ -131,7 +131,7 @@ export default function SubmissionStatusPage() {
     <WorkspaceShell
       requiredRole="participant"
       pageTitle="Submission Status"
-      breadcrumb={"Mission Scrolls · " + teamName}
+      breadcrumb={"Participant Workspace · " + teamName}
     >
       <PageTransition className="max-w-3xl mx-auto space-y-6">
         <Card className="overflow-hidden border-t-[3px] border-t-ink">
@@ -222,9 +222,9 @@ export default function SubmissionStatusPage() {
                 </p>
                 <p className="text-xs text-umber leading-relaxed">
                   {selectedEvent.status === "Published"
-                    ? "Visit the Hall of Champions to inspect the approved leaderboard."
+                    ? "Visit the Published Results to inspect the approved leaderboard."
                     : isLocked
-                    ? "Your team dossier is locked. Assigned judges evaluate independently."
+                    ? "Your team submission is locked. Assigned judges evaluate independently."
                     : "The saved draft does not enter the judging pool until the team leader submits it."}
                 </p>
               </div>
@@ -237,7 +237,7 @@ export default function SubmissionStatusPage() {
 
             <div className="flex items-center gap-2 text-xs text-pine">
               <CheckCircle2 className="h-4 w-4 shrink-0" />
-              <span>{submission.managedFiles.filter((file) => file.uploadStatus === "confirmed").length} confirmed supporting file(s) recorded for this dossier.</span>
+              <span>{submission.managedFiles.filter((file) => file.uploadStatus === "confirmed").length} confirmed supporting file(s) recorded for this submission.</span>
             </div>
 
             <div className="flex flex-wrap gap-3 pt-2">

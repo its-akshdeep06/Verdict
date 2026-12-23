@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Plus, Save, ShieldCheck, Trash2, Copy, RefreshCw } from "lucide-react";
 import { WorkspaceShell } from "@/components/layout/WorkspaceShell";
 import { PageTransition } from "@/components/ui/Motion";
@@ -103,19 +103,19 @@ export default function OrganizerRubricPage() {
   const activeWeight = activeVersion?.criteria.reduce((total, criterion) => total + criterion.weight, 0) ?? 0;
 
   if (!hydrated) {
-    return <WorkspaceShell requiredRole="organizer" pageTitle="Rubric Builder" breadcrumb="Command Hall"><div className="py-16 text-center text-sm text-ash">Loading rubric versions…</div></WorkspaceShell>;
+    return <WorkspaceShell requiredRole="organizer" pageTitle="Rubric Builder" breadcrumb="Organizer Workspace"><div className="py-16 text-center text-sm text-ash">Loading rubric versions…</div></WorkspaceShell>;
   }
 
   if (!selectedEvent || !currentUser) {
-    return <WorkspaceShell requiredRole="organizer" pageTitle="Rubric Builder" breadcrumb="Command Hall"><NoEventSelected /></WorkspaceShell>;
+    return <WorkspaceShell requiredRole="organizer" pageTitle="Rubric Builder" breadcrumb="Organizer Workspace"><NoEventSelected /></WorkspaceShell>;
   }
 
   if (loading) {
-    return <WorkspaceShell requiredRole="organizer" pageTitle="Rubric Builder" breadcrumb={"Command Hall · " + selectedEvent.name}><div className="py-16 text-center text-sm text-ash">Loading immutable rubric versions…</div></WorkspaceShell>;
+    return <WorkspaceShell requiredRole="organizer" pageTitle="Rubric Builder" breadcrumb={"Organizer Workspace · " + selectedEvent.name}><div className="py-16 text-center text-sm text-ash">Loading immutable rubric versions…</div></WorkspaceShell>;
   }
 
   if (loadError) {
-    return <WorkspaceShell requiredRole="organizer" pageTitle="Rubric Builder" breadcrumb={"Command Hall · " + selectedEvent.name}><EmptyState title="Rubric configuration unavailable" description={loadError} /></WorkspaceShell>;
+    return <WorkspaceShell requiredRole="organizer" pageTitle="Rubric Builder" breadcrumb={"Organizer Workspace · " + selectedEvent.name}><EmptyState title="Rubric configuration unavailable" description={loadError} /></WorkspaceShell>;
   }
 
   const createNewVersion = () => {
@@ -199,7 +199,7 @@ export default function OrganizerRubricPage() {
   };
 
   return (
-    <WorkspaceShell requiredRole="organizer" pageTitle="Rubric Builder" breadcrumb={"Command Hall · " + selectedEvent.name}>
+    <WorkspaceShell requiredRole="organizer" pageTitle="Rubric Builder" breadcrumb={"Organizer Workspace · " + selectedEvent.name}>
       <PageTransition className="space-y-6">
         <Card className="p-5 border-l-[3px] border-l-pine space-y-2">
           <div className="flex items-center gap-2 text-pine"><ShieldCheck className="h-4 w-4" /><p className="font-mono text-[10px] uppercase tracking-[0.14em] font-semibold">Immutable Rubric Versions</p></div>

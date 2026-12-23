@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Clock, FileCheck2, ShieldCheck } from "lucide-react";
 import { WorkspaceShell } from "@/components/layout/WorkspaceShell";
 import { PageTransition } from "@/components/ui/Motion";
@@ -45,23 +45,23 @@ export default function JudgeInsightsPage() {
   }, [eventId, eventSlug, currentUser]);
 
   if (!hydrated) {
-    return <WorkspaceShell requiredRole="judge" pageTitle="My Evaluation Receipt" breadcrumb="Review Chamber"><div className="py-16 text-center text-sm text-ash">Loading your private receipt…</div></WorkspaceShell>;
+    return <WorkspaceShell requiredRole="judge" pageTitle="My Evaluation Receipt" breadcrumb="Judge Workspace"><div className="py-16 text-center text-sm text-ash">Loading your private receipt…</div></WorkspaceShell>;
   }
 
   if (!selectedEvent || !currentUser) {
-    return <WorkspaceShell requiredRole="judge" pageTitle="My Evaluation Receipt" breadcrumb="Review Chamber"><NoEventSelected /></WorkspaceShell>;
+    return <WorkspaceShell requiredRole="judge" pageTitle="My Evaluation Receipt" breadcrumb="Judge Workspace"><NoEventSelected /></WorkspaceShell>;
   }
 
   if (loading) {
-    return <WorkspaceShell requiredRole="judge" pageTitle="My Evaluation Receipt" breadcrumb={"Review Chamber · " + selectedEvent.name}><div className="py-16 text-center text-sm text-ash">Loading your own evaluations…</div></WorkspaceShell>;
+    return <WorkspaceShell requiredRole="judge" pageTitle="My Evaluation Receipt" breadcrumb={"Judge Workspace · " + selectedEvent.name}><div className="py-16 text-center text-sm text-ash">Loading your own evaluations…</div></WorkspaceShell>;
   }
 
   if (!data) {
-    return <WorkspaceShell requiredRole="judge" pageTitle="My Evaluation Receipt" breadcrumb={"Review Chamber · " + selectedEvent.name}><EmptyState title="Evaluation receipt unavailable" description={loadError ?? "Unable to load your evaluations."} /></WorkspaceShell>;
+    return <WorkspaceShell requiredRole="judge" pageTitle="My Evaluation Receipt" breadcrumb={"Judge Workspace · " + selectedEvent.name}><EmptyState title="Evaluation receipt unavailable" description={loadError ?? "Unable to load your evaluations."} /></WorkspaceShell>;
   }
 
   return (
-    <WorkspaceShell requiredRole="judge" pageTitle="My Evaluation Receipt" breadcrumb={"Review Chamber · " + data.event.name}>
+    <WorkspaceShell requiredRole="judge" pageTitle="My Evaluation Receipt" breadcrumb={"Judge Workspace · " + data.event.name}>
       <PageTransition className="max-w-4xl mx-auto space-y-6">
         <Card className="p-6 border-t-[3px] border-t-pine bg-ivory space-y-2">
           <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-pine font-semibold">Private Judge Receipt</p>
@@ -77,8 +77,8 @@ export default function JudgeInsightsPage() {
             <Card key={evaluation.id} className="p-6 space-y-5">
               <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 border-b border-stone pb-4">
                 <div className="space-y-1">
-                  <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-ash">{evaluation.submission?.docket_id ?? "Assigned Dossier"}</p>
-                  <h3 className="font-editorial text-2xl font-semibold text-ink">{evaluation.submission?.title ?? "Project dossier"}</h3>
+                  <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-ash">{evaluation.submission?.docket_id ?? "Assigned project"}</p>
+                  <h3 className="font-editorial text-2xl font-semibold text-ink">{evaluation.submission?.title ?? "Project submission"}</h3>
                   <p className="text-xs text-umber">{evaluation.submission?.tagline ?? ""}</p>
                 </div>
                 <StatusBadge status={evaluation.status} />

@@ -31,61 +31,61 @@ const CHAPTERS: Chapter[] = [
   {
     id: "submissions",
     code: "01",
-    label: "Structured Dossiers",
-    workspace: "Mission Scrolls",
+    label: "Project submissions",
+    workspace: "Participant Workspace",
     icon: FileCheck2,
-    title: "Every team submits in the exact same calm structure.",
+    title: "Every team uses the same submission form.",
     summary:
-      "A five-step saved wizard keeps titles, problem framing, architecture diagrams, links, and required AI/prior-work disclosures organized before cutoff.",
+      "The submission form collects project details, links, files, and required disclosures before the deadline.",
     highlights: [
-      "Auto-preserved drafts between steps",
-      "Judge-facing preview before final lock",
-      "Immutable receipt ID upon submission",
+      "Drafts can be saved before submission",
+      "Preview before final submission",
+      "A submission receipt after final confirmation",
     ],
   },
   {
     id: "isolation",
     code: "02",
-    label: "Blind Isolation",
-    workspace: "Review Chamber",
+    label: "Private reviews",
+    workspace: "Judge Workspace",
     icon: EyeOff,
-    title: "Independent opinions stay sealed until reveal.",
+    title: "Judges cannot view peer scores before results are revealed.",
     summary:
-      "While judging is open, each reviewer sees only their own assigned dossiers. Peer evaluations and comments are never fetched or surfaced prematurely.",
+      "While judging is open, each reviewer sees only assigned projects. Other judges’ scores and comments remain private.",
     highlights: [
       "Strict assignment-only access guard",
       "Upfront conflict-of-interest recusal",
-      "Zero peer anchoring before close",
+      "Other judges’ evaluations remain private",
     ],
   },
   {
     id: "perspectives",
     code: "03",
-    label: "Neutral Insights",
-    workspace: "Evaluation Insights",
+    label: "After the review",
+    workspace: "Organizer Workspace",
     icon: GitCompareArrows,
-    title: "Different perspectives remain visible—never flagged as errors.",
+    title: "Review feedback after judging closes.",
     summary:
-      "Once the judging round closes, authorized users view every reviewer's written context alongside the panel view. Disagreement is respected, never auto-corrected or pushed to consensus.",
+      "After the organizer reveals evaluations, authorized users can review each judge's scores and comments. VERDICT does not change scores or force agreement.",
     highlights: [
-      "No automated bias or outlier flags",
-      "Written rationale preserved verbatim",
-      "Human judgment stays sovereign",
+      "Scores are not changed automatically",
+      "Submitted feedback stays unchanged",
+      "The panel makes the final decision",
     ],
   },
   {
     id: "publication",
     code: "04",
-    label: "Verified Release",
-    workspace: "Command Hall → Hall of Champions",
+    label: "Publish results",
+    workspace: "Organizer Workspace → Published Results",
     icon: Trophy,
     title: "Nothing goes public until the organizer approves.",
     summary:
-      "A dedicated readiness checklist verifies rubric completion, tie-break records, and public visibility settings before releasing the final leaderboard.",
+      "The organizer checks evaluation coverage, tie-break outcomes, and publication settings before releasing the leaderboard.",
     highlights: [
       "Explicit recorded audit timestamps",
       "Private notes and drafts withheld",
-      "History kept for any post-release note",
+      "Audit history remains available",
     ],
   },
 ];
@@ -105,7 +105,7 @@ function ChamberVisual({ id }: { id: ChapterId }) {
           <div className="flex items-center gap-2.5">
             <span className="h-2.5 w-2.5 rounded-full bg-pine animate-seal-pulse" />
             <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-ink font-semibold">
-              Dossier Preview · CL26-006
+              Example submission
             </span>
           </div>
           <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-pine bg-pine-soft border border-pine-border px-2.5 py-0.5 rounded-full">
@@ -150,7 +150,7 @@ function ChamberVisual({ id }: { id: ChapterId }) {
         <div className="flex items-center justify-between border-b border-stone pb-3">
           <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-ink font-semibold flex items-center gap-2">
             <Lock className="h-3.5 w-3.5 text-vermilion" />
-            Blind Session Envelope
+            Blind review access
           </span>
           <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-vermilion bg-vermilion-soft border border-vermilion-border px-2.5 py-0.5 rounded-full">
             Sealed
@@ -213,7 +213,7 @@ function ChamberVisual({ id }: { id: ChapterId }) {
         </div>
 
         <p className="text-xs text-umber bg-paper-soft border border-stone rounded-xl px-4 py-3 leading-relaxed">
-          Unassigned dossiers return an immediate access-guard screen—even when entered by direct URL.
+          Judges cannot open projects outside their assignments, including through a direct link.
         </p>
       </div>
     );
@@ -275,7 +275,7 @@ function ChamberVisual({ id }: { id: ChapterId }) {
         </div>
 
         <div className="flex items-center justify-between gap-3 text-[11px] bg-brass-soft/60 border border-brass-border rounded-xl px-4 py-2.5 text-ink">
-          <span className="font-medium">No automated flags. No AI winners.</span>
+          <span className="font-medium">Judges make the final decision.</span>
           <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-brass shrink-0">
             Human Panel
           </span>
@@ -289,10 +289,10 @@ function ChamberVisual({ id }: { id: ChapterId }) {
       <div className="flex items-center justify-between border-b border-stone pb-3">
         <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-ink font-semibold flex items-center gap-2">
           <ScrollText className="h-3.5 w-3.5 text-brass" />
-          Publication Readiness Gate
+          Example publication checklist
         </span>
         <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-pine bg-pine-soft border border-pine-border px-2.5 py-0.5 rounded-full">
-          Organizer Verified
+          Illustrative example
         </span>
       </div>
 
@@ -324,7 +324,7 @@ function ChamberVisual({ id }: { id: ChapterId }) {
       <div className="flex items-center justify-between gap-3 bg-chamber text-paper rounded-xl px-4 py-3">
         <div>
           <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-brass-bright">
-            Hall of Champions
+            Published Results
           </p>
           <p className="text-xs text-stone/90 mt-0.5">
             /events/[eventSlug]/results · Unlocked after sign-off
@@ -346,7 +346,7 @@ export function LandingInsightsShowcase() {
       {/* Chapter Switcher Tabs */}
       <div
         role="tablist"
-        aria-label="Chamber architecture chapters"
+        aria-label="Judging workflow steps"
         className="grid grid-cols-2 lg:grid-cols-4 border-b border-stone bg-paper-soft"
       >
         {CHAPTERS.map((item) => {

@@ -29,14 +29,14 @@ export function AuthShell({
 
         <div className="relative z-10 space-y-6 max-w-md">
           <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-brass-bright">
-            Entry Protocol
+            Account access
           </p>
           <h2 className="font-editorial text-4xl font-medium leading-[1.08] tracking-[-0.025em] text-paper">
             One account. Clear boundaries across every role.
           </h2>
           <p className="text-sm text-stone/85 leading-relaxed">
-            Participants enter Mission Scrolls. Invited judges enter the Review Chamber.
-            Event organizers enter the Command Hall. Elevated roles are never selectable on
+            Participants enter Participant Workspace. Invited judges enter the Judge Workspace.
+            Event organizers enter the Organizer Workspace. Elevated roles are never selectable on
             public registration forms.
           </p>
         </div>

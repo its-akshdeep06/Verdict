@@ -72,7 +72,7 @@ function mapInsights(raw: unknown): InsightsView {
       return {
         id: text(submission.id ?? item.submissionId ?? item.id),
         docketId: text(submission.docket_id ?? item.docketId, "—"),
-        title: text(submission.title, "Project dossier"),
+        title: text(submission.title, "Project submission"),
         tagline: text(submission.tagline),
         teamName: text(item.teamName ?? team.name, "Team"),
         trackName: text(item.trackName ?? track.name, "Track"),
@@ -169,20 +169,20 @@ export default function OrganizerInsightsPage() {
   );
 
   if (!hydrated) {
-    return <WorkspaceShell requiredRole="organizer" pageTitle="Evaluation Insights" breadcrumb="Command Hall"><div className="py-16 text-center text-sm text-ash">Checking official reveal status…</div></WorkspaceShell>;
+    return <WorkspaceShell requiredRole="organizer" pageTitle="Evaluation Insights" breadcrumb="Organizer Workspace"><div className="py-16 text-center text-sm text-ash">Checking official reveal status…</div></WorkspaceShell>;
   }
 
   if (!selectedEvent || !currentUser) {
-    return <WorkspaceShell requiredRole="organizer" pageTitle="Evaluation Insights" breadcrumb="Command Hall"><NoEventSelected /></WorkspaceShell>;
+    return <WorkspaceShell requiredRole="organizer" pageTitle="Evaluation Insights" breadcrumb="Organizer Workspace"><NoEventSelected /></WorkspaceShell>;
   }
 
   if (loading) {
-    return <WorkspaceShell requiredRole="organizer" pageTitle="Evaluation Insights" breadcrumb={"Command Hall · " + selectedEvent.name}><div className="py-16 text-center text-sm text-ash">Loading reveal-authorized evaluation insights…</div></WorkspaceShell>;
+    return <WorkspaceShell requiredRole="organizer" pageTitle="Evaluation Insights" breadcrumb={"Organizer Workspace · " + selectedEvent.name}><div className="py-16 text-center text-sm text-ash">Loading reveal-authorized evaluation insights…</div></WorkspaceShell>;
   }
 
   if (!revealed || !data) {
     return (
-      <WorkspaceShell requiredRole="organizer" pageTitle="Evaluation Insights" breadcrumb={"Command Hall · " + selectedEvent.name}>
+      <WorkspaceShell requiredRole="organizer" pageTitle="Evaluation Insights" breadcrumb={"Organizer Workspace · " + selectedEvent.name}>
         <Card className="max-w-2xl mx-auto p-8 sm:p-10 space-y-4 text-center">
           <div className="h-12 w-12 mx-auto rounded-xl bg-paper-soft border border-stone flex items-center justify-center"><Lock className="h-5 w-5 text-ash" /></div>
           <h2 className="font-editorial text-3xl font-semibold text-ink">Evaluation Insights are sealed</h2>
@@ -228,7 +228,7 @@ export default function OrganizerInsightsPage() {
   };
 
   return (
-    <WorkspaceShell requiredRole="organizer" pageTitle="Evaluation Insights" breadcrumb={"Command Hall · " + data.eventName}>
+    <WorkspaceShell requiredRole="organizer" pageTitle="Evaluation Insights" breadcrumb={"Organizer Workspace · " + data.eventName}>
       <PageTransition className="space-y-6">
         <Card className="p-5 border-l-[3px] border-l-pine space-y-2">
           <div className="flex items-center gap-2 text-pine"><ShieldCheck className="h-4 w-4" /><p className="font-mono text-[10px] uppercase tracking-[0.14em] font-semibold">Official Reveal Completed</p></div>

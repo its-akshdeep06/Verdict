@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import {
@@ -12,13 +12,11 @@ import {
   LayoutDashboard,
   Lock,
   Scale,
-  ShieldCheck,
   Trophy,
 } from "lucide-react";
 import { PublicShell } from "@/components/layout/PublicShell";
 import { ButtonLink, StatusBadge } from "@/components/ui/Primitives";
 import {
-  AnimatedMetric,
   ParallaxDocket,
   ScrollReveal,
   StaggerGroup,
@@ -33,45 +31,45 @@ const HERO_STAGES = [
     id: "submit",
     step: "01",
     label: "Submit",
-    workspace: "Mission Scrolls",
+    workspace: "Participant Workspace",
     accent: "text-pine bg-pine-soft border-pine-border",
-    headline: "Structured team dossier locked on time.",
+    headline: "Teams submit their work in a consistent format.",
     detail:
-      "Teams form via invite code, save drafts across five guided steps, attach diagrams, and confirm disclosures before receiving an immutable receipt.",
+      "Team leaders can save a draft, add project details and files, review the final version, and submit before the deadline.",
     meta: "Deadline enforced · Reopenings logged",
   },
   {
     id: "blind",
     step: "02",
-    label: "Blind Review",
-    workspace: "Review Chamber",
+    label: "Judging",
+    workspace: "Judge Workspace",
     accent: "text-ink bg-bone border-stone-strong",
-    headline: "Independent sessions with zero peer visibility.",
+    headline: "Judges review only their assigned projects.",
     detail:
-      "Assigned reviewers inspect project evidence inside a focused split workspace. No other reviewer’s opinion is visible while evaluation is active.",
-    meta: "Assignment-only guard · Conflict recusal",
+      "Each judge records scores and written feedback privately. Other judges’ evaluations remain hidden during the review period.",
+    meta: "Assigned projects only · Conflict declarations supported",
   },
   {
     id: "reveal",
     step: "03",
     label: "Insights",
-    workspace: "Evaluation Insights",
+    workspace: "Organizer Workspace",
     accent: "text-verdigris bg-verdigris-soft border-verdigris-border",
-    headline: "Multiple perspectives kept side by side.",
+    headline: "Review feedback after judging closes.",
     detail:
-      "After close, diverse viewpoints and written rationale appear together neutrally—never hidden behind silent averages or automated bias flags.",
-    meta: "Human judgement · Zero forced consensus",
+      "After the organizer reveals evaluations, permitted users can review individual scores and comments without changing the original submissions.",
+    meta: "Scores stay unchanged after submission",
   },
   {
     id: "publish",
     step: "04",
     label: "Publish",
-    workspace: "Hall of Champions",
+    workspace: "Published Results",
     accent: "text-brass bg-brass-soft border-brass-border",
-    headline: "Public release only after organizer sign-off.",
+    headline: "Results are published by the organizer.",
     detail:
-      "Hosts verify readiness, record tie-break confirmations, withhold private notes, and unlock a permanent public results page.",
-    meta: "Recorded timestamp · Audit preserved",
+      "VERDICT checks the event’s publication requirements. An organizer must approve the results before the public leaderboard is available.",
+    meta: "Publication is recorded in the audit history",
   },
 ] as const;
 
@@ -86,40 +84,40 @@ export default function LandingPage() {
   const steps = [
     {
       num: "01",
-      title: "Configure the Charter",
+      title: "Set up the event",
       detail:
-        "Organizers lock dates, tracks, team-size rules, disclosures, and a weighted rubric totaling exactly 100% before judging begins.",
+        "Organizers choose the schedule, tracks, team rules, judging panel, and scoring rubric before registration opens.",
     },
     {
       num: "02",
-      title: "Submit via Mission Scrolls",
+      title: "Submit a project",
       detail:
-        "Teams collaborate in a calm five-step submission wizard, save drafts freely, preview exactly what judges see, and collect a locked receipt.",
+        "Team leaders complete the submission form, save drafts, review the project details, and submit before the configured deadline.",
     },
     {
       num: "03",
       title: "Review Independently",
       detail:
-        "Judges work strictly through assigned dossiers inside the Review Chamber. Peer activity remains concealed until reveal is approved.",
+        "Judges work only on assigned projects. Their scores and comments stay private until the organizer authorizes the reveal.",
     },
     {
       num: "04",
-      title: "Verify, Approve & Release",
+      title: "Review and publish results",
       detail:
-        "Evaluation Insights preserves every rationale neutrally. Organizers verify ties, record decisions, and publish the Hall of Champions.",
+        "Organizers check evaluation progress, resolve any ties, and publish the final leaderboard when the event is ready.",
     },
   ];
 
   const workspaces = [
     {
       role: "Participant",
-      name: "Mission Scrolls",
+      name: "Participant Workspace",
       accent: "border-t-pine",
       tagColor: "text-pine",
       icon: FileText,
-      headline: "Your Work Deserves to Be Seen.",
+      headline: "A clear place to submit your project.",
       copy:
-        "Form a team with an invite code, follow clear submission checklists, track live event cutoffs, and verify your exact locked receipt.",
+        "Join or create a team, invite teammates, complete the project submission, and track its status and deadlines.",
       points: [
         "Five-step saved submission wizard",
         "Exact judge-facing preview",
@@ -130,30 +128,30 @@ export default function LandingPage() {
     },
     {
       role: "Judge",
-      name: "Review Chamber",
+      name: "Judge Workspace",
       accent: "border-t-ink",
       tagColor: "text-ink",
       icon: Gavel,
-      headline: "Every Score Has a Reason.",
+      headline: "Review projects independently.",
       copy:
-        "Work through a quiet split-screen review desk. Inspect project evidence on the left, record evaluations on the right, and declare conflicts upfront.",
+        "Open assigned projects, review the submitted work, record scores and feedback, and declare conflicts when needed.",
       points: [
         "Blind independent review",
-        "Draft & locked submission states",
-        "Post-reveal Evaluation Insights",
+        "Save drafts before final review",
+        "View your own evaluation receipts",
       ],
       cta: "Judge sign in",
       href: "/login",
     },
     {
       role: "Organizer",
-      name: "Command Hall",
+      name: "Organizer Workspace",
       accent: "border-t-vermilion",
       tagColor: "text-vermilion",
       icon: LayoutDashboard,
-      headline: "Transparency Before the Verdict.",
+      headline: "Manage the full event.",
       copy:
-        "Run the entire lifecycle without spreadsheet drift. Manage panels, track progress, verify readiness, and approve public publication.",
+        "Configure event rules, invite judges and organizers, assign reviews, monitor progress, and publish the results.",
       points: [
         "Conflict-aware manual assignments",
         "Recorded audit log & tie decisions",
@@ -165,14 +163,14 @@ export default function LandingPage() {
   ];
 
   const marqueeItems = [
-    "Mission Scrolls",
-    "Review Chamber",
-    "Command Hall",
-    "Hall of Champions",
+    "Participant Workspace",
+    "Judge Workspace",
+    "Organizer Workspace",
+    "Published Results",
     "Blind Independent Review",
     "Evaluation Insights",
     "Recorded Audit Trails",
-    "No AI Winners",
+    "Organizer-controlled results",
   ];
 
   return (
@@ -191,7 +189,7 @@ export default function LandingPage() {
               >
                 <span className="h-2 w-2 rounded-full bg-vermilion animate-seal-pulse shrink-0" />
                 <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-ink font-semibold">
-                  Transparent &amp; Secure Judgement
+                  Independent judging. Clear decisions.
                 </span>
               </motion.div>
 
@@ -201,8 +199,7 @@ export default function LandingPage() {
                 transition={{ duration: 0.55, delay: 0.06, ease: [0.22, 1, 0.36, 1] }}
                 className="font-editorial font-semibold text-ink tracking-[-0.035em] leading-[0.98] text-[clamp(3rem,6.5vw,5.6rem)]"
               >
-                Every Project Deserves a{" "}
-                <em className="italic font-medium text-vermilion">Fair Verdict.</em>
+                Fair judging, from submission to results.
               </motion.h1>
 
               <motion.p
@@ -211,9 +208,9 @@ export default function LandingPage() {
                 transition={{ duration: 0.5, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
                 className="text-base sm:text-lg text-umber leading-[1.6] max-w-xl"
               >
-                The centralized hackathon platform connecting structured team
-                submissions, independent blind review, neutral Evaluation Insights,
-                and organizer-approved leaderboards—inside one auditable record.
+                Set up hackathons, collect team submissions, run independent reviews,
+                and publish results from one place. Judges see only their assigned
+                projects, and organizers control when results become public.
               </motion.p>
 
               <motion.div
@@ -227,7 +224,7 @@ export default function LandingPage() {
                   <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
                 </ButtonLink>
                 <ButtonLink href="/login" variant="secondary" size="lg">
-                  Host / Sign In
+                  Sign in to host
                 </ButtonLink>
                 {publishedEvent && (
                   <Link
@@ -241,7 +238,7 @@ export default function LandingPage() {
               </motion.div>
             </div>
 
-            {/* Right Interactive Chamber Lifecycle Console (No raw judge scoring) */}
+            {/* Interactive event workflow preview */}
             <ParallaxDocket distance={18} className="lg:col-span-5">
               <motion.div
                 initial={{ opacity: 0, y: 24, scale: 0.98 }}
@@ -249,15 +246,15 @@ export default function LandingPage() {
                 transition={{ duration: 0.62, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
                 className="bg-ivory border border-ink rounded-2xl overflow-hidden shadow-[10px_10px_0px_0px_#ECE6D9,10px_10px_0px_1px_#141210] transition-transform duration-300 hover:-translate-y-1"
               >
-                {/* Chamber bar */}
+                {/* Workflow preview header */}
                 <div className="px-5 py-3.5 bg-chamber text-paper flex items-center justify-between gap-2">
                   <span className="font-mono text-[10px] uppercase tracking-[0.16em] flex items-center gap-2">
                     <span className="h-2 w-2 rounded-full bg-brass-bright animate-seal-pulse" />
-                    Chamber Flow · Live Blueprint
+                    How judging works
                   </span>
                   <span className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.1em] text-stone">
                     <Lock className="h-3 w-3 text-brass-bright" />
-                    Verified
+                    Example workflow
                   </span>
                 </div>
 
@@ -353,24 +350,18 @@ export default function LandingPage() {
           </div>
         </div>
 
-        {/* Architectural Animated Metric Strip */}
+        {/* Core product safeguards */}
         <div className="border-t border-stone bg-ivory/85">
-          <div className="max-w-[1360px] mx-auto px-5 sm:px-8 grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 divide-x divide-stone">
+          <div className="max-w-[1360px] mx-auto px-5 sm:px-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-stone">
             {[
-              { value: 3, pad: 2, suffix: "", label: "Authenticated Workspaces", sub: "Participant · Judge · Organizer" },
-              { value: 100, pad: 0, suffix: "%", label: "Auditable Event Chain", sub: "Setup through published ranks" },
-              { value: 0, pad: 0, suffix: "", label: "Automated Bias Flags", sub: "Disagreement is never an error" },
-              { value: 1, pad: 0, suffix: "", label: "Single Source of Truth", sub: "One chamber, zero spreadsheet drift" },
+              { title: "Role-based access", detail: "Separate workspaces for participants, judges, and organizers." },
+              { title: "Independent reviews", detail: "Judges cannot view another judge’s evaluation." },
+              { title: "Recorded changes", detail: "Schedule changes and key event decisions are recorded." },
+              { title: "Controlled publication", detail: "An organizer approves results before public release." },
             ].map((item) => (
-              <div
-                key={item.label}
-                className="group py-5 px-4 sm:px-6 first:pl-0 transition-colors hover:bg-paper-soft"
-              >
-                <p className="font-editorial text-2xl sm:text-3xl font-semibold text-ink font-tabular leading-none group-hover:text-vermilion transition-colors">
-                  <AnimatedMetric value={item.value} pad={item.pad} suffix={item.suffix} />
-                </p>
-                <p className="text-xs font-semibold text-ink mt-2">{item.label}</p>
-                <p className="text-[11px] text-ash mt-0.5">{item.sub}</p>
+              <div key={item.title} className="py-5 px-4 sm:px-6 first:pl-0">
+                <h3 className="text-sm font-semibold text-ink">{item.title}</h3>
+                <p className="text-xs text-ash mt-1.5 leading-relaxed">{item.detail}</p>
               </div>
             ))}
           </div>
@@ -399,12 +390,12 @@ export default function LandingPage() {
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 pb-14 border-b border-chamber-rule">
               <div className="lg:col-span-4">
                 <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-brass-bright">
-                  Why VERDICT Exists
+                  Why this matters
                 </p>
               </div>
               <div className="lg:col-span-8">
                 <h2 className="font-editorial text-3xl sm:text-5xl font-medium tracking-[-0.025em] leading-[1.08] text-paper">
-                  Hackathons fail when trust breaks between submission and stage.
+                  Judging is only as credible as the process behind it.
                 </h2>
               </div>
             </div>
@@ -414,18 +405,18 @@ export default function LandingPage() {
             {[
               {
                 roman: "I",
-                heading: "No more scattered forms",
-                body: "Deadlines, tracks, team invites, repositories, and disclosures belong inside one structured dossier—never five spreadsheets and a chat thread.",
+                heading: "One place for event work",
+                body: "Event dates, tracks, team invitations, submissions, and disclosures are managed in the same system.",
               },
               {
                 roman: "II",
-                heading: "No premature peer influence",
-                body: "Reviewers evaluate independently inside the Review Chamber. Another perspective cannot shape yours before the judging round closes.",
+                heading: "Private, independent reviews",
+                body: "Judges review assigned projects without access to other judges’ scores or comments during the judging period.",
               },
               {
                 roman: "III",
-                heading: "No silent erasure",
-                body: "Real panels see different strengths and risks. VERDICT preserves every written rationale neutrally instead of hiding dissent or auto-flagging people.",
+                heading: "A record of important decisions",
+                body: "Submitted evaluations remain linked to their reviewer, and authorized changes are recorded with a reason.",
               },
             ].map((item) => (
               <StaggerItem
@@ -452,7 +443,7 @@ export default function LandingPage() {
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-8 border-b border-stone">
               <div className="space-y-2">
                 <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-vermilion">
-                  Active Dockets
+                  Featured events
                 </p>
                 <h2 className="font-editorial text-3xl sm:text-4xl font-semibold text-ink tracking-[-0.025em]">
                   Featured Hackathons
@@ -528,7 +519,7 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* 4. INSIDE THE CHAMBER — INTERACTIVE ARCHITECTURE EXPLORER */}
+      {/* 4. JUDGING WORKFLOW */}
       <section
         id="transparency"
         className="bg-paper-soft border-b border-stone scroll-mt-20"
@@ -538,18 +529,15 @@ export default function LandingPage() {
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
               <div className="lg:col-span-7 space-y-3">
                 <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-vermilion">
-                  Chamber Architecture
+                  How reviews and results work
                 </p>
                 <h2 className="font-editorial text-3xl sm:text-5xl font-semibold text-ink tracking-[-0.03em] leading-[1.05]">
-                  Built for{" "}
-                  <em className="italic font-medium">Clarity &amp; Trust.</em>
+                  A clear process for every role.
                 </h2>
               </div>
               <div className="lg:col-span-5">
                 <p className="text-sm sm:text-base text-umber leading-relaxed">
-                  Explore how submissions stay organized, reviews stay isolated,
-                  diverse perspectives remain respected, and public releases stay
-                  strictly gated behind organizer approval.
+                  See how teams submit projects, judges review them independently, and organizers publish results.
                 </p>
               </div>
             </div>
@@ -567,10 +555,10 @@ export default function LandingPage() {
           <ScrollReveal>
             <div className="max-w-2xl space-y-2.5">
               <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-vermilion">
-                Lifecycle Sequence
+                How it works
               </p>
               <h2 className="font-editorial text-3xl sm:text-4xl font-semibold text-ink tracking-[-0.025em]">
-                From registration to verified leaderboard in four acts.
+                From event setup to published results.
               </h2>
             </div>
           </ScrollReveal>
@@ -605,16 +593,13 @@ export default function LandingPage() {
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
               <div className="space-y-2">
                 <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-vermilion">
-                  Three Authenticated Roles
+                  Participant, judge, and organizer workspaces
                 </p>
                 <h2 className="font-editorial text-3xl sm:text-4xl font-semibold text-ink tracking-[-0.025em]">
-                  Built around the people who actually run the event.
+                  Each role has its own workspace and permissions.
                 </h2>
               </div>
-              <p className="text-xs font-mono uppercase tracking-[0.1em] text-ash flex items-center gap-2 bg-ivory border border-stone px-3 py-1.5 rounded-full">
-                <ShieldCheck className="h-4 w-4 text-pine" />
-                No mentor or visitor accounts in v1
-              </p>
+
             </div>
           </ScrollReveal>
 
@@ -671,15 +656,14 @@ export default function LandingPage() {
           <ScrollReveal className="max-w-3xl mx-auto space-y-7">
             <div className="inline-flex items-center justify-center gap-2 font-mono text-[11px] uppercase tracking-[0.18em] text-vermilion bg-vermilion-soft border border-vermilion-border px-3.5 py-1.5 rounded-full">
               <Scale className="h-3.5 w-3.5" />
-              Transparency Before the Verdict
+              Independent judging. Clear results.
             </div>
             <h2 className="font-editorial text-4xl sm:text-6xl font-semibold text-ink tracking-[-0.03em] leading-[1.02]">
-              Ready to run judging people can actually{" "}
-              <em className="italic font-medium text-vermilion">trust?</em>
+              Run your next event with a clear judging process.
             </h2>
             <p className="text-base text-umber max-w-xl mx-auto leading-relaxed">
-              Explore active hackathons, inspect a live Hall of Champions, or step into
-              Participant, Judge, and Organizer workspaces using the built-in sample data.
+              Browse public events, create an account, or sign in to manage an event, submit a project, or review assigned work.
+
             </p>
             <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
               <ButtonLink href="/events" size="lg">

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Calendar, MapPin, Trophy, Layers } from "lucide-react";
 import { PublicShell } from "@/components/layout/PublicShell";

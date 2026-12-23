@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight, Check, Plus, Trash2 } from "lucide-react";
 import { WorkspaceShell } from "@/components/layout/WorkspaceShell";
@@ -131,7 +131,7 @@ export default function CreateEventPage() {
   };
 
   return (
-    <WorkspaceShell requiredRole="organizer" pageTitle="Create Event" breadcrumb="Command Hall · New event">
+    <WorkspaceShell requiredRole="organizer" pageTitle="Create Event" breadcrumb="Organizer Workspace · New event">
       <PageTransition className="max-w-5xl space-y-7">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div><p className="font-mono text-[10px] uppercase tracking-[0.18em] text-vermilion mb-2">Event creation</p>

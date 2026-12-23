@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { Upload, FileText, Image as ImageIcon, Trash2, CheckCircle2, AlertCircle, Download, Loader2, Clock } from "lucide-react";
 import { formatFileSize } from "@/lib/formatters";
 import { Button } from "./Primitives";

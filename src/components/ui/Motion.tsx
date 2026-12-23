@@ -1,9 +1,8 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useRef } from "react";
 import {
   motion,
-  useInView,
   useScroll,
   useSpring,
   useTransform,
@@ -157,57 +156,6 @@ export function StaggerItem({
   );
 }
 
-/** Smooth count-up numeral triggered once when scrolled into view. */
-export function AnimatedMetric({
-  value,
-  suffix = "",
-  prefix = "",
-  pad = 0,
-  className,
-}: {
-  value: number;
-  suffix?: string;
-  prefix?: string;
-  pad?: number;
-  className?: string;
-}) {
-  const ref = useRef<HTMLSpanElement>(null);
-  const inView = useInView(ref, { once: true, amount: 0.5 });
-  const [display, setDisplay] = useState(value);
-
-  useEffect(() => {
-    if (!inView) return;
-    const duration = 700;
-    const start = performance.now();
-    let frame = 0;
-
-    const tick = (now: number) => {
-      const elapsed = now - start;
-      const progress = Math.min(1, elapsed / duration);
-      // easeOutQuart
-      const eased = 1 - Math.pow(1 - progress, 4);
-      setDisplay(Math.round(eased * value));
-      if (progress < 1) {
-        frame = window.requestAnimationFrame(tick);
-      } else {
-        setDisplay(value);
-      }
-    };
-
-    frame = window.requestAnimationFrame(tick);
-    return () => window.cancelAnimationFrame(frame);
-  }, [inView, value]);
-
-  const formatted = pad > 0 ? String(display).padStart(pad, "0") : String(display);
-
-  return (
-    <span ref={ref} className={className}>
-      {prefix}
-      {formatted}
-      {suffix}
-    </span>
-  );
-}
 
 /**
  * MANDATORY LANDING-PAGE FOOTER CURTAIN

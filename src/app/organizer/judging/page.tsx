@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { RefreshCw, ShieldCheck, Users, ClipboardCheck } from "lucide-react";
 import { WorkspaceShell } from "@/components/layout/WorkspaceShell";
 import { PageTransition } from "@/components/ui/Motion";
@@ -107,23 +107,23 @@ export default function OrganizerJudgingProgressPage() {
   const incomplete = useMemo(() => projects.filter((project) => !project.isComplete), [projects]);
 
   if (!hydrated) {
-    return <WorkspaceShell requiredRole="organizer" pageTitle="Judging Progress" breadcrumb="Command Hall"><div className="py-16 text-center text-sm text-ash">Loading judging progress…</div></WorkspaceShell>;
+    return <WorkspaceShell requiredRole="organizer" pageTitle="Judging Progress" breadcrumb="Organizer Workspace"><div className="py-16 text-center text-sm text-ash">Loading judging progress…</div></WorkspaceShell>;
   }
 
   if (!selectedEvent || !currentUser) {
-    return <WorkspaceShell requiredRole="organizer" pageTitle="Judging Progress" breadcrumb="Command Hall"><NoEventSelected /></WorkspaceShell>;
+    return <WorkspaceShell requiredRole="organizer" pageTitle="Judging Progress" breadcrumb="Organizer Workspace"><NoEventSelected /></WorkspaceShell>;
   }
 
   if (loading) {
-    return <WorkspaceShell requiredRole="organizer" pageTitle="Judging Progress" breadcrumb={"Command Hall · " + selectedEvent.name}><div className="py-16 text-center text-sm text-ash">Loading operational assignment counts…</div></WorkspaceShell>;
+    return <WorkspaceShell requiredRole="organizer" pageTitle="Judging Progress" breadcrumb={"Organizer Workspace · " + selectedEvent.name}><div className="py-16 text-center text-sm text-ash">Loading operational assignment counts…</div></WorkspaceShell>;
   }
 
   if (loadError) {
-    return <WorkspaceShell requiredRole="organizer" pageTitle="Judging Progress" breadcrumb={"Command Hall · " + selectedEvent.name}><EmptyState title="Judging progress unavailable" description={loadError} /></WorkspaceShell>;
+    return <WorkspaceShell requiredRole="organizer" pageTitle="Judging Progress" breadcrumb={"Organizer Workspace · " + selectedEvent.name}><EmptyState title="Judging progress unavailable" description={loadError} /></WorkspaceShell>;
   }
 
   return (
-    <WorkspaceShell requiredRole="organizer" pageTitle="Judging Progress" breadcrumb={"Command Hall · " + selectedEvent.name}>
+    <WorkspaceShell requiredRole="organizer" pageTitle="Judging Progress" breadcrumb={"Organizer Workspace · " + selectedEvent.name}>
       <PageTransition className="space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <p className="text-sm text-umber">Operational completion only. Each project requires {requiredJudges} independent judges. Scores, comments, rankings, and tie indicators remain concealed until official reveal.</p>

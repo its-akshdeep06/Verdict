@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, CheckCircle2, Lock, ShieldAlert } from "lucide-react";
 import { WorkspaceShell } from "@/components/layout/WorkspaceShell";
@@ -63,7 +63,7 @@ export default function SubmissionPreviewPage() {
     }).catch((error: unknown) => {
       if (!active) return;
       setSubmission(null);
-      setLoadError(error instanceof Error ? error.message : "Unable to load the saved dossier.");
+      setLoadError(error instanceof Error ? error.message : "Unable to load the saved project.");
       setLoadedEventId(eventId);
     });
     return () => { active = false; };
@@ -99,7 +99,7 @@ export default function SubmissionPreviewPage() {
 
   if (!hydrated) {
     return (
-      <WorkspaceShell requiredRole="participant" pageTitle="Submission Preview" breadcrumb="Mission Scrolls">
+      <WorkspaceShell requiredRole="participant" pageTitle="Submission Preview" breadcrumb="Participant Workspace">
         <div className="py-16 text-center text-sm text-ash">Checking your participant session…</div>
       </WorkspaceShell>
     );
@@ -107,7 +107,7 @@ export default function SubmissionPreviewPage() {
 
   if (!selectedEvent || !currentUser) {
     return (
-      <WorkspaceShell requiredRole="participant" pageTitle="Submission Preview" breadcrumb="Mission Scrolls">
+      <WorkspaceShell requiredRole="participant" pageTitle="Submission Preview" breadcrumb="Participant Workspace">
         <NoEventSelected />
       </WorkspaceShell>
     );
@@ -115,15 +115,15 @@ export default function SubmissionPreviewPage() {
 
   if (loading) {
     return (
-      <WorkspaceShell requiredRole="participant" pageTitle="Submission Preview" breadcrumb={"Mission Scrolls · " + selectedEvent.name}>
-        <div className="py-16 text-center text-sm text-ash">Loading the saved judge-facing dossier…</div>
+      <WorkspaceShell requiredRole="participant" pageTitle="Submission Preview" breadcrumb={"Participant Workspace · " + selectedEvent.name}>
+        <div className="py-16 text-center text-sm text-ash">Loading the saved project preview…</div>
       </WorkspaceShell>
     );
   }
 
   if (!submission) {
     return (
-      <WorkspaceShell requiredRole="participant" pageTitle="Submission Preview" breadcrumb={"Mission Scrolls · " + selectedEvent.name}>
+      <WorkspaceShell requiredRole="participant" pageTitle="Submission Preview" breadcrumb={"Participant Workspace · " + selectedEvent.name}>
         <EmptyState
           title="No saved submission to preview"
           description={loadError ?? "Your team must save a project draft before its judge-facing preview can be shown."}
@@ -141,12 +141,12 @@ export default function SubmissionPreviewPage() {
     <WorkspaceShell
       requiredRole="participant"
       pageTitle="Submission Preview"
-      breadcrumb={"Mission Scrolls · " + teamName}
+      breadcrumb={"Participant Workspace · " + teamName}
     >
       <PageTransition className="max-w-4xl mx-auto space-y-6">
         <div className="border border-stone bg-paper-soft px-5 py-4 rounded-lg flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <p className="text-xs text-umber leading-relaxed">
-            <strong className="text-ink">Judge-facing view:</strong> This is the saved dossier structure and section order shown inside the Review Chamber once assigned.
+            <strong className="text-ink">Judge-facing view:</strong> This is the saved project structure and section order shown inside the Judge Workspace once assigned.
           </p>
           <StatusBadge status={submission.status} />
         </div>
@@ -154,7 +154,7 @@ export default function SubmissionPreviewPage() {
         {!isLeader && (
           <div className="border border-stone bg-ivory px-5 py-4 rounded-lg flex items-start gap-3 text-xs text-umber">
             <ShieldAlert className="h-4 w-4 text-ash shrink-0 mt-0.5" />
-            Only the team leader can make changes or submit this dossier. You can still review the complete saved version.
+            Only the team leader can make changes or submit this project. You can still review the complete saved version.
           </div>
         )}
 
@@ -265,9 +265,9 @@ export default function SubmissionPreviewPage() {
           open={confirmOpen}
           onClose={() => setConfirmOpen(false)}
           onConfirm={handleConfirm}
-          title="Submit final project dossier?"
+          title="Submit final project?"
           description="Once confirmed, your submission will be locked and queued for independent judging. Edits are only possible if an organizer reopens the entry with a recorded reason."
-          confirmLabel="Submit & Lock Dossier"
+          confirmLabel="Submit project"
           tone="accent"
         />
       </PageTransition>
