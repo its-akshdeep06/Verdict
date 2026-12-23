@@ -63,11 +63,18 @@ export function PublicHeader() {
         </nav>
 
         <div className="hidden md:flex items-center gap-2.5">
-          {currentUser && currentRole ? (
-            <ButtonLink href={getHomeRouteForRole(currentRole)} size="sm">
-              Enter {getWorkspaceName(currentRole)}
-              <ArrowUpRight className="h-3.5 w-3.5" />
-            </ButtonLink>
+          {currentUser ? (
+            currentRole ? (
+              <ButtonLink href={getHomeRouteForRole(currentRole)} size="sm">
+                Enter {getWorkspaceName(currentRole)}
+                <ArrowUpRight className="h-3.5 w-3.5" />
+              </ButtonLink>
+            ) : (
+              <ButtonLink href="/events" size="sm">
+                Explore Events
+                <ArrowUpRight className="h-3.5 w-3.5" />
+              </ButtonLink>
+            )
           ) : (
             <>
               <ButtonLink href="/login" variant="ghost" size="sm">
@@ -112,12 +119,12 @@ export function PublicHeader() {
                 </Link>
               ))}
               <div className="flex flex-col gap-2.5 pt-3">
-                {currentUser && currentRole ? (
+                {currentUser ? (
                   <ButtonLink
-                    href={getHomeRouteForRole(currentRole)}
+                    href={currentRole ? getHomeRouteForRole(currentRole) : "/events"}
                     onClick={() => setMobileOpen(false)}
                   >
-                    Enter {getWorkspaceName(currentRole)}
+                    {currentRole ? `Enter ${getWorkspaceName(currentRole)}` : "Explore Events"}
                   </ButtonLink>
                 ) : (
                   <>
@@ -146,7 +153,7 @@ export function PublicHeader() {
 }
 
 export function PublicFooter() {
-  const { events } = useVerdict();
+  const { events, currentUser } = useVerdict();
   const featured = events.slice(0, 3);
   const publishedEvent = events.find((e) => e.status === "Published") ?? events[0];
 
@@ -188,8 +195,8 @@ export function PublicFooter() {
                   </Link>
                 </li>
                 <li>
-                  <Link href="/login" className="hover:text-paper transition-colors">
-                    Sign In
+                  <Link href={currentUser ? "/events" : "/login"} className="hover:text-paper transition-colors">
+                    {currentUser ? "Explore Events" : "Sign In"}
                   </Link>
                 </li>
                 <li>
