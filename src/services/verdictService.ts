@@ -394,6 +394,7 @@ export const judgeApi = {
       assignment: { id: string };
       judgingWindow: "before" | "open" | "closed";
       submission: {
+        id: string;
         docket_id: string;
         title: string;
         tagline: string;
