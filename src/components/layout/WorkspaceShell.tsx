@@ -494,6 +494,20 @@ export function WorkspaceShell({
               </AnimatePresence>
             </div>
 
+            {requiredRole === "participant" && (
+              <button
+                type="button"
+                onClick={async () => {
+                  await logout();
+                  router.push("/");
+                }}
+                className="hidden sm:flex items-center gap-2 h-9 px-3 border border-stone bg-ivory hover:border-ink rounded-lg text-xs font-medium text-umber hover:text-ink transition-colors cursor-pointer"
+              >
+                <LogOut className="h-3.5 w-3.5" />
+                Sign Out
+              </button>
+            )}
+
             {/* Account Menu */}
             <div className="relative">
               <button
