@@ -13,7 +13,7 @@ Last audited: 2026-12-23
 | Judging and rubrics | Implemented, unverified remotely | Assignment, conflict, draft/final evaluation, immutable rubric versions, revision authorization, blind-review rules, and schedule checks are present. |
 | Results and tie breaks | Implemented, unverified remotely | Separate tie-break tables/routes, result snapshots, exceptions, publication and correction RPCs are present. |
 | Notifications and audit trail | Implemented, unverified remotely | Persistent notification table/routes and append-only audit trigger/RPC writes are present. Transactional non-auth email is optional and depends on Resend configuration. |
-| Existing frontend integration | In progress | Homepage, public events/details/results, participant dashboard/team/submission/preview/receipt, and organizer dashboard are API-backed. Organizer management and judge workspaces still need migration. |
+| Existing frontend integration | In progress | Public website/results, participant dashboard/team/submission/preview/receipt, organizer dashboard/setup/judges/assignments/submissions/teams, and event invitation acceptance are API-backed. Organizer rubric/results/insights and judge evaluation workspaces still need migration. |
 | Automated tests | Partial | Two Vitest unit files pass 8 tests covering scoring, ties, publication gates, schedule extensions, and submission API mapping. API/RLS and Playwright coverage remain outstanding. |
 
 ## Security decisions
@@ -112,3 +112,11 @@ Last audited: 2026-12-23
 - Added safe RPC error mappings for track conflicts and validation errors. Official evaluation reveal remains a separate audited action, not a freely editable setup toggle.
 - Targeted ESLint passed for the setup page, event setup/track routes, schema, service adapter, and RPC error mapper. The unit suite passes 8/8 tests. Full TypeScript still reports 131 diagnostics in remaining legacy organizer pages and mock seed data; no diagnostics were reported in the event setup slice.
 - Migration 007 is added to the repository but has not been applied to any Supabase database. No push, deployment, production migration, or database mutation was performed.
+
+## Organizer registries and judge assignment board recovery (2026-12-23)
+
+- Replaced organizer judge roster mock-state dependencies with the real judges endpoint, including event-scoped workload, conflict summaries, and pending invitations. Invitation creation now reports provider delivery truthfully and only exposes a secure invitation URL when email delivery is unavailable.
+- Added the event-invitation acceptance flow and safe internal redirect continuity through sign-in/registration. The server binds invitation acceptance to the invited verified email and grants only the invited event role. The selected-event provider can load the newly authorized private event after acceptance.
+- Replaced the organizer assignment board with server-side judging progress and judge roster data. Organizers manually select exactly the configured panel size, cannot select a judge with a declared conflict, and save through the audited assignment API. The page exposes no individual evaluations or pre-reveal ranking/tie information.
+- Replaced organizer submissions and teams pages with event-scoped API data. Submission reopening requires a reason and revised deadline through the audited server endpoint. Organizer team roster remains read-only; team creation, invitations, and succession remain participant-side APIs.
+- Targeted validation commands were run for the migrated judge, assignment, event invitation, organizer team, and organizer submission pages. Full repository TypeScript remains blocked by other unconverted pages; no production deployment or remote database migration was attempted.

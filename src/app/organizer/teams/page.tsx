@@ -1,153 +1,204 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
+import { RefreshCw, Users, UserRound, FileText } from "lucide-react";
 import { WorkspaceShell } from "@/components/layout/WorkspaceShell";
 import { PageTransition } from "@/components/ui/Motion";
-import { StatusBadge } from "@/components/ui/Primitives";
-import { DataTable, FilterBar, NoEventSelected, SearchInput } from "@/components/ui/DataDisplay";
+import { Button, Card, Input, StatusBadge } from "@/components/ui/Primitives";
+import { DataTable, EmptyState, NoEventSelected } from "@/components/ui/DataDisplay";
 import { Drawer } from "@/components/ui/Overlays";
 import { useVerdict } from "@/context/VerdictContext";
-import type { Team } from "@/types/verdict";
-import { formatShortDate } from "@/lib/formatters";
+import { teamsApi } from "@/services/verdictService";
+import { useToast } from "@/components/ui/Toast";
+import { formatDateTime } from "@/lib/formatters";
+
+interface TeamMemberRow {
+  userId: string;
+  name: string;
+  email: string;
+  roleLabel: string;
+  isLeader: boolean;
+  joinedAt: string | null;
+}
+
+interface TeamRow {
+  id: string;
+  name: string;
+  trackName: string;
+  leaderName: string;
+  status: string;
+  createdAt: string | null;
+  members: TeamMemberRow[];
+  submissionTitle: string | null;
+  submissionStatus: string | null;
+}
+
+function record(value: unknown): Record<string, unknown> {
+  return value && typeof value === "object" ? value as Record<string, unknown> : {};
+}
+
+function text(value: unknown, fallback = ""): string {
+  return typeof value === "string" ? value : fallback;
+}
+
+function mapTeams(response: { teams: Array<Record<string, unknown>> }): TeamRow[] {
+  return response.teams.map((raw) => {
+    const track = record(raw.track);
+    const leader = record(raw.leader);
+    const submission = record(raw.submission);
+    const members = Array.isArray(raw.members) ? raw.members : [];
+    const mappedMembers: TeamMemberRow[] = members.map((value) => {
+      const member = record(value);
+      const profile = record(member.profile);
+      return {
+        userId: text(member.userId ?? member.user_id ?? member.id),
+        name: text(member.name ?? profile.full_name, "Team Member"),
+        email: text(member.email ?? profile.email),
+        roleLabel: text(member.roleLabel ?? member.role_label, "Member"),
+        isLeader: Boolean(member.isLeader ?? member.is_leader),
+        joinedAt: text(member.joinedAt ?? member.joined_at) || null,
+      };
+    });
+    const leaderMember = mappedMembers.find((member) => member.isLeader);
+    return {
+      id: text(raw.id),
+      name: text(raw.name, "Unnamed Team"),
+      trackName: text(raw.trackName ?? raw.track_name ?? track.name, "Unassigned"),
+      leaderName: text(raw.leaderName ?? raw.leader_name ?? leader.full_name ?? leader.name ?? leaderMember?.name, "Not assigned"),
+      status: text(raw.status, "Active"),
+      createdAt: text(raw.createdAt ?? raw.created_at) || null,
+      members: mappedMembers,
+      submissionTitle: text(submission.title) || null,
+      submissionStatus: text(submission.status) || null,
+    };
+  });
+}
 
 export default function OrganizerTeamsPage() {
-  const { state, selectedEvent } = useVerdict();
-  const [search, setSearch] = useState("");
-  const [trackFilter, setTrackFilter] = useState("all");
-  const [selectedTeam, setSelectedTeam] = useState<Team | null>(null);
+  const { pushToast } = useToast();
+  const { hydrated, currentUser, selectedEvent } = useVerdict();
+  const [teams, setTeams] = useState<TeamRow[]>([]);
+  const [loadedEventId, setLoadedEventId] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
+  const [query, setQuery] = useState("");
+  const [selectedTeam, setSelectedTeam] = useState<TeamRow | null>(null);
 
-  const teams = useMemo(() => {
-    if (!selectedEvent) return [];
-    return state.teams.filter((t) => {
-      if (t.eventId !== selectedEvent.id) return false;
-      if (trackFilter !== "all" && t.trackId !== trackFilter) return false;
-      if (!search.trim()) return true;
-      const q = search.toLowerCase();
-      return (
-        t.name.toLowerCase().includes(q) ||
-        t.inviteCode.toLowerCase().includes(q) ||
-        t.members.some((m) => m.name.toLowerCase().includes(q))
-      );
+  const eventId = selectedEvent?.id;
+  const eventSlug = selectedEvent?.slug;
+  const loading = Boolean(eventId && loadedEventId !== eventId);
+
+  useEffect(() => {
+    if (!eventId || !eventSlug || !currentUser) return;
+    let active = true;
+    teamsApi.listAll(eventSlug).then((result) => {
+      if (!active) return;
+      if (!result.ok) {
+        setTeams([]);
+        setLoadError(result.error.message);
+        setLoadedEventId(eventId);
+        return;
+      }
+      setTeams(mapTeams(result.data));
+      setLoadError(null);
+      setLoadedEventId(eventId);
+    }).catch((error: unknown) => {
+      if (!active) return;
+      setTeams([]);
+      setLoadError(error instanceof Error ? error.message : "Unable to load event teams.");
+      setLoadedEventId(eventId);
     });
-  }, [state.teams, selectedEvent, trackFilter, search]);
+    return () => { active = false; };
+  }, [eventId, eventSlug, currentUser, reloadKey]);
 
-  if (!selectedEvent) {
-    return (
-      <WorkspaceShell requiredRole="organizer" pageTitle="Teams & Participants" breadcrumb="Command Hall">
-        <NoEventSelected />
-      </WorkspaceShell>
+  const filtered = useMemo(() => {
+    const term = query.trim().toLowerCase();
+    if (!term) return teams;
+    return teams.filter((team) =>
+      [team.name, team.trackName, team.leaderName, team.submissionTitle ?? ""]
+        .some((value) => value.toLowerCase().includes(term)) ||
+      team.members.some((member) => member.name.toLowerCase().includes(term))
     );
+  }, [teams, query]);
+
+  if (!hydrated) {
+    return <WorkspaceShell requiredRole="organizer" pageTitle="Team Registry" breadcrumb="Command Hall"><div className="py-16 text-center text-sm text-ash">Loading team registry…</div></WorkspaceShell>;
+  }
+
+  if (!selectedEvent || !currentUser) {
+    return <WorkspaceShell requiredRole="organizer" pageTitle="Team Registry" breadcrumb="Command Hall"><NoEventSelected /></WorkspaceShell>;
+  }
+
+  if (loading) {
+    return <WorkspaceShell requiredRole="organizer" pageTitle="Team Registry" breadcrumb={"Command Hall · " + selectedEvent.name}><div className="py-16 text-center text-sm text-ash">Loading registered teams…</div></WorkspaceShell>;
+  }
+
+  if (loadError) {
+    return <WorkspaceShell requiredRole="organizer" pageTitle="Team Registry" breadcrumb={"Command Hall · " + selectedEvent.name}><EmptyState title="Team registry unavailable" description={loadError} /></WorkspaceShell>;
   }
 
   return (
-    <WorkspaceShell
-      requiredRole="organizer"
-      pageTitle="Teams & Participants"
-      breadcrumb={`Command Hall · ${selectedEvent.name}`}
-    >
+    <WorkspaceShell requiredRole="organizer" pageTitle="Team Registry" breadcrumb={"Command Hall · " + selectedEvent.name}>
       <PageTransition className="space-y-5">
-        <p className="text-sm text-umber">
-          <strong className="text-ink font-tabular">{teams.length}</strong> registered teams shown.
-          Click any row to inspect member roster and invite details.
-        </p>
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <p className="text-sm text-umber">Organizer-only roster view. Participant-facing team membership and invitations remain managed through Mission Scrolls.</p>
+          <Button variant="secondary" size="sm" onClick={() => setReloadKey((value) => value + 1)}><RefreshCw className="h-3.5 w-3.5" /> Refresh</Button>
+        </div>
 
-        <FilterBar>
-          <select
-            aria-label="Filter teams by track"
-            value={trackFilter}
-            onChange={(e) => setTrackFilter(e.target.value)}
-            className="bg-ivory border border-stone-strong rounded-lg px-3 py-2 text-xs font-medium text-ink cursor-pointer"
-          >
-            <option value="all">All Tracks</option>
-            {selectedEvent.tracks.map((t) => (
-              <option key={t.id} value={t.id}>
-                {t.name}
-              </option>
-            ))}
-          </select>
-          <SearchInput value={search} onChange={setSearch} placeholder="Search team, member, or code…" />
-        </FilterBar>
+        <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+          <Stat label="Teams" value={teams.length} />
+          <Stat label="Team Members" value={teams.reduce((total, team) => total + team.members.length, 0)} />
+          <Stat label="Dossiers Started" value={teams.filter((team) => Boolean(team.submissionTitle)).length} />
+        </div>
 
-        <DataTable
-          rows={teams}
-          onRowClick={(team) => setSelectedTeam(team)}
-          columns={[
-            {
-              key: "name",
-              header: "Team Name",
-              render: (t) => <span className="font-editorial text-lg font-semibold text-ink">{t.name}</span>,
-            },
-            {
-              key: "leader",
-              header: "Leader",
-              render: (t) => t.members.find((m) => m.isLeader)?.name ?? "—",
-            },
-            {
-              key: "members",
-              header: "Size",
-              render: (t) => (
-                <span className="font-mono text-xs font-tabular text-ink">
-                  {t.members.length} / {selectedEvent.rules.maxTeamSize}
-                </span>
-              ),
-            },
-            {
-              key: "track",
-              header: "Track",
-              render: (t) => {
-                const trk = selectedEvent.tracks.find((tr) => tr.id === t.trackId);
-                return (
-                  <span className="font-mono text-[10px] uppercase tracking-[0.08em] bg-bone px-2 py-0.5 text-umber rounded-lg">
-                    {trk?.name ?? "—"}
-                  </span>
-                );
-              },
-            },
-            {
-              key: "status",
-              header: "Status",
-              render: (t) => <StatusBadge status={t.status} />,
-            },
-          ]}
-        />
+        <Card className="p-5 space-y-4">
+          <Input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search team, leader, member, track, or project…" />
+          {filtered.length === 0 ? (
+            <EmptyState icon={Users} title="No matching teams" description={teams.length === 0 ? "Teams appear here after participants create or join them." : "Try a different search term."} />
+          ) : (
+            <DataTable
+              rows={filtered}
+              onRowClick={(team) => setSelectedTeam(team)}
+              columns={[
+                { key: "team", header: "Team", render: (team) => <div><p className="font-semibold text-ink">{team.name}</p><p className="text-xs text-ash">{team.trackName}</p></div> },
+                { key: "leader", header: "Team Leader", render: (team) => <span className="text-xs text-ink">{team.leaderName}</span> },
+                { key: "members", header: "Members", render: (team) => <span className="font-mono text-xs tabular-nums">{team.members.length}</span> },
+                { key: "submission", header: "Submission", render: (team) => team.submissionStatus ? <StatusBadge status={team.submissionStatus} /> : <span className="text-xs text-ash">Not started</span> },
+                { key: "status", header: "Team Status", render: (team) => <StatusBadge status={team.status} /> },
+              ]}
+            />
+          )}
+        </Card>
 
-        <Drawer
-          open={Boolean(selectedTeam)}
-          onClose={() => setSelectedTeam(null)}
-          title={selectedTeam?.name ?? ""}
-          subtitle={selectedTeam ? `Invite Code: ${selectedTeam.inviteCode}` : undefined}
-        >
+        <Drawer open={Boolean(selectedTeam)} onClose={() => setSelectedTeam(null)} title={selectedTeam?.name ?? ""} subtitle={selectedTeam?.trackName}>
           {selectedTeam && (
-            <div className="space-y-6">
-              <div className="flex items-center justify-between text-xs border-b border-stone pb-4">
-                <StatusBadge status={selectedTeam.status} />
-                <span className="font-mono text-ash">
-                  Created {formatShortDate(selectedTeam.createdAt)}
-                </span>
+            <div className="space-y-5">
+              <div className="grid grid-cols-2 gap-3 text-xs">
+                <div><p className="font-mono text-[10px] uppercase text-ash">Leader</p><p className="text-ink mt-1">{selectedTeam.leaderName}</p></div>
+                <div><p className="font-mono text-[10px] uppercase text-ash">Created</p><p className="text-ink mt-1">{selectedTeam.createdAt ? formatDateTime(selectedTeam.createdAt, selectedEvent.timezone) : "—"}</p></div>
               </div>
-
-              <div className="space-y-3">
-                <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-ash">
-                  Members ({selectedTeam.members.length} / {selectedEvent.rules.maxTeamSize})
-                </p>
-                <div className="divide-y divide-stone border border-stone bg-paper-soft rounded-lg">
-                  {selectedTeam.members.map((m) => (
-                    <div key={m.userId} className="p-3.5 flex items-center justify-between gap-2">
-                      <div>
-                        <p className="text-sm font-semibold text-ink">
-                          {m.name}{" "}
-                          {m.isLeader && (
-                            <span className="font-mono text-[9px] uppercase text-pine ml-1">
-                              Leader
-                            </span>
-                          )}
-                        </p>
-                        <p className="text-xs text-ash">{m.email}</p>
+              <div className="space-y-2">
+                <h3 className="font-editorial text-lg font-semibold text-ink flex items-center gap-2"><Users className="h-4 w-4" /> Team Roster</h3>
+                <div className="divide-y divide-stone border border-stone rounded-lg">
+                  {selectedTeam.members.map((member) => (
+                    <div key={member.userId} className="p-3 flex items-center justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="text-sm font-semibold text-ink">{member.name}</p>
+                        <p className="text-xs text-ash">{member.email || "Email hidden"} · {member.roleLabel}</p>
                       </div>
-                      <span className="text-xs text-umber">{m.roleLabel}</span>
+                      {member.isLeader && <StatusBadge status="Leader" />}
                     </div>
                   ))}
                 </div>
+              </div>
+              <div className="space-y-2">
+                <h3 className="font-editorial text-lg font-semibold text-ink flex items-center gap-2"><FileText className="h-4 w-4" /> Submission</h3>
+                {selectedTeam.submissionTitle ? (
+                  <div className="border border-stone bg-paper-soft rounded-lg p-3">
+                    <p className="text-sm font-semibold text-ink">{selectedTeam.submissionTitle}</p>
+                    <p className="text-xs text-ash mt-1">{selectedTeam.submissionStatus}</p>
+                  </div>
+                ) : <p className="text-xs text-ash">No submission draft exists for this team.</p>}
               </div>
             </div>
           )}
@@ -155,4 +206,8 @@ export default function OrganizerTeamsPage() {
       </PageTransition>
     </WorkspaceShell>
   );
+}
+
+function Stat({ label, value }: { label: string; value: number }) {
+  return <Card className="p-4"><p className="font-mono text-[10px] uppercase tracking-[0.12em] text-ash">{label}</p><p className="font-editorial text-2xl font-semibold text-ink mt-1">{value}</p></Card>;
 }

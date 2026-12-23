@@ -1,262 +1,242 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
+import { FileText, RefreshCw, RotateCcw, Search, ShieldAlert } from "lucide-react";
 import { WorkspaceShell } from "@/components/layout/WorkspaceShell";
 import { PageTransition } from "@/components/ui/Motion";
-import { Button, Input, LinkField, StatusBadge, Textarea } from "@/components/ui/Primitives";
-import { DataTable, FilterBar, NoEventSelected, SearchInput } from "@/components/ui/DataDisplay";
-import { Drawer } from "@/components/ui/Overlays";
-import { FilePreview } from "@/components/ui/FileControls";
+import { Button, Card, Input, StatusBadge, Textarea } from "@/components/ui/Primitives";
+import { DataTable, EmptyState, NoEventSelected } from "@/components/ui/DataDisplay";
+import { Drawer, Modal } from "@/components/ui/Overlays";
 import { useVerdict } from "@/context/VerdictContext";
+import { submissionsApi } from "@/services/verdictService";
 import { useToast } from "@/components/ui/Toast";
-import type { Submission } from "@/types/verdict";
 import { formatDateTime } from "@/lib/formatters";
+
+interface SubmissionRow {
+  id: string;
+  docketId: string;
+  title: string;
+  tagline: string;
+  teamName: string;
+  trackName: string;
+  status: string;
+  submittedAt: string | null;
+  updatedAt: string | null;
+  reopenedReason: string | null;
+  reopenedDeadlineAt: string | null;
+  assignmentCount: number;
+  fileCount: number;
+}
+
+function asRecord(value: unknown): Record<string, unknown> {
+  return value && typeof value === "object" ? value as Record<string, unknown> : {};
+}
+
+function asText(value: unknown, fallback = ""): string {
+  return typeof value === "string" ? value : fallback;
+}
+
+function mapSubmissionRows(response: { submissions: Array<Record<string, unknown>> }): SubmissionRow[] {
+  return response.submissions.map((raw) => {
+    const team = asRecord(raw.team);
+    const track = asRecord(raw.track);
+    const files = Array.isArray(raw.files) ? raw.files : [];
+    const assignments = Array.isArray(raw.assignments) ? raw.assignments : [];
+    return {
+      id: asText(raw.id),
+      docketId: asText(raw.docket_id, "—"),
+      title: asText(raw.title, "Untitled Project"),
+      tagline: asText(raw.tagline),
+      teamName: asText(raw.team_name, asText(team.name, "Team")),
+      trackName: asText(raw.track_name, asText(track.name, "Unassigned")),
+      status: asText(raw.status, "Unknown"),
+      submittedAt: asText(raw.submitted_at) || null,
+      updatedAt: asText(raw.updated_at) || null,
+      reopenedReason: asText(raw.reopened_reason) || null,
+      reopenedDeadlineAt: asText(raw.reopened_deadline_at) || null,
+      assignmentCount: assignments.length,
+      fileCount: files.length,
+    };
+  });
+}
+
+function localDeadlineToIso(value: string): string {
+  const parsed = new Date(value);
+  if (!value || Number.isNaN(parsed.getTime())) {
+    throw new Error("Enter a valid new submission deadline.");
+  }
+  return parsed.toISOString();
+}
 
 export default function OrganizerSubmissionsPage() {
   const { pushToast } = useToast();
-  const { state, selectedEvent, reopenSubmission, recordSubmissionCorrection } = useVerdict();
-  const [search, setSearch] = useState("");
-  const [trackFilter, setTrackFilter] = useState("all");
-  const [statusFilter, setStatusFilter] = useState("all");
-  const [activeSub, setActiveSub] = useState<Submission | null>(null);
-  const [reopenReason, setReopenReason] = useState("");
-  const [reopenDeadline, setReopenDeadline] = useState("2026-12-30 · 18:00 CST");
-  const [noteReason, setNoteReason] = useState("");
+  const { hydrated, currentUser, selectedEvent } = useVerdict();
+  const [rows, setRows] = useState<SubmissionRow[]>([]);
+  const [loadedEventId, setLoadedEventId] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
+  const [query, setQuery] = useState("");
+  const [filter, setFilter] = useState("all");
+  const [selected, setSelected] = useState<SubmissionRow | null>(null);
+  const [reopenTarget, setReopenTarget] = useState<SubmissionRow | null>(null);
+  const [reason, setReason] = useState("");
+  const [newDeadline, setNewDeadline] = useState("");
+  const [saving, setSaving] = useState(false);
 
-  const submissions = useMemo(() => {
-    if (!selectedEvent) return [];
-    return state.submissions.filter((s) => {
-      if (s.eventId !== selectedEvent.id) return false;
-      if (trackFilter !== "all" && s.trackId !== trackFilter) return false;
-      if (statusFilter !== "all" && s.status !== statusFilter) return false;
-      if (!search.trim()) return true;
-      const q = search.toLowerCase();
-      const team = state.teams.find((t) => t.id === s.teamId);
-      return (
-        s.title.toLowerCase().includes(q) ||
-        s.docketId.toLowerCase().includes(q) ||
-        (team?.name.toLowerCase().includes(q) ?? false)
-      );
+  const eventId = selectedEvent?.id;
+  const eventSlug = selectedEvent?.slug;
+  const loading = Boolean(eventId && loadedEventId !== eventId);
+
+  useEffect(() => {
+    if (!eventId || !eventSlug || !currentUser) return;
+    let active = true;
+    submissionsApi.listAllForOrganizer(eventSlug).then((result) => {
+      if (!active) return;
+      if (!result.ok) {
+        setRows([]);
+        setLoadError(result.error.message);
+        setLoadedEventId(eventId);
+        return;
+      }
+      setRows(mapSubmissionRows(result.data));
+      setLoadError(null);
+      setLoadedEventId(eventId);
+    }).catch((error: unknown) => {
+      if (!active) return;
+      setRows([]);
+      setLoadError(error instanceof Error ? error.message : "Unable to load event submissions.");
+      setLoadedEventId(eventId);
     });
-  }, [state.submissions, state.teams, selectedEvent, trackFilter, statusFilter, search]);
+    return () => { active = false; };
+  }, [eventId, eventSlug, currentUser, reloadKey]);
 
-  if (!selectedEvent) {
-    return (
-      <WorkspaceShell requiredRole="organizer" pageTitle="Project Submissions" breadcrumb="Command Hall">
-        <NoEventSelected />
-      </WorkspaceShell>
-    );
+  const filtered = useMemo(() => {
+    const term = query.trim().toLowerCase();
+    return rows.filter((row) => {
+      if (filter !== "all" && row.status.toLowerCase() !== filter) return false;
+      if (!term) return true;
+      return [row.docketId, row.title, row.tagline, row.teamName, row.trackName]
+        .some((value) => value.toLowerCase().includes(term));
+    });
+  }, [rows, query, filter]);
+
+  if (!hydrated) {
+    return <WorkspaceShell requiredRole="organizer" pageTitle="Submission Oversight" breadcrumb="Command Hall"><div className="py-16 text-center text-sm text-ash">Loading submission registry…</div></WorkspaceShell>;
   }
 
-  const liveActiveSub = activeSub
-    ? state.submissions.find((s) => s.id === activeSub.id) ?? activeSub
-    : null;
+  if (!selectedEvent || !currentUser) {
+    return <WorkspaceShell requiredRole="organizer" pageTitle="Submission Oversight" breadcrumb="Command Hall"><NoEventSelected /></WorkspaceShell>;
+  }
+
+  if (loading) {
+    return <WorkspaceShell requiredRole="organizer" pageTitle="Submission Oversight" breadcrumb={"Command Hall · " + selectedEvent.name}><div className="py-16 text-center text-sm text-ash">Loading submitted dossiers…</div></WorkspaceShell>;
+  }
+
+  if (loadError) {
+    return <WorkspaceShell requiredRole="organizer" pageTitle="Submission Oversight" breadcrumb={"Command Hall · " + selectedEvent.name}><EmptyState title="Submission registry unavailable" description={loadError} /></WorkspaceShell>;
+  }
+
+  const handleReopen = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!reopenTarget || saving) return;
+    setSaving(true);
+    let deadline: string;
+    try {
+      deadline = localDeadlineToIso(newDeadline);
+    } catch (error) {
+      setSaving(false);
+      pushToast("Invalid deadline", error instanceof Error ? error.message : "Enter a valid deadline.", "error");
+      return;
+    }
+    const result = await submissionsApi.reopen(reopenTarget.id, {
+      reason: reason.trim(),
+      newDeadlineAt: deadline,
+    });
+    setSaving(false);
+    if (!result.ok) {
+      pushToast("Submission not reopened", result.error.message, "error");
+      return;
+    }
+    pushToast("Submission reopened", "The organizer reason and new deadline were recorded in the audit log.", "success");
+    setReason("");
+    setNewDeadline("");
+    setReopenTarget(null);
+    setReloadKey((value) => value + 1);
+  };
+
+  const statuses = ["all", ...Array.from(new Set(rows.map((row) => row.status.toLowerCase())))];
 
   return (
-    <WorkspaceShell
-      requiredRole="organizer"
-      pageTitle="Project Submissions"
-      breadcrumb={`Command Hall · ${selectedEvent.name}`}
-    >
-      <PageTransition className="space-y-5">
-        <p className="text-sm text-umber">
-          <strong className="text-ink font-tabular">{submissions.length}</strong> dossiers.
-          Participant content is never casually overwritten—reopenings and notes are
-          explicit and recorded in the audit log.
-        </p>
+    <WorkspaceShell requiredRole="organizer" pageTitle="Submission Oversight" breadcrumb={"Command Hall · " + selectedEvent.name}>
+      <PageTransition className="space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <p className="text-sm text-umber">Review the event’s submission registry, operational status, assignment coverage, and supporting-file counts.</p>
+          <Button variant="secondary" size="sm" onClick={() => setReloadKey((value) => value + 1)}><RefreshCw className="h-3.5 w-3.5" /> Refresh</Button>
+        </div>
 
-        <FilterBar>
-          <div className="flex flex-wrap gap-2">
-            <select
-              aria-label="Filter by track"
-              value={trackFilter}
-              onChange={(e) => setTrackFilter(e.target.value)}
-              className="bg-ivory border border-stone-strong rounded-lg px-3 py-2 text-xs font-medium text-ink cursor-pointer"
-            >
-              <option value="all">All Tracks</option>
-              {selectedEvent.tracks.map((t) => (
-                <option key={t.id} value={t.id}>{t.name}</option>
-              ))}
-            </select>
-            <select
-              aria-label="Filter by status"
-              value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value)}
-              className="bg-ivory border border-stone-strong rounded-lg px-3 py-2 text-xs font-medium text-ink cursor-pointer"
-            >
-              <option value="all">All Statuses</option>
-              <option value="Draft">Draft</option>
-              <option value="Submitted">Submitted</option>
-              <option value="Locked">Locked</option>
-              <option value="Reopened">Reopened</option>
+        <Card className="p-5 space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+            <div className="relative flex-1">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-ash" />
+              <Input className="pl-9" placeholder="Search docket, project, team, or track…" value={query} onChange={(event) => setQuery(event.target.value)} />
+            </div>
+            <select value={filter} onChange={(event) => setFilter(event.target.value)} className="bg-ivory border border-stone-strong rounded-lg px-3 py-2 text-xs font-medium text-ink">
+              {statuses.map((status) => <option key={status} value={status}>{status === "all" ? "All statuses" : status}</option>)}
             </select>
           </div>
-          <SearchInput value={search} onChange={setSearch} placeholder="Search project, docket, team…" />
-        </FilterBar>
 
-        <DataTable
-          rows={submissions}
-          onRowClick={(s) => setActiveSub(s)}
-          columns={[
-            {
-              key: "docket",
-              header: "Docket",
-              render: (s) => <span className="font-mono text-xs text-ash">{s.docketId}</span>,
-            },
-            {
-              key: "project",
-              header: "Project",
-              render: (s) => (
-                <span className="font-editorial text-lg font-semibold text-ink">{s.title}</span>
-              ),
-            },
-            {
-              key: "team",
-              header: "Team",
-              render: (s) => state.teams.find((t) => t.id === s.teamId)?.name ?? "—",
-            },
-            {
-              key: "track",
-              header: "Track",
-              render: (s) => {
-                const trk = selectedEvent.tracks.find((t) => t.id === s.trackId);
-                return (
-                  <span className="font-mono text-[10px] uppercase tracking-[0.08em] bg-bone px-2 py-0.5 text-umber rounded-lg">
-                    {trk?.name ?? "—"}
-                  </span>
-                );
-              },
-            },
-            {
-              key: "submitted",
-              header: "Timestamp",
-              render: (s) => (
-                <span className="font-mono text-[11px] text-ash">
-                  {s.submittedAt
-                    ? formatDateTime(s.submittedAt, selectedEvent.timezone).split(" (")[0]
-                    : "Not submitted"}
-                </span>
-              ),
-            },
-            {
-              key: "status",
-              header: "Status",
-              render: (s) => <StatusBadge status={s.status} />,
-            },
-          ]}
-        />
+          {filtered.length === 0 ? (
+            <EmptyState icon={FileText} title="No matching submissions" description={rows.length === 0 ? "Submitted and draft dossiers will appear here as teams save and finalize their work." : "Try clearing the search or status filter."} />
+          ) : (
+            <DataTable
+              rows={filtered}
+              onRowClick={(row) => setSelected(row)}
+              columns={[
+                {
+                  key: "project",
+                  header: "Project",
+                  render: (row) => <div><p className="font-mono text-[10px] text-ash">{row.docketId}</p><p className="font-semibold text-ink">{row.title}</p><p className="text-xs text-ash">{row.teamName} · {row.trackName}</p></div>,
+                },
+                { key: "status", header: "Status", render: (row) => <StatusBadge status={row.status} /> },
+                { key: "submitted", header: "Finalized", render: (row) => <span className="text-xs text-umber">{row.submittedAt ? formatDateTime(row.submittedAt, selectedEvent.timezone) : "Not submitted"}</span> },
+                { key: "assignments", header: "Assignments", render: (row) => <span className="font-mono text-xs tabular-nums">{row.assignmentCount}</span> },
+                { key: "files", header: "Files", render: (row) => <span className="font-mono text-xs tabular-nums">{row.fileCount}</span> },
+              ]}
+            />
+          )}
+        </Card>
 
-        <Drawer
-          open={Boolean(liveActiveSub)}
-          onClose={() => setActiveSub(null)}
-          title={liveActiveSub?.title ?? ""}
-          subtitle={liveActiveSub ? `Docket ${liveActiveSub.docketId}` : undefined}
-        >
-          {liveActiveSub && (
-            <div className="space-y-6 text-sm">
-              <div className="flex items-center justify-between border-b border-stone pb-3">
-                <StatusBadge status={liveActiveSub.status} />
-                <span className="text-xs text-umber">
-                  {state.teams.find((t) => t.id === liveActiveSub.teamId)?.name}
-                </span>
+        <Drawer open={Boolean(selected)} onClose={() => setSelected(null)} title={selected?.title ?? ""} subtitle={selected?.docketId}>
+          {selected && (
+            <div className="space-y-5 text-sm">
+              <div className="flex items-center justify-between"><StatusBadge status={selected.status} /><span className="text-xs text-ash">{selected.teamName}</span></div>
+              <p className="text-xs text-umber leading-relaxed">{selected.tagline || "No project tagline supplied."}</p>
+              <div className="grid grid-cols-2 gap-3 text-xs">
+                <div><p className="text-ash font-mono uppercase text-[10px]">Track</p><p className="text-ink mt-1">{selected.trackName}</p></div>
+                <div><p className="text-ash font-mono uppercase text-[10px]">Supporting files</p><p className="text-ink mt-1">{selected.fileCount}</p></div>
+                <div><p className="text-ash font-mono uppercase text-[10px]">Last updated</p><p className="text-ink mt-1">{selected.updatedAt ? formatDateTime(selected.updatedAt, selectedEvent.timezone) : "—"}</p></div>
+                <div><p className="text-ash font-mono uppercase text-[10px]">Submitted</p><p className="text-ink mt-1">{selected.submittedAt ? formatDateTime(selected.submittedAt, selectedEvent.timezone) : "Not submitted"}</p></div>
               </div>
-
-              <div className="space-y-3">
-                <p className="text-umber leading-relaxed">{liveActiveSub.tagline}</p>
-                <div>
-                  <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-ash mb-1">
-                    Problem
-                  </p>
-                  <p className="text-ink leading-relaxed">{liveActiveSub.problem}</p>
-                </div>
-                <div>
-                  <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-ash mb-1">
-                    Solution
-                  </p>
-                  <p className="text-ink leading-relaxed">{liveActiveSub.solution}</p>
-                </div>
-              </div>
-
-              <div className="space-y-2">
-                <LinkField label="Repository URL" url={liveActiveSub.githubUrl} />
-                <LinkField label="Live Demo" url={liveActiveSub.liveDemoUrl} />
-              </div>
-
-              <FilePreview files={liveActiveSub.files} />
-
-              {/* Controlled Reopen Action */}
-              {(liveActiveSub.status === "Submitted" || liveActiveSub.status === "Locked") && (
-                <div className="pt-5 border-t border-stone space-y-3">
-                  <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-vermilion font-semibold">
-                    Reopen Entry (Recorded)
-                  </p>
-                  <Input
-                    label="New Permitted Deadline"
-                    value={reopenDeadline}
-                    onChange={(e) => setReopenDeadline(e.target.value)}
-                  />
-                  <Textarea
-                    label="Reason for Reopening"
-                    placeholder="Document why this locked entry is being reopened…"
-                    value={reopenReason}
-                    onChange={(e) => setReopenReason(e.target.value)}
-                    className="min-h-[72px]"
-                  />
-                  <Button
-                    variant="danger"
-                    size="sm"
-                    disabled={!reopenReason.trim()}
-                    onClick={() => {
-                      const res = reopenSubmission(liveActiveSub.id, reopenReason, reopenDeadline);
-                      if (res.ok) {
-                        setReopenReason("");
-                        pushToast("Submission reopened", "Logged in audit history.", "info");
-                      }
-                    }}
-                  >
-                    Authorize Reopen
-                  </Button>
-                </div>
-              )}
-
-              {/* Administrative Correction Note */}
-              <div className="pt-5 border-t border-stone space-y-3">
-                <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-ash">
-                  Administrative Correction Log
-                </p>
-                {(liveActiveSub.correctionLog ?? []).map((entry) => (
-                  <div key={entry.id} className="bg-paper-soft border border-stone p-3 text-xs rounded-lg">
-                    <p className="text-ink">{entry.reason}</p>
-                    <p className="font-mono text-[9px] text-ash mt-1">
-                      {entry.actor} · {formatDateTime(entry.timestamp)}
-                    </p>
-                  </div>
-                ))}
-                <div className="flex gap-2">
-                  <input
-                    type="text"
-                    value={noteReason}
-                    onChange={(e) => setNoteReason(e.target.value)}
-                    placeholder="Record administrative note…"
-                    className="flex-1 bg-ivory border border-stone-strong rounded-lg px-3 py-1.5 text-xs"
-                  />
-                  <Button
-                    size="sm"
-                    variant="secondary"
-                    disabled={!noteReason.trim()}
-                    onClick={() => {
-                      recordSubmissionCorrection(liveActiveSub.id, noteReason);
-                      setNoteReason("");
-                      pushToast("Note recorded", "Saved to submission audit trail.", "success");
-                    }}
-                  >
-                    Log
-                  </Button>
-                </div>
+              {selected.reopenedReason && <div className="border border-brass-border bg-brass-soft/40 p-3 rounded-lg text-xs"><p className="font-semibold text-ink">Last reopen reason</p><p className="text-umber mt-1">{selected.reopenedReason}</p></div>}
+              <div className="flex flex-wrap gap-2">
+                <Button size="sm" variant="secondary" onClick={() => setReopenTarget(selected)} disabled={selected.status === "Draft" || selected.status === "Reopened"}><RotateCcw className="h-3.5 w-3.5" /> Reopen Submission</Button>
+                <ButtonLink href="/organizer/assignments" variant="secondary" size="sm">Manage Assignments</ButtonLink>
               </div>
             </div>
           )}
         </Drawer>
+
+        <Modal open={Boolean(reopenTarget)} onClose={() => setReopenTarget(null)} title="Authorize submission reopening" description="The reason and revised deadline are recorded. The team leader may edit; other teammates remain view-only." size="sm">
+          <form onSubmit={(event) => void handleReopen(event)} className="space-y-4">
+            <div className="border border-brass-border bg-brass-soft/40 rounded-lg p-3 flex gap-2 text-xs text-umber"><ShieldAlert className="h-4 w-4 text-brass shrink-0" /> Reopening never erases the original submission or its audit history.</div>
+            <Textarea label="Organizer reason" value={reason} onChange={(event) => setReason(event.target.value)} placeholder="Explain what needs correction and why…" required />
+            <Input label={"New deadline (" + selectedEvent.timezone + ") — your browser's local time"} type="datetime-local" value={newDeadline} onChange={(event) => setNewDeadline(event.target.value)} required />
+            <div className="flex justify-end gap-2 pt-2 border-t border-stone">
+              <Button variant="secondary" onClick={() => setReopenTarget(null)} disabled={saving}>Cancel</Button>
+              <Button type="submit" loading={saving} disabled={saving || !reason.trim() || !newDeadline}>Authorize Reopen</Button>
+            </div>
+          </form>
+        </Modal>
       </PageTransition>
     </WorkspaceShell>
   );
