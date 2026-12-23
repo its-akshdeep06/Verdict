@@ -120,3 +120,12 @@ Last audited: 2026-12-23
 - Replaced the organizer assignment board with server-side judging progress and judge roster data. Organizers manually select exactly the configured panel size, cannot select a judge with a declared conflict, and save through the audited assignment API. The page exposes no individual evaluations or pre-reveal ranking/tie information.
 - Replaced organizer submissions and teams pages with event-scoped API data. Submission reopening requires a reason and revised deadline through the audited server endpoint. Organizer team roster remains read-only; team creation, invitations, and succession remain participant-side APIs.
 - Targeted validation commands were run for the migrated judge, assignment, event invitation, organizer team, and organizer submission pages. Full repository TypeScript remains blocked by other unconverted pages; no production deployment or remote database migration was attempted.
+
+## Judge Review Chamber recovery (2026-12-23)
+
+- Replaced the judge dashboard with the event-scoped assignment API. Judges see only their assigned dossiers and their own submission status; peer scores, comments, draft activity, and evaluation progress are not exposed.
+- Added a judge dossier workspace backed by the assigned-submission endpoint. It displays the complete judge-visible project brief, only confirmed supporting files, and signed downloads.
+- Added criterion score/rationale entry, private draft save, and final evaluation submission through separate judge endpoints. Drafts may be saved before the judging window opens; final submission is enabled only while the server reports the official judging window open. The server remains authoritative for the deadline and assignment extension.
+- Draft and final validation are separate: draft saves may be incomplete, while final submissions require every criterion score, all required written rationales, and an overall summary. Submitted evaluations are read-only.
+- Added conflict-of-interest declaration and recusal from the assigned dossier. The UI does not expose any other judge's evaluation.
+- The judge review UI uses only the assigned-dossier endpoint. No migration, remote database change, push, or deployment was performed.
