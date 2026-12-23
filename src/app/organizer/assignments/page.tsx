@@ -178,13 +178,19 @@ export default function OrganizerAssignmentsPage() {
       setSelectedJudgeIds([]);
       return;
     }
+    const activeJudgeIds = new Set(
+      judges.filter((judge) => judge.roleStatus === "Active").map((judge) => judge.id)
+    );
     setSelectedJudgeIds(
       selectedProject.assignments
-        .filter((assignment) => !["Declared", "Recused", "Withdrawn"].includes(assignment.conflictState))
+        .filter((assignment) =>
+          !["Declared", "Recused", "Withdrawn"].includes(assignment.conflictState)
+          && activeJudgeIds.has(assignment.judgeId)
+        )
         .map((assignment) => assignment.judgeId)
         .filter(Boolean)
     );
-  }, [selectedProjectId, selectedProject]);
+  }, [selectedProjectId, selectedProject, judges]);
 
   if (!hydrated) {
     return <WorkspaceShell requiredRole="organizer" pageTitle="Judge Assignments" breadcrumb="Organizer Workspace"><div className="py-16 text-center text-sm text-ash">Loading assignment board…</div></WorkspaceShell>;
@@ -202,7 +208,7 @@ export default function OrganizerAssignmentsPage() {
     return <WorkspaceShell requiredRole="organizer" pageTitle="Judge Assignments" breadcrumb={"Organizer Workspace · " + selectedEvent.name}><EmptyState title="Assignment board unavailable" description={loadError} /></WorkspaceShell>;
   }
 
-  const eligibleJudges = judges.filter((judge) => ["Active", "Accepted", "Invited"].includes(judge.roleStatus));
+  const eligibleJudges = judges.filter((judge) => judge.roleStatus === "Active");
   const conflictsForSelected = selectedProject
     ? judges.filter((judge) => judge.conflicts.some((conflict) => conflict.submissionId === selectedProject.id))
     : [];
@@ -211,6 +217,10 @@ export default function OrganizerAssignmentsPage() {
     if (!eventSlug || !selectedProject || saving) return;
     if (selectedJudgeIds.length !== requiredJudges) {
       pushToast("Judge panel incomplete", "Select exactly " + requiredJudges + " eligible judges for this project.", "error");
+      return;
+    }
+    if (selectedJudgeIds.some((judgeId) => !judges.some((judge) => judge.id === judgeId && judge.roleStatus === "Active"))) {
+      pushToast("Judge no longer eligible", "Only active judges who have accepted their event invitation can be assigned.", "error");
       return;
     }
     const conflictingIds = selectedJudgeIds.filter((judgeId) =>
