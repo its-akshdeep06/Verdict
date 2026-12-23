@@ -39,6 +39,17 @@ export default function SubmissionPreviewPage() {
   const loading = Boolean(eventId && loadedEventId !== eventId);
 
   useEffect(() => {
+    // Clear event-specific preview and confirmation state before loading another event.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setSubmission(null);
+    setIsLeader(false);
+    setTeamName("Your team");
+    setLoadError(null);
+    setConfirmOpen(false);
+    setSubmitting(false);
+  }, [eventId]);
+
+  useEffect(() => {
     if (!eventId || !eventSlug || !currentUser) return;
     let active = true;
     submissionsApi.getMine(eventSlug).then((result) => {
