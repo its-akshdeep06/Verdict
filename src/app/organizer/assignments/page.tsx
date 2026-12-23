@@ -62,6 +62,11 @@ function mapProgressProjects(response: ProgressResponse): ProjectItem[] {
       };
     });
 
+    const required = Number(project.required ?? project.requiredJudges ?? project.required_judges ?? response.requiredJudgesPerProject);
+    const received = Number(project.received ?? project.assignedCount ?? assignments.length);
+    const pending = Number(project.pending ?? Math.max(0, required - assignments.length));
+    const isComplete = Boolean(project.isComplete ?? project.is_complete ?? project.complete ?? received >= required);
+
     return {
       id: String(project.submissionId ?? project.submission_id ?? nestedSubmission.id ?? project.id ?? ""),
       docketId: String(project.docketId ?? project.docket_id ?? nestedSubmission.docket_id ?? ""),
@@ -69,10 +74,10 @@ function mapProgressProjects(response: ProgressResponse): ProjectItem[] {
       teamName: String(project.teamName ?? project.team_name ?? (project.team as Record<string, unknown> | undefined)?.name ?? "Team"),
       trackName: String(project.trackName ?? project.track_name ?? (project.track as Record<string, unknown> | undefined)?.name ?? "Unassigned Track"),
       status: String(project.status ?? nestedSubmission.status ?? "Submitted"),
-      required: Number(project.required ?? project.requiredJudges ?? project.required_judges ?? response.requiredJudgesPerProject),
-      received: Number(project.received ?? project.assignedCount ?? assignments.length),
-      pending: Number(project.pending ?? Math.max(0, Number(project.required ?? response.requiredJudgesPerProject) - assignments.length)),
-      isComplete: Boolean(project.isComplete ?? project.is_complete ?? false),
+      required,
+      received,
+      pending,
+      isComplete,
       assignments,
     };
   });
