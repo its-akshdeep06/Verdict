@@ -50,6 +50,8 @@ export default function OrganizerManagementPage() {
     }).catch((reason: unknown) => {
       if (!active) return;
       setError(reason instanceof Error ? reason.message : "Unable to load organizers.");
+      setOrganizers([]);
+      setInvitations([]);
       setLoadedEvent(eventId);
     });
     return () => { active = false; };
