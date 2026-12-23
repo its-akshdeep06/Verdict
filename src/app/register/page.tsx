@@ -131,7 +131,16 @@ export default function RegisterPage() {
             <input
               type="checkbox"
               checked={terms}
-              onChange={(e) => setTerms(e.target.checked)}
+              onChange={(e) => {
+                setTerms(e.target.checked);
+                if (e.target.checked) {
+                  setErrors((previous) => {
+                    const nextErrors = { ...previous };
+                    delete nextErrors.terms;
+                    return nextErrors;
+                  });
+                }
+              }}
               required
               aria-invalid={Boolean(errors.terms)}
               aria-describedby={errors.terms ? "register-terms-error" : undefined}

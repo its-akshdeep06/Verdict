@@ -37,6 +37,7 @@ interface DashboardSubmission {
   status: string;
   updatedAt: string;
   reopenedReason?: string;
+  reopenedDeadline?: string;
   validationFields: Partial<Submission>;
 }
 
@@ -50,6 +51,7 @@ interface DashboardData {
   announcements: Array<{ id: string; title: string; body: string; pinned: boolean; author: string }>;
   maxTeamSize: number | null;
   submissionDeadline: string | null;
+  submissionWindowState: "before" | "open" | "closed";
   schedule: Array<{ id: string; phase: string; title: string; dateTime: string }>;
 }
 
@@ -112,6 +114,7 @@ export default function ParticipantDashboardPage() {
         status: readText("status"),
         updatedAt: readText("updated_at"),
         reopenedReason: readText("reopened_reason") || undefined,
+        reopenedDeadline: readText("reopened_deadline_at") || undefined,
         validationFields,
       } : null;
 
@@ -129,6 +132,9 @@ export default function ParticipantDashboardPage() {
         })),
         maxTeamSize: eventResult.data.rules?.max_team_size ?? null,
         submissionDeadline: eventResult.data.schedule?.submission_closes_at ?? null,
+        submissionWindowState: submission?.status === "Reopened" && submission.reopenedDeadline
+          ? (eventResult.data.schedule?.server_now && Date.parse(eventResult.data.schedule.server_now) <= Date.parse(submission.reopenedDeadline) ? "open" : "closed")
+          : eventResult.data.schedule?.submission_window_state ?? "before",
         schedule: eventResult.data.scheduleItems.map((item) => ({
           id: item.id,
           phase: item.phase,
@@ -229,6 +235,15 @@ export default function ParticipantDashboardPage() {
         cta: "View Submission Window",
         href: "/participant/submission",
       }
+    : (submission.status === "Draft" || submission.status === "Reopened") && dashboard.submissionWindowState !== "open"
+    ? {
+        title: dashboard.submissionWindowState === "before" ? "Submission opens soon" : "Submission window closed",
+        desc: dashboard.submissionWindowState === "before"
+          ? "Your project editor will be available when the event organizer opens submissions."
+          : "The submission deadline has passed. Contact the event organizer if you need an authorized extension.",
+        cta: dashboard.submissionWindowState === "before" ? "Check Event Schedule" : "View Submission Window",
+        href: dashboard.submissionWindowState === "before" ? "/events/" + selectedEvent.slug : "/participant/submission",
+      }
     : submission.status === "Draft" || submission.status === "Reopened"
     ? {
         title:
@@ -271,6 +286,10 @@ export default function ParticipantDashboardPage() {
               <p className="text-sm text-umber leading-relaxed">
                 {selectedEvent.status === "Published"
                   ? "Final results are approved and published. Visit the Published Results to inspect the leaderboard."
+                  : dashboard.submissionWindowState === "closed"
+                  ? "The submission window has closed. Check your submission status or contact the organizer about an authorized extension."
+                  : dashboard.submissionWindowState === "before"
+                  ? "Get your team ready. The project editor becomes available when the scheduled submission window opens."
                   : "Track your team readiness, finish every submission section, and submit your project before the deadline."}
               </p>
             </div>
