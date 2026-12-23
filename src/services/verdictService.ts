@@ -561,6 +561,10 @@ export const organizerApi = {
       `/api/v1/events/${encodeURIComponent(slug)}/schedule`,
       { method: "PATCH", body: JSON.stringify(patch) }
     ),
+  organizers: (slug: string) =>
+    apiFetch<{ organizers: Array<{ id: string; name: string; email: string; joinedAt: string }>; pendingInvitations: Array<{ id: string; email: string; invitee_name: string | null; invitee_title: string | null; invitee_organization: string | null; expires_at: string; created_at: string }> }>(
+      `/api/v1/events/${encodeURIComponent(slug)}/organizers`
+    ),
   judges: (slug: string) =>
     apiFetch<{ judges: Array<Record<string, unknown>>; pendingInvitations: Array<Record<string, unknown>> }>(
       `/api/v1/events/${encodeURIComponent(slug)}/judges`
