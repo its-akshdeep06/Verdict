@@ -132,6 +132,9 @@ export default function RegisterPage() {
               type="checkbox"
               checked={terms}
               onChange={(e) => setTerms(e.target.checked)}
+              required
+              aria-invalid={Boolean(errors.terms)}
+              aria-describedby={errors.terms ? "register-terms-error" : undefined}
               className="mt-0.5 accent-ink cursor-pointer"
             />
             <span>
@@ -140,7 +143,7 @@ export default function RegisterPage() {
             </span>
           </label>
           {errors.terms && (
-            <p role="alert" className="text-xs text-vermilion">
+            <p id="register-terms-error" role="alert" className="text-xs text-vermilion">
               {errors.terms}
             </p>
           )}
