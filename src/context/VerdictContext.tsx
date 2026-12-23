@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import React, {
   createContext,
@@ -66,7 +66,7 @@ interface VerdictContextValue {
   currentRole: UserRole | null;
   notifications: NotificationEntry[];
 
-  refreshSession: () => Promise<void>;
+  refreshSession: () => Promise<boolean>;
   refreshEvents: () => Promise<void>;
   refreshNotifications: () => Promise<void>;
   selectEventByIdOrSlug: (idOrSlug: string) => void;
@@ -161,7 +161,7 @@ export function VerdictProvider({ children }: { children: React.ReactNode }) {
     if (!res.ok) {
       setCurrentUser(null);
       setNotifications([]);
-      return;
+      return false;
     }
     const name = res.data.fullName || res.data.email.split("@")[0];
     setCurrentUser({
@@ -178,6 +178,7 @@ export function VerdictProvider({ children }: { children: React.ReactNode }) {
       })),
     });
     await refreshNotifications();
+    return true;
   }, [refreshNotifications]);
 
   useEffect(() => {
@@ -258,7 +259,10 @@ export function VerdictProvider({ children }: { children: React.ReactNode }) {
       if (!res.ok) {
         return { ok: false, error: res.error.message };
       }
-      await refreshSession();
+      const sessionRestored = await refreshSession();
+      if (!sessionRestored) {
+        return { ok: false, error: "Credentials accepted, but session restoration failed. Please try again." };
+      }
       const firstRole =
         (selectedEvent &&
           res.data.memberships.find((m) => m.eventId === selectedEvent.id)?.role) ||
