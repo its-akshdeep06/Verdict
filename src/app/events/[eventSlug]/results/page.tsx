@@ -6,8 +6,8 @@ import { useParams } from "next/navigation";
 import { ArrowLeft, ExternalLink, Lock, Trophy } from "lucide-react";
 import { PublicShell } from "@/components/layout/PublicShell";
 import { PageTransition } from "@/components/ui/Motion";
-import { ButtonLink, Card, StatusBadge } from "@/components/ui/Primitives";
-import { EmptyState } from "@/components/ui/DataDisplay";
+import { Button, ButtonLink, Card, StatusBadge } from "@/components/ui/Primitives";
+import { EmptyState, PublicPageSkeleton } from "@/components/ui/DataDisplay";
 import { eventsApi } from "@/services/verdictService";
 import { formatAverage } from "@/lib/scoring";
 import { cn, formatDateTime, safeExternalHref } from "@/lib/formatters";
@@ -21,6 +21,7 @@ export default function PublicResultsPage() {
   const [loadedSlug, setLoadedSlug] = useState<string | null>(null);
   const [result, setResult] = useState<PublicResultsResponse | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [retryCount, setRetryCount] = useState(0);
   const loading = loadedSlug !== slug;
 
   useEffect(() => {
@@ -36,18 +37,21 @@ export default function PublicResultsPage() {
       setResult(res.data);
       setLoadError(null);
       setLoadedSlug(slug);
+    }).catch((error: unknown) => {
+      if (!active) return;
+      setResult(null);
+      setLoadError(error instanceof Error ? error.message : "Unable to load published results.");
+      setLoadedSlug(slug);
     });
     return () => {
       active = false;
     };
-  }, [slug]);
+  }, [slug, retryCount]);
 
   if (loading) {
     return (
       <PublicShell>
-        <div className="max-w-3xl mx-auto px-5 py-20 text-center text-sm text-ash">
-          Loading published results…
-        </div>
+        <PublicPageSkeleton type="results" />
       </PublicShell>
     );
   }
@@ -59,7 +63,12 @@ export default function PublicResultsPage() {
           <EmptyState
             title="Results unavailable"
             description={loadError ?? "Unable to locate this event's public results."}
-            action={<ButtonLink href="/events">Explore Events</ButtonLink>}
+            action={
+              <div className="flex flex-wrap justify-center gap-3">
+                <Button variant="secondary" onClick={() => { setLoadedSlug(null); setLoadError(null); setRetryCount((value) => value + 1); }}>Try Again</Button>
+                <ButtonLink href="/events">Explore Events</ButtonLink>
+              </div>
+            }
           />
         </div>
       </PublicShell>
@@ -93,7 +102,7 @@ export default function PublicResultsPage() {
             <div className="flex flex-wrap items-center gap-2.5 mb-3">
               <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-brass font-semibold inline-flex items-center gap-1.5">
                 <Trophy className="h-3.5 w-3.5" />
-                Published Results
+                {published ? "Published Results" : "Results Status"}
               </span>
               <StatusBadge status={published ? "Published" : "Unpublished"} />
             </div>

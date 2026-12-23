@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
@@ -16,6 +16,14 @@ function PublicHeader() {
   const pathname = usePathname();
   const { currentUser, currentRole, events } = useVerdict();
   const [mobileOpen, setMobileOpen] = useState(false);
+
+  useEffect(() => {
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMobileOpen(false);
+    };
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, []);
 
   const publishedEvent = events.find((event) => event.status === "Published");
 
@@ -90,6 +98,7 @@ function PublicHeader() {
           onClick={() => setMobileOpen((o) => !o)}
           aria-label={mobileOpen ? "Close menu" : "Open menu"}
           aria-expanded={mobileOpen}
+          aria-controls="public-mobile-navigation"
           className="md:hidden h-10 w-10 flex items-center justify-center border border-stone bg-ivory hover:border-ink rounded-lg text-ink transition-colors cursor-pointer"
         >
           {mobileOpen ? <X className="h-4.5 w-4.5" /> : <Menu className="h-4.5 w-4.5" />}
@@ -103,6 +112,9 @@ function PublicHeader() {
             animate={{ height: "auto", opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
             transition={{ duration: 0.2 }}
+            id="public-mobile-navigation"
+            role="region"
+            aria-label="Mobile navigation"
             className="md:hidden overflow-hidden border-t border-stone bg-ivory"
           >
             <div className="px-5 py-5 flex flex-col gap-3">

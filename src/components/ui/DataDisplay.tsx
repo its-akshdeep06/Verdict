@@ -9,11 +9,13 @@ export function SearchInput({
   value,
   onChange,
   placeholder = "Search…",
+  ariaLabel,
   className,
 }: {
   value: string;
   onChange: (value: string) => void;
   placeholder?: string;
+  ariaLabel?: string;
   className?: string;
 }) {
   return (
@@ -24,6 +26,7 @@ export function SearchInput({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
+        aria-label={ariaLabel ?? placeholder}
         className="w-full bg-ivory border border-stone-strong rounded-lg pl-9 pr-3.5 py-2 text-sm text-ink placeholder:text-ash/75 transition-all duration-150 hover:border-umber/60 focus:outline-none focus:border-ink focus:ring-2 focus:ring-ink/10"
       />
     </div>
@@ -61,7 +64,7 @@ export function DataTable<T extends { id: string }>({
   }
 
   return (
-    <div className="w-full overflow-x-auto border border-stone bg-ivory rounded-xl shadow-[0_1px_0_rgba(20,18,16,0.03)]">
+    <div role="region" aria-label="Scrollable data table" tabIndex={0} className="w-full overflow-x-auto border border-stone bg-ivory rounded-xl shadow-[0_1px_0_rgba(20,18,16,0.03)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink/20">
       <table className="w-full text-left border-collapse min-w-[640px]">
         <thead>
           <tr className="border-b border-stone bg-paper-soft">
@@ -83,10 +86,22 @@ export function DataTable<T extends { id: string }>({
           {rows.map((row) => (
             <tr
               key={row.id}
-              onClick={onRowClick ? () => onRowClick(row) : undefined}
+              onClick={onRowClick ? (event) => {
+                const target = event.target;
+                if (target instanceof Element && target.closest("a,button,input,select,textarea,[role=button]")) return;
+                onRowClick(row);
+              } : undefined}
+              onKeyDown={onRowClick ? (event) => {
+                if (event.target !== event.currentTarget) return;
+                if (event.key === "Enter" || event.key === " ") {
+                  event.preventDefault();
+                  onRowClick(row);
+                }
+              } : undefined}
+              tabIndex={onRowClick ? 0 : undefined}
               className={cn(
                 "transition-all duration-150",
-                onRowClick && "cursor-pointer hover:bg-paper-soft hover:shadow-[inset_3px_0_0_#B53224]"
+                onRowClick && "cursor-pointer hover:bg-paper-soft hover:shadow-[inset_3px_0_0_#B53224] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ink/20"
               )}
             >
               {columns.map((col) => (
@@ -199,6 +214,51 @@ export function NoEventSelected() {
       description="Event-specific records—teams, submissions, assignments, and evaluations—require an active hackathon context."
       action={<ButtonLink href="/events">Browse Events</ButtonLink>}
     />
+  );
+}
+
+export function PublicPageSkeleton({ type }: { type: "event" | "results" }) {
+  const label = type === "event" ? "Loading event details" : "Loading published results";
+
+  return (
+    <div role="status" aria-label={label} aria-busy="true" className="space-y-0">
+      <div className="bg-paper-soft border-b border-stone">
+        <div className="max-w-[1360px] mx-auto px-5 sm:px-8 py-12 sm:py-16 space-y-4">
+          <Skeleton className="h-3 w-28" />
+          <Skeleton className="h-10 sm:h-12 w-3/4 max-w-3xl" />
+          <Skeleton className="h-4 w-full max-w-2xl" />
+          <div className="flex flex-wrap gap-5 pt-2">
+            <Skeleton className="h-3 w-36" />
+            <Skeleton className="h-3 w-28" />
+            <Skeleton className="h-3 w-32" />
+          </div>
+        </div>
+      </div>
+      {type === "event" ? (
+        <div className="max-w-[1360px] mx-auto px-5 sm:px-8 py-10 sm:py-14">
+          <div className="lg:hidden mb-10 rounded-xl border border-stone bg-ivory p-6 space-y-4">
+            <div className="flex justify-between gap-3"><Skeleton className="h-3 w-24" /><Skeleton className="h-5 w-28 rounded-full" /></div>
+            <Skeleton className="h-7 w-2/3" />
+            <Skeleton className="h-4 w-full" />
+            <Skeleton className="h-12 w-full" />
+          </div>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
+            <div className="lg:col-span-8 space-y-12">
+              <section className="space-y-4"><Skeleton className="h-3 w-24" /><Skeleton className="h-8 w-2/3" /><Skeleton className="h-4 w-full" /><Skeleton className="h-4 w-5/6" /><div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-3"><Skeleton className="h-28" /><Skeleton className="h-28" /></div></section>
+              <section className="space-y-4"><Skeleton className="h-3 w-20" /><Skeleton className="h-8 w-56" /><div className="grid grid-cols-1 md:grid-cols-2 gap-4"><Skeleton className="h-36" /><Skeleton className="h-36" /></div></section>
+              <section className="space-y-4"><Skeleton className="h-3 w-24" /><Skeleton className="h-8 w-64" /><Skeleton className="h-52 w-full" /></section>
+            </div>
+            <aside className="hidden lg:block lg:col-span-4"><Skeleton className="h-[380px] w-full rounded-xl" /></aside>
+          </div>
+        </div>
+      ) : (
+        <div className="max-w-[1360px] mx-auto px-5 sm:px-8 py-10 sm:py-14 space-y-10">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5"><Skeleton className="h-48" /><Skeleton className="h-48" /><Skeleton className="h-48" /></div>
+          <div className="space-y-4"><div className="flex justify-between gap-4"><Skeleton className="h-7 w-56" /><Skeleton className="h-9 w-32" /></div><Skeleton className="h-64 w-full rounded-xl" /></div>
+        </div>
+      )}
+      <span className="sr-only">{label}…</span>
+    </div>
   );
 }
 

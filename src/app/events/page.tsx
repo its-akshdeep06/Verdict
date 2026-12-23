@@ -6,15 +6,15 @@ import { ArrowRight, Calendar, MapPin, Trophy, Layers } from "lucide-react";
 import { PublicShell } from "@/components/layout/PublicShell";
 import { PageTransition } from "@/components/ui/Motion";
 import { ButtonLink, StatusBadge } from "@/components/ui/Primitives";
-import { EmptyState, SearchInput } from "@/components/ui/DataDisplay";
+import { EmptyState, ErrorState, SearchInput, Skeleton } from "@/components/ui/DataDisplay";
 import { useVerdict } from "@/context/VerdictContext";
-import { formatShortDate } from "@/lib/formatters";
+import { formatEventLocation, formatShortDate } from "@/lib/formatters";
 import { cn } from "@/lib/formatters";
 
 type EventFilter = "all" | "active" | "upcoming" | "published";
 
 export default function ExploreEventsPage() {
-  const { events, loadingEvents, backendError, currentUser } = useVerdict();
+  const { events, loadingEvents, backendError, currentUser, refreshEvents } = useVerdict();
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<EventFilter>("all");
   const accessNotice = Boolean(currentUser && currentUser.memberships.length === 0);
@@ -82,6 +82,7 @@ export default function ExploreEventsPage() {
                   key={opt.id}
                   type="button"
                   onClick={() => setFilter(opt.id)}
+                  aria-pressed={filter === opt.id}
                   className={cn(
                     "px-4 py-2 text-xs font-medium rounded-full border transition-all duration-200 cursor-pointer hover:-translate-y-[1px]",
                     filter === opt.id
@@ -97,13 +98,24 @@ export default function ExploreEventsPage() {
               value={query}
               onChange={setQuery}
               placeholder="Search event name, track, or host…"
+              ariaLabel="Search public events"
             />
           </div>
 
           {loadingEvents ? (
-            <div className="py-16 text-center text-sm text-ash">Loading public event listings…</div>
+            <div role="status" aria-label="Loading public events" className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {Array.from({ length: 3 }, (_, index) => (
+                <article key={index} className="bg-ivory border border-stone rounded-2xl p-6 space-y-5">
+                  <div className="flex items-center justify-between gap-3"><Skeleton className="h-3 w-24" /><Skeleton className="h-5 w-28 rounded-full" /></div>
+                  <div className="space-y-2"><Skeleton className="h-7 w-3/4" /><Skeleton className="h-3 w-1/2" /></div>
+                  <Skeleton className="h-4 w-full" /><Skeleton className="h-4 w-5/6" />
+                  <div className="flex gap-2"><Skeleton className="h-5 w-20 rounded-full" /><Skeleton className="h-5 w-24 rounded-full" /></div>
+                  <div className="pt-4 border-t border-stone space-y-3"><Skeleton className="h-4 w-2/3" /><Skeleton className="h-9 w-full" /></div>
+                </article>
+              ))}
+            </div>
           ) : backendError ? (
-            <EmptyState title="Event listings are unavailable" description={backendError} />
+            <ErrorState title="Event listings are unavailable" description={backendError} onRetry={() => void refreshEvents()} />
           ) : filtered.length === 0 ? (
             <EmptyState
               title={events.length === 0 ? "No events are available yet" : "No matching events"}
@@ -174,11 +186,11 @@ export default function ExploreEventsPage() {
                       </span>
                       <span className="flex items-center gap-1.5">
                         <Layers className="h-3.5 w-3.5 text-ash shrink-0" />
-                        {evt.tracks.length} tracks
+                        {evt.tracks.length} {evt.tracks.length === 1 ? "track" : "tracks"}
                       </span>
                       <span className="flex items-center gap-1.5 col-span-2">
                         <MapPin className="h-3.5 w-3.5 text-ash shrink-0" />
-                        {evt.location} ({evt.format})
+                        {formatEventLocation(evt.location, evt.format)}
                       </span>
                     </div>
 

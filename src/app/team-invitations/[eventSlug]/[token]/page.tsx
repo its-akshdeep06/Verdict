@@ -6,7 +6,7 @@ import { ArrowRight, MailCheck, ShieldCheck } from "lucide-react";
 import { PublicShell } from "@/components/layout/PublicShell";
 import { PageTransition } from "@/components/ui/Motion";
 import { ButtonLink, Card } from "@/components/ui/Primitives";
-import { EmptyState } from "@/components/ui/DataDisplay";
+import { EmptyState, Skeleton } from "@/components/ui/DataDisplay";
 import { useVerdict } from "@/context/VerdictContext";
 import { eventsApi, teamsApi } from "@/services/verdictService";
 import { useToast } from "@/components/ui/Toast";
@@ -49,10 +49,10 @@ export default function AcceptTeamInvitationPage() {
     return () => {
       active = false;
     };
-  }, [eventSlug]);
+  }, [eventSlug, retryCount]);
 
   useEffect(() => {
-    if (!hydrated || !currentUser || !eventId || !token) return;
+    if (!hydrated || !currentUser || eventLoaded !== eventSlug || loadError || !eventId || !token) return;
     if (processedToken.current === token) return;
     processedToken.current = token;
 
@@ -90,21 +90,37 @@ export default function AcceptTeamInvitationPage() {
     return () => {
       active = false;
     };
-  }, [hydrated, currentUser, eventId, eventSlug, token, refreshSession, selectEventByIdOrSlug, pushToast, router, retryCount]);
+  }, [hydrated, currentUser, eventId, eventLoaded, eventSlug, loadError, token, refreshSession, selectEventByIdOrSlug, pushToast, router, retryCount]);
 
   const redirectPath = `/team-invitations/${encodeURIComponent(eventSlug)}/${encodeURIComponent(token)}`;
 
   return (
     <PublicShell>
       <PageTransition>
-        <section className="max-w-3xl mx-auto px-5 sm:px-8 py-16 sm:py-24">
-          {!eventLoaded ? (
-            <Card className="p-8 text-center text-sm text-ash">Loading invitation details…</Card>
+        <section className="min-h-[calc(100svh-68px)] max-w-3xl mx-auto px-5 sm:px-8 py-12 sm:py-16 flex items-center">
+          {eventLoaded !== eventSlug ? (
+            <Card role="status" aria-busy="true" className="w-full p-8 sm:p-10 space-y-4">
+              <Skeleton className="h-12 w-12" />
+              <Skeleton className="h-3 w-36" />
+              <Skeleton className="h-8 w-4/5" />
+              <Skeleton className="h-4 w-full" />
+              <Skeleton className="h-4 w-5/6" />
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+                <Skeleton className="h-11" />
+                <Skeleton className="h-11" />
+              </div>
+              <span className="sr-only">Loading invitation details</span>
+            </Card>
           ) : loadError ? (
             <EmptyState
               title="Invitation event unavailable"
               description={loadError}
-              action={<ButtonLink href="/events">Explore Events</ButtonLink>}
+              action={
+                <div className="flex flex-wrap justify-center gap-3">
+                  <ButtonLink href="/events">Explore Events</ButtonLink>
+                  <button type="button" onClick={() => { setEventLoaded(null); setLoadError(null); setRetryCount((value) => value + 1); }} className="text-xs font-semibold text-ink underline underline-offset-4">Try Again</button>
+                </div>
+              }
             />
           ) : !hydrated ? (
             <Card className="p-8 text-center text-sm text-ash">Checking your secure session…</Card>

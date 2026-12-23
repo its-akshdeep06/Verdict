@@ -1,3 +1,11 @@
+export function formatEventLocation(location: string, format: string): string {
+  const place = location.trim();
+  const mode = format.trim();
+  if (!place) return mode || "Location to be announced";
+  if (!mode || place.toLowerCase() === mode.toLowerCase()) return place;
+  return place + " · " + mode;
+}
+
 export function formatDateTime(iso: string | undefined, timezone = "UTC"): string {
   if (!iso) return "Not scheduled";
   try {

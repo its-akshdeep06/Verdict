@@ -6,25 +6,34 @@ import { CheckCircle2, ArrowLeft } from "lucide-react";
 import { AuthShell } from "@/components/layout/AuthShell";
 import { Button, ButtonLink, Input } from "@/components/ui/Primitives";
 import { isValidEmail } from "@/lib/validators";
+import { authApi } from "@/services/verdictService";
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState("");
   const [error, setError] = useState<string | undefined>();
   const [loading, setLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [requestError, setRequestError] = useState<string | null>(null);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!isValidEmail(email)) {
       setError("Enter a valid email address.");
       return;
     }
+
     setError(undefined);
+    setRequestError(null);
     setLoading(true);
-    window.setTimeout(() => {
-      setLoading(false);
-      setSubmitted(true);
-    }, 320);
+    const result = await authApi.forgotPassword(email.trim());
+    setLoading(false);
+
+    if (!result.ok) {
+      setRequestError(result.error.message || "Unable to request a recovery link. Please try again.");
+      return;
+    }
+
+    setSubmitted(true);
   };
 
   return (
@@ -49,16 +58,21 @@ export default function ForgotPasswordPage() {
             </div>
           </div>
           <div className="pt-2 flex flex-wrap gap-2">
-            <ButtonLink href="/reset-password?token=demo-valid-token" size="sm" variant="secondary">
-              Preview Reset Screen (Demo Token)
-            </ButtonLink>
             <ButtonLink href="/login" size="sm">
               Return to Sign In
             </ButtonLink>
+            <Button variant="secondary" size="sm" onClick={() => setSubmitted(false)}>
+              Use another email
+            </Button>
           </div>
         </div>
       ) : (
         <form onSubmit={handleSubmit} noValidate className="space-y-4">
+          {requestError && (
+            <div role="alert" className="rounded-lg border border-vermilion-border bg-vermilion-soft px-3.5 py-3 text-xs text-vermilion">
+              {requestError}
+            </div>
+          )}
           <Input
             label="Email Address"
             type="email"

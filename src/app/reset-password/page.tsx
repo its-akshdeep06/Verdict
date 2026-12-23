@@ -1,46 +1,92 @@
 "use client";
 
-import React, { Suspense, useState } from "react";
+import React, { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { AlertTriangle, CheckCircle2 } from "lucide-react";
 import { AuthShell } from "@/components/layout/AuthShell";
 import { Button, ButtonLink, Input } from "@/components/ui/Primitives";
 import { validatePassword } from "@/lib/validators";
+import { createSupabaseBrowserClient } from "@/lib/supabase/client";
+import { authApi } from "@/services/verdictService";
 
 function ResetPasswordInner() {
   const searchParams = useSearchParams();
-  const token = searchParams.get("token");
+  const code = searchParams.get("code");
+  const recoveryType = searchParams.get("type");
 
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [errors, setErrors] = useState<{ password?: string; confirm?: string }>({});
   const [loading, setLoading] = useState(false);
   const [done, setDone] = useState(false);
+  const [recoveryReady, setRecoveryReady] = useState(false);
+  const [recoveryError, setRecoveryError] = useState<string | null>(null);
+  const [requestError, setRequestError] = useState<string | null>(null);
 
-  // Missing or expired token recovery message
-  if (!token || token === "expired") {
+  useEffect(() => {
+    let active = true;
+    const supabase = createSupabaseBrowserClient();
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => {
+      if (active && event === "PASSWORD_RECOVERY") {
+        setRecoveryReady(true);
+        setRecoveryError(null);
+      }
+    });
+
+    const prepareRecoverySession = async () => {
+      if (code) {
+        const { error } = await supabase.auth.exchangeCodeForSession(code);
+        if (!active) return;
+        if (error) {
+          setRecoveryError("This password reset link is invalid or has expired. Request a new link to continue.");
+          return;
+        }
+        setRecoveryReady(true);
+        const nextUrl = new URL(window.location.href);
+        nextUrl.searchParams.delete("code");
+        nextUrl.searchParams.delete("type");
+        window.history.replaceState({}, "", nextUrl.pathname + nextUrl.search + nextUrl.hash);
+        return;
+      }
+
+      const { data, error } = await supabase.auth.getSession();
+      if (!active) return;
+      const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+      const hasRecoveryCallback = recoveryType === "recovery" || hashParams.get("type") === "recovery";
+      if (!error && data.session && hasRecoveryCallback) {
+        setRecoveryReady(true);
+        return;
+      }
+      setRecoveryError("The recovery link is missing or has expired. Request a fresh link to set a new password.");
+    };
+
+    void prepareRecoverySession();
+    return () => {
+      active = false;
+      subscription.unsubscribe();
+    };
+  }, [code, recoveryType]);
+
+  if (!recoveryReady && !done) {
     return (
       <div className="border border-vermilion-border bg-vermilion-soft/50 p-6 rounded-lg space-y-4">
         <div className="flex items-start gap-3">
           <AlertTriangle className="h-5 w-5 text-vermilion shrink-0 mt-0.5" />
           <div className="space-y-1.5">
             <h2 className="text-sm font-semibold text-ink">
-              Reset link missing or expired
+              {recoveryError ? "Reset link missing or expired" : "Verifying recovery link"}
             </h2>
             <p className="text-xs text-umber leading-relaxed">
-              This recovery link is no longer valid. Request a fresh reset link to set a
-              new password safely.
+              {recoveryError ?? "Verifying your secure password recovery session…"}
             </p>
           </div>
         </div>
-        <div className="flex flex-wrap gap-2">
-          <ButtonLink href="/forgot-password" size="sm">
-            Request New Link
-          </ButtonLink>
-          <ButtonLink href="/login" variant="secondary" size="sm">
-            Back to Sign In
-          </ButtonLink>
-        </div>
+        {recoveryError && (
+          <div className="flex flex-wrap gap-2">
+            <ButtonLink href="/forgot-password" size="sm">Request New Link</ButtonLink>
+            <ButtonLink href="/login" variant="secondary" size="sm">Back to Sign In</ButtonLink>
+          </div>
+        )}
       </div>
     );
   }
@@ -53,8 +99,7 @@ function ResetPasswordInner() {
           <div className="space-y-1.5">
             <h2 className="text-sm font-semibold text-ink">Password updated</h2>
             <p className="text-xs text-umber leading-relaxed">
-              Your password has been updated in this demo flow. Sign in with your
-              credentials to continue.
+              Your password has been updated. Sign in with your new password to continue.
             </p>
           </div>
         </div>
@@ -65,7 +110,7 @@ function ResetPasswordInner() {
     );
   }
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const next: { password?: string; confirm?: string } = {};
     const err = validatePassword(password);
@@ -75,16 +120,26 @@ function ResetPasswordInner() {
       setErrors(next);
       return;
     }
+
     setErrors({});
+    setRequestError(null);
     setLoading(true);
-    window.setTimeout(() => {
-      setLoading(false);
-      setDone(true);
-    }, 300);
+    const result = await authApi.resetPassword(password);
+    setLoading(false);
+    if (!result.ok) {
+      setRequestError(result.error.message || "Unable to update your password. Request a new recovery link and try again.");
+      return;
+    }
+    setDone(true);
   };
 
   return (
     <form onSubmit={handleSubmit} noValidate className="space-y-4">
+      {requestError && (
+        <div role="alert" className="rounded-lg border border-vermilion-border bg-vermilion-soft px-3.5 py-3 text-xs text-vermilion">
+          {requestError}
+        </div>
+      )}
       <Input
         label="New Password"
         type="password"

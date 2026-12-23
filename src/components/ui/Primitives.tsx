@@ -52,6 +52,7 @@ export function Button({
     <button
       type={type}
       disabled={disabled || loading}
+      aria-busy={loading || undefined}
       className={cn(buttonBase, buttonVariants[variant], buttonSizes[size], className)}
       {...rest}
     >
@@ -94,6 +95,7 @@ interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
 
 export function Input({ label, error, hint, id, className, ...rest }: InputProps) {
   const inputId = id || (label ? label.toLowerCase().replace(/\s+/g, "-") : undefined);
+  const describedBy = [rest["aria-describedby"], error && inputId ? `${inputId}-error` : undefined, !error && hint && inputId ? `${inputId}-hint` : undefined].filter(Boolean).join(" ") || undefined;
   return (
     <div className="w-full space-y-1.5">
       {label && (
@@ -104,21 +106,22 @@ export function Input({ label, error, hint, id, className, ...rest }: InputProps
       )}
       <input
         id={inputId}
-        aria-invalid={Boolean(error)}
         className={cn(
           fieldBase,
           error && "border-vermilion focus:border-vermilion focus:ring-vermilion",
           className
         )}
         {...rest}
+        aria-invalid={Boolean(error)}
+        aria-describedby={describedBy}
       />
       {error && (
-        <p role="alert" className="text-xs text-vermilion flex items-center gap-1.5">
+        <p id={inputId ? `${inputId}-error` : undefined} role="alert" className="text-xs text-vermilion flex items-center gap-1.5">
           <ShieldAlert className="h-3.5 w-3.5 shrink-0" />
           {error}
         </p>
       )}
-      {!error && hint && <p className="text-xs text-ash">{hint}</p>}
+      {!error && hint && <p id={inputId ? `${inputId}-hint` : undefined} className="text-xs text-ash">{hint}</p>}
     </div>
   );
 }
@@ -131,6 +134,7 @@ interface TextareaProps extends React.TextareaHTMLAttributes<HTMLTextAreaElement
 
 export function Textarea({ label, error, hint, id, className, ...rest }: TextareaProps) {
   const inputId = id || (label ? label.toLowerCase().replace(/\s+/g, "-") : undefined);
+  const describedBy = [rest["aria-describedby"], error && inputId ? `${inputId}-error` : undefined, !error && hint && inputId ? `${inputId}-hint` : undefined].filter(Boolean).join(" ") || undefined;
   return (
     <div className="w-full space-y-1.5">
       {label && (
@@ -141,7 +145,6 @@ export function Textarea({ label, error, hint, id, className, ...rest }: Textare
       )}
       <textarea
         id={inputId}
-        aria-invalid={Boolean(error)}
         className={cn(
           fieldBase,
           "min-h-[104px] leading-relaxed resize-y",
@@ -149,14 +152,16 @@ export function Textarea({ label, error, hint, id, className, ...rest }: Textare
           className
         )}
         {...rest}
+        aria-invalid={Boolean(error)}
+        aria-describedby={describedBy}
       />
       {error && (
-        <p role="alert" className="text-xs text-vermilion flex items-center gap-1.5">
+        <p id={inputId ? `${inputId}-error` : undefined} role="alert" className="text-xs text-vermilion flex items-center gap-1.5">
           <ShieldAlert className="h-3.5 w-3.5 shrink-0" />
           {error}
         </p>
       )}
-      {!error && hint && <p className="text-xs text-ash">{hint}</p>}
+      {!error && hint && <p id={inputId ? `${inputId}-hint` : undefined} className="text-xs text-ash">{hint}</p>}
     </div>
   );
 }
@@ -169,6 +174,7 @@ interface SelectProps extends React.SelectHTMLAttributes<HTMLSelectElement> {
 
 export function Select({ label, error, hint, id, className, children, ...rest }: SelectProps) {
   const inputId = id || (label ? label.toLowerCase().replace(/\s+/g, "-") : undefined);
+  const describedBy = [rest["aria-describedby"], error && inputId ? `${inputId}-error` : undefined, !error && hint && inputId ? `${inputId}-hint` : undefined].filter(Boolean).join(" ") || undefined;
   return (
     <div className="w-full space-y-1.5">
       {label && (
@@ -179,7 +185,6 @@ export function Select({ label, error, hint, id, className, children, ...rest }:
       )}
       <select
         id={inputId}
-        aria-invalid={Boolean(error)}
         className={cn(
           fieldBase,
           "cursor-pointer",
@@ -187,13 +192,15 @@ export function Select({ label, error, hint, id, className, children, ...rest }:
           className
         )}
         {...rest}
+        aria-invalid={Boolean(error)}
+        aria-describedby={describedBy}
       >
         {children}
       </select>
       {error && (
-        <p role="alert" className="text-xs text-vermilion">{error}</p>
+        <p id={inputId ? `${inputId}-error` : undefined} role="alert" className="text-xs text-vermilion">{error}</p>
       )}
-      {!error && hint && <p className="text-xs text-ash">{hint}</p>}
+      {!error && hint && <p id={inputId ? `${inputId}-hint` : undefined} className="text-xs text-ash">{hint}</p>}
     </div>
   );
 }
@@ -281,12 +288,28 @@ export function StatusBadge({
   let styles = "bg-bone text-umber border-stone-strong";
   let dot = "bg-ash";
 
-  if (
+  if (s.includes("unpublished") || s.includes("inactive")) {
+    styles = "bg-bone text-umber border-stone-strong";
+    dot = "bg-ash";
+  } else if (
+    s.includes("reopen") ||
+    s.includes("revision") ||
+    s.includes("conflict") ||
+    s.includes("tied") ||
+    s === "tie" ||
+    s.includes("failed") ||
+    s.includes("incomplete")
+  ) {
+    styles = "bg-vermilion-soft text-vermilion border-vermilion-border";
+    dot = "bg-vermilion";
+  } else if (
     s.includes("published") ||
     s.includes("submitted") ||
     s.includes("complete") ||
-    s.includes("active") ||
+    s === "active" ||
+    s.endsWith(" active") ||
     s.includes("verified") ||
+    s.includes("revealed") ||
     s.includes("open")
   ) {
     styles = "bg-pine-soft text-pine border-pine-border";
@@ -294,6 +317,7 @@ export function StatusBadge({
   } else if (
     s.includes("progress") ||
     s.includes("draft") ||
+    s.includes("pending") ||
     s.includes("review insights") ||
     s.includes("results ready") ||
     s.includes("invited") ||
@@ -301,17 +325,6 @@ export function StatusBadge({
   ) {
     styles = "bg-brass-soft text-brass border-brass-border";
     dot = "bg-brass";
-  } else if (
-    s.includes("reopen") ||
-    s.includes("revision") ||
-    s.includes("conflict") ||
-    s.includes("tied") ||
-    s.includes("tie") ||
-    s.includes("failed") ||
-    s.includes("incomplete")
-  ) {
-    styles = "bg-vermilion-soft text-vermilion border-vermilion-border";
-    dot = "bg-vermilion";
   } else if (s.includes("locked") || s.includes("archived") || s.includes("closed")) {
     styles = "bg-ink text-paper border-ink";
     dot = "bg-brass-bright";
@@ -385,7 +398,7 @@ export function ProgressBar({
           )}
         </div>
       )}
-      <div className="h-2 w-full bg-bone overflow-hidden rounded-full">
+      <div role="progressbar" aria-label={label ?? "Progress"} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(pct)} className="h-2 w-full bg-bone overflow-hidden rounded-full">
         <div
           className={cn("h-full rounded-full transition-all duration-700 ease-out", fill)}
           style={{ width: `${pct}%` }}

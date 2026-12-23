@@ -207,7 +207,7 @@ export default function OrganizerEventSetupPage() {
   if (!hydrated) {
     return (
       <WorkspaceShell requiredRole="organizer" pageTitle="Event Setup" breadcrumb="Organizer Workspace">
-        <div className="py-16 text-center text-sm text-ash">Loading event configurationâ€¦</div>
+        <div className="py-16 text-center text-sm text-ash">Loading event configuration…</div>
       </WorkspaceShell>
     );
   }
@@ -223,7 +223,7 @@ export default function OrganizerEventSetupPage() {
   if (loading) {
     return (
       <WorkspaceShell requiredRole="organizer" pageTitle="Event Setup" breadcrumb={"Organizer Workspace Â· " + selectedEvent.name}>
-        <div className="py-16 text-center text-sm text-ash">Loading event configuration from VERDICTâ€¦</div>
+        <div className="py-16 text-center text-sm text-ash">Loading event configuration from VERDICT…</div>
       </WorkspaceShell>
     );
   }
@@ -571,7 +571,7 @@ function OrganizerEventSetupForm({
                 <h3 className="font-editorial text-lg font-semibold text-ink">Add a Track</h3>
                 <Input label="Track Name" placeholder="e.g. Civic Mobility" value={newTrackName} onChange={(event) => setNewTrackName(event.target.value)} />
                 <Textarea label="Description" placeholder="What problem space does this track cover?" value={newTrackDesc} onChange={(event) => setNewTrackDesc(event.target.value)} />
-                <Textarea label="Participant Instructions (optional)" placeholder="Eligibility or additional track guidanceâ€¦" value={newTrackInstructions} onChange={(event) => setNewTrackInstructions(event.target.value)} />
+                <Textarea label="Participant Instructions (optional)" placeholder="Eligibility or additional track guidance…" value={newTrackInstructions} onChange={(event) => setNewTrackInstructions(event.target.value)} />
                 <Button variant="secondary" onClick={addTrack} disabled={newTrackName.trim().length < 2}>
                   <Plus className="h-3.5 w-3.5" /> Add Track
                 </Button>
@@ -623,7 +623,7 @@ function OrganizerEventSetupForm({
                 <ShieldCheck className="h-4 w-4 text-pine shrink-0 mt-0.5" />
                 The blind review remains sealed during judging. Official reveal is a separate, audited action and is not configurable from this settings form.
               </div>
-              <ButtonLink href="/organizer/rubric" variant="secondary" size="sm">Open Full Rubric Builder <span aria-hidden="true">â†’</span></ButtonLink>
+              <ButtonLink href="/organizer/rubric" variant="secondary" size="sm">Open Full Rubric Builder <span aria-hidden="true">→</span></ButtonLink>
             </div>
           )}
 

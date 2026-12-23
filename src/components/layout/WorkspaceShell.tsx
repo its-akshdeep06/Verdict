@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
@@ -119,6 +119,18 @@ export function WorkspaceShell({
   }, [notifications, selectedEvent]);
 
   const unreadCount = visibleNotifications.filter((n) => !n.read).length;
+
+  useEffect(() => {
+    const closeMenus = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setMobileOpen(false);
+        setNotifOpen(false);
+        setProfileOpen(false);
+      }
+    };
+    window.addEventListener("keydown", closeMenus);
+    return () => window.removeEventListener("keydown", closeMenus);
+  }, []);
 
   const hasRequiredRoleForSelectedEvent = useMemo(() => {
     if (!currentUser) return false;
@@ -318,17 +330,7 @@ export function WorkspaceShell({
             <p className="text-[11px] text-ash truncate">{currentUser.email}</p>
           </div>
         </div>
-        <button
-          type="button"
-          onClick={async () => {
-            await logout();
-            router.push("/");
-          }}
-          className="w-full flex items-center justify-center gap-2 border border-stone bg-ivory hover:border-ink py-1.5 text-xs font-medium text-umber hover:text-ink rounded-lg transition-all duration-150 cursor-pointer"
-        >
-          <LogOut className="h-3.5 w-3.5" />
-          Sign Out
-        </button>
+
       </div>
     </div>
   );
@@ -354,6 +356,10 @@ export function WorkspaceShell({
               animate={{ x: 0 }}
               exit={{ x: "-100%" }}
               transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+              id="workspace-mobile-nav"
+              role="dialog"
+              aria-modal="true"
+              aria-label={workspaceName + " navigation"}
               className="relative z-10 w-[272px] max-w-[85vw] h-full"
             >
               {sidebarContent(() => setMobileOpen(false))}
@@ -368,7 +374,10 @@ export function WorkspaceShell({
             <button
               type="button"
               onClick={() => setMobileOpen(true)}
-              aria-label="Open workspace navigation"
+              aria-label={mobileOpen ? "Close workspace navigation" : "Open workspace navigation"}
+              aria-expanded={mobileOpen}
+              aria-controls="workspace-mobile-nav"
+              aria-haspopup="dialog"
               className="lg:hidden h-9 w-9 flex items-center justify-center border border-stone bg-ivory hover:border-ink rounded-lg text-ink shrink-0 transition-colors cursor-pointer"
             >
               <Menu className="h-4.5 w-4.5" />
@@ -419,6 +428,9 @@ export function WorkspaceShell({
                   setProfileOpen(false);
                 }}
                 aria-label={`Notifications (${unreadCount} unread)`}
+                aria-expanded={notifOpen}
+                aria-controls="workspace-notifications"
+                aria-haspopup="dialog"
                 className="relative h-9 w-9 flex items-center justify-center border border-stone bg-ivory hover:border-ink rounded-lg text-ink transition-all duration-150 cursor-pointer"
               >
                 <Bell className="h-4 w-4" />
@@ -436,6 +448,9 @@ export function WorkspaceShell({
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: 6 }}
                     transition={{ duration: 0.14 }}
+                    id="workspace-notifications"
+                    role="dialog"
+                    aria-label="Notifications"
                     className="absolute right-0 mt-2 w-[320px] max-w-[calc(100vw-2rem)] bg-ivory border border-ink rounded-xl shadow-xl z-50 overflow-hidden"
                   >
                     <div className="px-4 py-3 border-b border-stone flex items-center justify-between">
@@ -459,15 +474,16 @@ export function WorkspaceShell({
                         </p>
                       ) : (
                         visibleNotifications.map((n) => (
-                          <div
+                          <button
                             key={n.id}
+                            type="button"
                             onClick={() => {
                               void markNotificationRead(n.id);
                               setNotifOpen(false);
                               if (n.href) router.push(n.href);
                             }}
                             className={cn(
-                              "px-4 py-3 text-left cursor-pointer hover:bg-paper-soft transition-colors",
+                              "w-full px-4 py-3 text-left cursor-pointer hover:bg-paper-soft focus-visible:bg-paper-soft transition-colors",
                               !n.read && "bg-brass-soft/45"
                             )}
                           >
@@ -483,7 +499,7 @@ export function WorkspaceShell({
                             <p className="font-mono text-[9px] text-ash uppercase mt-1.5">
                               {formatRelativeTime(n.timestamp)}
                             </p>
-                          </div>
+                          </button>
                         ))
                       )}
                     </div>
@@ -492,21 +508,6 @@ export function WorkspaceShell({
               </AnimatePresence>
             </div>
 
-            {requiredRole === "participant" && (
-              <button
-                type="button"
-                aria-label="Sign out"
-                onClick={async () => {
-                  await logout();
-                  router.push("/");
-                }}
-                className="flex items-center gap-2 h-9 px-2 sm:px-3 border border-stone bg-ivory hover:border-ink rounded-lg text-xs font-medium text-umber hover:text-ink transition-colors cursor-pointer"
-              >
-                <LogOut className="h-3.5 w-3.5" />
-                <span className="hidden sm:inline">Sign Out</span>
-              </button>
-            )}
-
             <div className="relative">
               <button
                 type="button"
@@ -514,6 +515,10 @@ export function WorkspaceShell({
                   setProfileOpen((o) => !o);
                   setNotifOpen(false);
                 }}
+                aria-label={`Account menu for ${currentUser.name}`}
+                aria-expanded={profileOpen}
+                aria-controls="workspace-account-menu"
+                aria-haspopup="dialog"
                 className="flex items-center gap-2 border border-stone bg-ivory hover:border-ink px-2.5 h-9 rounded-lg transition-all duration-150 cursor-pointer"
               >
                 <span className="h-6 w-6 bg-ink text-paper font-mono text-[10px] font-semibold flex items-center justify-center rounded-md">
@@ -532,7 +537,10 @@ export function WorkspaceShell({
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: 6 }}
                     transition={{ duration: 0.14 }}
-                    className="absolute right-0 mt-2 w-[260px] bg-ivory border border-ink rounded-xl shadow-xl z-50 overflow-hidden"
+                    id="workspace-account-menu"
+                    role="dialog"
+                    aria-label="Account menu"
+                    className="absolute right-0 mt-2 w-[260px] max-w-[calc(100vw-2rem)] bg-ivory border border-ink rounded-xl shadow-xl z-50 overflow-hidden"
                   >
                     <div className="px-4 py-3 border-b border-stone bg-paper-soft">
                       <p className="text-xs font-semibold text-ink">{currentUser.name}</p>
