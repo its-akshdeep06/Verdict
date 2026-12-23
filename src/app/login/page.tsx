@@ -122,6 +122,7 @@ export default function LoginPage() {
               id="login-password"
               type={showPassword ? "text" : "password"}
               autoComplete="current-password"
+              required
               placeholder="Enter password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
