@@ -401,7 +401,7 @@ export const judgeApi = {
         solution: string;
         tech_stack: string[] | null;
       };
-      files: Array<Record<string, unknown>>;
+      files: Array<{ id: string; mime_type: string; size_bytes: number; category: string }>;
       rubricVersionId: string | null;
       rubric: Array<{
         id: string;

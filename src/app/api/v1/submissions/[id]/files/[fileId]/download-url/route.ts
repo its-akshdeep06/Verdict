@@ -13,7 +13,7 @@ export async function GET(
 ) {
   try {
     const { id, fileId } = await context.params;
-    const { supabase } = await requireAuthenticatedUser();
+    const { supabase, user } = await requireAuthenticatedUser();
 
     const { data: fileRow } = await supabase
       .from("submission_files")
@@ -26,16 +26,21 @@ export async function GET(
       throw new DomainError(404, "NOT_FOUND", "File not found or not accessible.");
     }
 
-    const url = await createSignedDownloadUrl(
-      supabase,
-      fileRow.storage_path,
-      fileRow.original_filename
-    );
+    const { data: judgeAssignment } = await supabase
+      .from("judge_assignments")
+      .select("id")
+      .eq("submission_id", id)
+      .eq("judge_id", user.id)
+      .maybeSingle();
+    const dotIndex = fileRow.original_filename.lastIndexOf(".");
+    const extension = dotIndex > 0 ? fileRow.original_filename.slice(dotIndex) : "";
+    const filename = judgeAssignment ? "supporting-file" + extension : fileRow.original_filename;
+    const url = await createSignedDownloadUrl(supabase, fileRow.storage_path, filename);
 
     return apiOk({
       downloadUrl: url,
       expiresInSeconds: SIGNED_URL_TTL_SECONDS,
-      filename: fileRow.original_filename,
+      filename,
     });
   } catch (err) {
     return handleApiError(err);
