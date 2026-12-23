@@ -10,6 +10,11 @@ const CODE_STATUS_MAP: Record<string, { status: number; code: ApiErrorCode }> = 
   WINDOW_CLOSED: { status: 409, code: "WINDOW_CLOSED" },
   BLIND_REVIEW_ACTIVE: { status: 403, code: "BLIND_REVIEW_ACTIVE" },
   GATE_BLOCKED: { status: 409, code: "GATE_BLOCKED" },
+  TRACK_IN_USE: { status: 409, code: "CONFLICT" },
+  TRACK_ID_CONFLICT: { status: 409, code: "CONFLICT" },
+  DUPLICATE_TRACK_NAME: { status: 422, code: "VALIDATION_ERROR" },
+  DUPLICATE_TRACK_ID: { status: 422, code: "VALIDATION_ERROR" },
+  INVALID_TRACKS: { status: 422, code: "VALIDATION_ERROR" },
   VALIDATION_ERROR: { status: 422, code: "VALIDATION_ERROR" },
 };
 

@@ -193,7 +193,7 @@ export const eventSetupSchema = z.object({
   tagline: z.string().trim().min(5).max(280).optional(),
   description: z.string().trim().max(4000).optional(),
   location: z.string().trim().max(160).optional(),
-  contactEmail: z.string().trim().email().optional(),
+  contactEmail: z.string().trim().email().or(z.literal("")).optional(),
   status: z
     .enum([
       "Draft",
@@ -213,6 +213,7 @@ export const eventSetupSchema = z.object({
       soloAllowed: z.boolean().optional(),
       minTeamSize: z.number().int().min(1).max(20).optional(),
       maxTeamSize: z.number().int().min(1).max(20).optional(),
+      acceptedMimeTypes: z.array(z.enum(SAFE_UPLOAD_MIME_ALLOWLIST)).min(1).max(4).optional(),
       maxUploadSizeMb: z.number().int().min(1).max(25).optional(),
       latePolicy: z.string().trim().max(1000).optional(),
       judgesRequiredPerProject: z.number().int().min(1).max(10).optional(),
@@ -224,6 +225,18 @@ export const eventSetupSchema = z.object({
     .optional(),
 });
 
+export const eventTracksSchema = z.object({
+  tracks: z.array(z.object({
+    id: z.string().uuid(),
+    name: z.string().trim().min(2).max(100),
+    description: z.string().trim().max(1000),
+    instructions: z.string().trim().max(2000).nullable().optional(),
+    position: z.number().int().min(1).max(20),
+  })).min(1).max(20),
+}).refine(
+  (payload) => new Set(payload.tracks.map((track) => track.name.toLowerCase())).size === payload.tracks.length,
+  { message: "Track names must be unique within an event." }
+);
 export const reopenSubmissionSchema = z.object({
   reason: z.string().trim().min(5, "A recorded reason is required.").max(1000),
   newDeadlineAt: z.string().datetime({ offset: true }),

@@ -498,7 +498,59 @@ export const organizerApi = {
       };
       recentAudit: Array<Record<string, unknown>>;
     }>(`/api/v1/events/${encodeURIComponent(slug)}/organizer/dashboard`),
-  updateSetup: (slug: string, patch: Record<string, unknown>) =>
+  getSetup: (slug: string) =>
+    apiFetch<{
+      event: {
+        id: string;
+        slug: string;
+        docket_code: string;
+        name: string;
+        tagline: string;
+        description: string;
+        organizer_org: string;
+        contact_email: string;
+        location: string;
+        format: "Online" | "Hybrid" | "In-Person";
+        status: string;
+        featured: boolean;
+        iana_timezone: string;
+      };
+      schedule: {
+        registration_opens_at: string;
+        registration_closes_at: string;
+        team_formation_closes_at: string;
+        event_starts_at: string;
+        event_ends_at: string;
+        submission_opens_at: string;
+        submission_closes_at: string;
+        judging_starts_at: string;
+        judging_closes_at: string;
+        results_announcement_at: string;
+      };
+      rules: {
+        eligibility: string;
+        solo_allowed: boolean;
+        min_team_size: number;
+        max_team_size: number;
+        accepted_mime_types: string[];
+        max_upload_size_mb: number;
+        late_policy: string;
+        judges_required_per_project: number;
+        score_scale_max: number;
+        public_show_criterion_averages: boolean;
+        public_show_approved_feedback: boolean;
+        public_show_links: boolean;
+      };
+      tracks: Array<{ id: string; name: string; description: string; instructions: string | null; position: number }>;
+    }>("/api/v1/events/" + encodeURIComponent(slug) + "/setup"),
+  updateTracks: (
+    slug: string,
+    tracks: Array<{ id: string; name: string; description: string; instructions: string | null; position: number }>
+  ) =>
+    apiFetch<{ tracks: Array<{ id: string; name: string; description: string; instructions: string | null; position: number }> }>(
+      "/api/v1/events/" + encodeURIComponent(slug) + "/tracks",
+      { method: "PUT", body: JSON.stringify({ tracks }) }
+    ),  updateSetup: (slug: string, patch: Record<string, unknown>) =>
     apiFetch(`/api/v1/events/${encodeURIComponent(slug)}/setup`, {
       method: "PATCH",
       body: JSON.stringify(patch),

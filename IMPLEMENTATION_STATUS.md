@@ -6,7 +6,7 @@ Last audited: 2026-12-23
 
 | Area | Status | Evidence / notes |
 | --- | --- | --- |
-| Supabase foundation | Implemented, unverified remotely | SSR browser/server/proxy clients, typed API client, six version-controlled migrations, and local Supabase config are present. |
+| Supabase foundation | Implemented, unverified remotely | SSR browser/server/proxy clients, typed API client, seven version-controlled migrations, and local Supabase config are present. |
 | Authentication | Implemented, unverified remotely | Signup, login, logout, recovery, reset, session refresh, and verified-email guards have route handlers. |
 | Event authorization | Implemented, unverified remotely | Event memberships, invitation acceptance, server guards, and RLS policies are present. |
 | Teams and submissions | Implemented, unverified remotely | Atomic team creation/join/leave succession, leader-only drafts/finalisation, private storage URL flow, receipts, and reopening RPCs are present. |
@@ -103,3 +103,12 @@ Last audited: 2026-12-23
 - Sanitized the dashboard recent-audit payload to omit raw old/new values and entity identifiers. The full audit endpoint now withholds actor identity, entity identifiers, and old/new values during blind judging, exposing those fields only after official reveal.
 - Targeted ESLint passed for the dashboard and both organizer dashboard/audit API routes. The latest filtered typecheck reported no diagnostics for these files; unit tests remain green at 2 files, 8 tests.
 - No migration, remote database change, push, or deployment was performed.
+
+## Organizer event setup recovery (2026-12-23)
+
+- Migrated the Command Hall event setup page to the organizer-only setup API. General details, all ten event schedule milestones, track configuration, team rules, submission constraints, judging settings, and publication visibility now save through server endpoints.
+- Schedule inputs use IANA time zones and convert the organizer-entered local times to absolute ISO timestamps. The schedule API records each changed field and notifies active event members.
+- Added organizer-only atomic track management with a PostgreSQL RPC migration. A track cannot be removed while an existing team or submission references it; duplicate names/IDs and cross-event track IDs are rejected.
+- Added safe RPC error mappings for track conflicts and validation errors. Official evaluation reveal remains a separate audited action, not a freely editable setup toggle.
+- Targeted ESLint passed for the setup page, event setup/track routes, schema, service adapter, and RPC error mapper. The unit suite passes 8/8 tests. Full TypeScript still reports 131 diagnostics in remaining legacy organizer pages and mock seed data; no diagnostics were reported in the event setup slice.
+- Migration 007 is added to the repository but has not been applied to any Supabase database. No push, deployment, production migration, or database mutation was performed.
