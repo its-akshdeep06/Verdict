@@ -16,6 +16,7 @@ import { mapSubmissionRecord } from "@/lib/submissionMapping";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { useToast } from "@/components/ui/Toast";
 import { validateFullSubmission, validateSubmissionForStep } from "@/lib/validators";
+import { getWindowState } from "@/lib/schedule";
 import { cn } from "@/lib/formatters";
 
 const STEPS = [
@@ -334,6 +335,54 @@ function SubmissionWizardForm({
       </WorkspaceShell>
     );
   }
+
+  const submissionOpensAt = eventData.schedule?.submission_opens_at ?? null;
+  const submissionClosesAt = eventData.schedule?.submission_closes_at ?? null;
+  const hasSubmissionWindow = Boolean(submissionOpensAt && submissionClosesAt);
+  const reopenedDeadline = existing?.status === "Reopened" ? existing.reopenedDeadline : null;
+  const submissionWindowState = reopenedDeadline
+    ? (Date.now() <= new Date(reopenedDeadline).getTime() ? "open" : "closed")
+    : hasSubmissionWindow
+      ? getWindowState(new Date(), submissionOpensAt!, submissionClosesAt!)
+      : "before";
+
+  if (submissionWindowState !== "open") {
+    const formatScheduleDate = (value: string) =>
+      new Intl.DateTimeFormat("en-IN", {
+        dateStyle: "medium",
+        timeStyle: "short",
+        timeZone: eventData.event.iana_timezone,
+      }).format(new Date(value));
+
+    return (
+      <WorkspaceShell
+        requiredRole="participant"
+        pageTitle="Project Submission"
+        breadcrumb={"Participant Workspace · " + teamName}
+      >
+        <Card className="max-w-2xl mx-auto p-8 sm:p-10 space-y-5">
+          <div className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.16em] text-umber bg-paper-soft border border-stone px-2.5 py-1">
+            <Lock className="h-3 w-3" />
+            Submission {submissionWindowState === "before" ? "Not Yet Open" : "Closed"}
+          </div>
+          <h2 className="font-editorial text-3xl font-semibold text-ink">
+            {hasSubmissionWindow
+              ? submissionWindowState === "before" ? "Your submission window opens soon." : "The submission window has closed."
+              : "The submission window is not configured yet."}
+          </h2>
+          <p className="text-sm text-umber leading-relaxed">
+            {hasSubmissionWindow && submissionWindowState === "before"
+              ? `You can create and save your project draft from ${formatScheduleDate(submissionOpensAt!)} until ${formatScheduleDate(submissionClosesAt!)}.`
+              : hasSubmissionWindow
+                ? `The submission deadline was ${formatScheduleDate(submissionClosesAt!)}. Contact the event organizer if you need an authorized extension.`
+                : "The event organizer has not published the submission window. Check the event schedule for updates."}
+          </p>
+          <ButtonLink href={`/events/${selectedEvent.slug}`} variant="secondary">View Event Schedule</ButtonLink>
+        </Card>
+      </WorkspaceShell>
+    );
+  }
+
   const completedSteps = STEPS.filter(
     (item) => Object.keys(validateSubmissionForStep(collectDraft(), item.num)).length === 0
   ).length;

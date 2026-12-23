@@ -30,8 +30,12 @@ export async function POST(request: Request) {
     });
 
     if (error) {
-      if (error.message.toLowerCase().includes("already")) {
+      const message = error.message.toLowerCase();
+      if (message.includes("already")) {
         throw new DomainError(409, "CONFLICT", "An account with this email already exists.");
+      }
+      if (error.status === 429 || message.includes("rate limit")) {
+        throw new DomainError(429, "RATE_LIMITED", "Too many verification emails were requested. Please wait before trying again.");
       }
       throw new DomainError(400, "VALIDATION_ERROR", "Unable to register account. Check your details.");
     }
