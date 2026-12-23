@@ -23,6 +23,15 @@ export default function RegisterPage() {
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
+  const clearErrors = (...keys: string[]) => {
+    setErrors((previous) => {
+      const nextErrors = { ...previous };
+      keys.forEach((key) => delete nextErrors[key]);
+      delete nextErrors.form;
+      return nextErrors;
+    });
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const requestedRedirect = new URLSearchParams(window.location.search).get("redirect");
@@ -88,7 +97,10 @@ export default function RegisterPage() {
           autoComplete="name"
           placeholder="Jordan Patel"
           value={name}
-          onChange={(e) => setName(e.target.value)}
+          onChange={(e) => {
+            setName(e.target.value);
+            clearErrors("name");
+          }}
           error={errors.name}
           required
         />
@@ -99,7 +111,10 @@ export default function RegisterPage() {
           autoComplete="email"
           placeholder="you@domain.com"
           value={email}
-          onChange={(e) => setEmail(e.target.value)}
+          onChange={(e) => {
+            setEmail(e.target.value);
+            clearErrors("email");
+          }}
           error={errors.email}
           required
         />
@@ -110,7 +125,10 @@ export default function RegisterPage() {
           autoComplete="new-password"
           placeholder="At least 8 characters with letters & numbers"
           value={password}
-          onChange={(e) => setPassword(e.target.value)}
+          onChange={(e) => {
+            setPassword(e.target.value);
+            clearErrors("password", "confirm");
+          }}
           error={errors.password}
           required
         />
@@ -121,7 +139,10 @@ export default function RegisterPage() {
           autoComplete="new-password"
           placeholder="Re-enter your password"
           value={confirm}
-          onChange={(e) => setConfirm(e.target.value)}
+          onChange={(e) => {
+            setConfirm(e.target.value);
+            clearErrors("confirm");
+          }}
           error={errors.confirm}
           required
         />
@@ -133,13 +154,7 @@ export default function RegisterPage() {
               checked={terms}
               onChange={(e) => {
                 setTerms(e.target.checked);
-                if (e.target.checked) {
-                  setErrors((previous) => {
-                    const nextErrors = { ...previous };
-                    delete nextErrors.terms;
-                    return nextErrors;
-                  });
-                }
+                if (e.target.checked) clearErrors("terms");
               }}
               required
               aria-invalid={Boolean(errors.terms)}
