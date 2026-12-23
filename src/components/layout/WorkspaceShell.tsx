@@ -307,7 +307,6 @@ export function WorkspaceShell({
             ? pathname === item.href || pathname.startsWith("/participant/submission/preview")
             : pathname === item.href ||
               (item.href !== "/events" &&
-                !item.href.startsWith("/events/") &&
                 pathname.startsWith(`${item.href}/`));
           return (
             <Link
