@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
   AlertTriangle,
@@ -68,6 +68,18 @@ export default function OrganizerDashboardPage() {
   const eventId = selectedEvent?.id;
   const eventSlug = selectedEvent?.slug;
   const loading = Boolean(eventId && loadedEventId !== eventId);
+
+  const eventIdRef = useRef<string | undefined>(eventId);
+  useEffect(() => {
+    eventIdRef.current = eventId;
+    // Reset event-scoped announcement state when the selected event changes.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setAnnOpen(false);
+    setAnnTitle("");
+    setAnnBody("");
+    setAnnPinned(true);
+    setPosting(false);
+  }, [eventId]);
 
   useEffect(() => {
     if (!eventId || !eventSlug || !currentUser) return;
@@ -193,11 +205,13 @@ export default function OrganizerDashboardPage() {
     event.preventDefault();
     if (!eventSlug || !annTitle.trim() || !annBody.trim() || posting) return;
     setPosting(true);
+    const requestEventId = eventId;
     const result = await eventsApi.postAnnouncement(eventSlug, {
       title: annTitle.trim(),
       body: annBody.trim(),
       pinned: annPinned,
     });
+    if (eventIdRef.current !== requestEventId) return;
     setPosting(false);
     if (!result.ok) {
       pushToast("Announcement not posted", result.error.message, "error");

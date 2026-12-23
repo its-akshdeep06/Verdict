@@ -116,6 +116,29 @@ export default function OrganizerResultsPage() {
   const loading = Boolean(slug && loadedSlug !== slug);
 
   useEffect(() => {
+    // Clear event-scoped results and modal state before loading another event.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setPreview(null);
+    setJudges([]);
+    setTieBreakRounds([]);
+    setLoadError(null);
+    setBlindReviewSealed(false);
+    setSaving(false);
+    setPreviewOpen(false);
+    setPublishConfirmOpen(false);
+    setTieModalOpen(false);
+    setSelectedTieGroup("");
+    setSelectedJudgeIds([]);
+    setTieReason("");
+    setRoundOutcomeInputs({});
+    setAwardInputs({});
+    setExceptionSubmissionId(null);
+    setExceptionReason("");
+    setCorrectionModalOpen(false);
+    setCorrectionReason("");
+  }, [slug]);
+
+  useEffect(() => {
     if (!slug || !hydrated) return;
     let active = true;
 

@@ -132,6 +132,20 @@ export default function OrganizerInsightsPage() {
   const loading = Boolean(eventId && loadedEventId !== eventId);
 
   useEffect(() => {
+    // Clear event-scoped insights and open review actions on event changes.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setData(null);
+    setSelected(null);
+    setLoadError(null);
+    setRevealed(false);
+    setNoteText("");
+    setNoteSaving(false);
+    setRevisionTarget(null);
+    setRevisionReason("");
+    setRevisionSaving(false);
+  }, [eventId]);
+
+  useEffect(() => {
     if (!eventId || !eventSlug || !currentUser) return;
     let active = true;
     organizerApi.insights(eventSlug).then((result) => {

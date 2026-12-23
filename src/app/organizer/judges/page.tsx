@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { UserPlus, AlertTriangle, Copy, Mail, RefreshCw } from "lucide-react";
 import { WorkspaceShell } from "@/components/layout/WorkspaceShell";
 import { PageTransition } from "@/components/ui/Motion";
@@ -96,6 +96,21 @@ export default function OrganizerJudgesPage() {
 
   const eventId = selectedEvent?.id;
   const eventSlug = selectedEvent?.slug;
+  const eventIdRef = useRef<string | undefined>(eventId);
+  useEffect(() => {
+    eventIdRef.current = eventId;
+    // Clear event-scoped roster details and invitation state on event changes.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setSelectedJudge(null);
+    setInviteOpen(false);
+    setInviteUrl(null);
+    setName("");
+    setEmail("");
+    setTitle("");
+    setOrganization("");
+    setExpertise("");
+    setPosting(false);
+  }, [eventId]);
   const loading = Boolean(eventId && loadedEventId !== eventId);
 
   useEffect(() => {
@@ -145,6 +160,7 @@ export default function OrganizerJudgesPage() {
     event.preventDefault();
     if (!eventSlug || posting) return;
     setPosting(true);
+    const requestEventId = eventId;
     const result = await organizerApi.inviteJudge(eventSlug, {
       email: email.trim(),
       role: "judge",
@@ -153,6 +169,7 @@ export default function OrganizerJudgesPage() {
       organization: organization.trim(),
       expertise: expertise.split(",").map((item) => item.trim()).filter(Boolean),
     });
+    if (eventIdRef.current !== requestEventId) return;
     setPosting(false);
     if (!result.ok) {
       pushToast("Invitation not created", result.error.message, "error");

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { UserPlus, Copy, RefreshCw, ShieldCheck } from "lucide-react";
 import { WorkspaceShell } from "@/components/layout/WorkspaceShell";
 import { PageTransition } from "@/components/ui/Motion";
@@ -32,6 +32,19 @@ export default function OrganizerManagementPage() {
 
   const slug = selectedEvent?.slug;
   const eventId = selectedEvent?.id;
+  const eventIdRef = useRef<string | undefined>(eventId);
+  useEffect(() => {
+    eventIdRef.current = eventId;
+    // Clear event-scoped invitation state on event changes.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setOpen(false);
+    setInviteUrl(null);
+    setName("");
+    setEmail("");
+    setTitle("");
+    setOrganization("");
+    setPosting(false);
+  }, [eventId]);
   useEffect(() => {
     if (!slug || !eventId || !currentUser) return;
     let active = true;
@@ -61,10 +74,12 @@ export default function OrganizerManagementPage() {
     event.preventDefault();
     if (!slug || posting) return;
     setPosting(true);
+    const requestEventId = eventId;
     const result = await organizerApi.inviteJudge(slug, {
       email: email.trim(), role: "organizer", name: name.trim(),
       title: title.trim(), organization: organization.trim(),
     });
+    if (eventIdRef.current !== requestEventId) return;
     setPosting(false);
     if (!result.ok) {
       pushToast("Invitation not created", result.error.message, "error");

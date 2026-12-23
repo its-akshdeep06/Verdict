@@ -87,6 +87,13 @@ export default function OrganizerTeamsPage() {
   const loading = Boolean(eventId && loadedEventId !== eventId);
 
   useEffect(() => {
+    // Close the selected team drawer when switching event workspaces.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setSelectedTeam(null);
+    setQuery("");
+  }, [eventId]);
+
+  useEffect(() => {
     if (!eventId || !eventSlug || !currentUser) return;
     let active = true;
     teamsApi.listAll(eventSlug).then((result) => {

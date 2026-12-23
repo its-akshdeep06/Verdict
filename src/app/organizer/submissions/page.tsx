@@ -88,6 +88,18 @@ export default function OrganizerSubmissionsPage() {
   const loading = Boolean(eventId && loadedEventId !== eventId);
 
   useEffect(() => {
+    // Close event-scoped submission details and correction forms on event changes.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setSelected(null);
+    setReopenTarget(null);
+    setReason("");
+    setNewDeadline("");
+    setQuery("");
+    setFilter("all");
+    setSaving(false);
+  }, [eventId]);
+
+  useEffect(() => {
     if (!eventId || !eventSlug || !currentUser) return;
     let active = true;
     submissionsApi.listAllForOrganizer(eventSlug).then((result) => {

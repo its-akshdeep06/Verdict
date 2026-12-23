@@ -70,6 +70,24 @@ function ParticipantTeamPageContent() {
   const loading = Boolean(eventId && loadedEventId !== eventId);
 
   useEffect(() => {
+    // Clear event-scoped team forms, invite links, and confirmations on event changes.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setNewTeamName("");
+    setNewTrackId("");
+    setInviteInput("");
+    setEmailInput("");
+    setCreateError(undefined);
+    setJoinError(undefined);
+    setEmailError(undefined);
+    setIssuedCode(null);
+    setInviteLink(null);
+    setCopied(false);
+    setBusy(false);
+    setLeaveConfirmOpen(false);
+    setInviteStatus(null);
+  }, [eventId]);
+
+  useEffect(() => {
     if (!eventId || !eventSlug || !currentUser) return;
     let active = true;
 
