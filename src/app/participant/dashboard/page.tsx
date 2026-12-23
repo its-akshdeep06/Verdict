@@ -364,15 +364,15 @@ export default function ParticipantDashboardPage() {
             </Card>
           </Link>
 
-          <Card className="p-5 h-full bg-chamber text-paper border-chamber hover:border-brass/60 transition-all duration-200 hover:-translate-y-[2px] hover:shadow-lg flex flex-col justify-between">
+          <Card className="p-5 h-full !bg-chamber !text-ink border-chamber hover:border-brass/60 transition-all duration-200 hover:-translate-y-[2px] hover:shadow-lg flex flex-col justify-between">
             <div className="space-y-2.5">
-              <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-brass-bright">
+              <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-umber">
                 Next Action
               </span>
-              <p className="font-editorial text-xl font-semibold text-paper leading-snug">
+              <p className="font-editorial text-xl font-semibold text-ink leading-snug">
                 {nextAction.title}
               </p>
-              <p className="text-xs text-stone/85 leading-relaxed">{nextAction.desc}</p>
+              <p className="text-xs text-umber leading-relaxed">{nextAction.desc}</p>
             </div>
             <Link
               href={nextAction.href}
