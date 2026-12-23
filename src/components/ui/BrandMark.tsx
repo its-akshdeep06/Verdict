@@ -29,7 +29,6 @@ export function BrandLogoMark({
       aria-hidden="true"
       className={cn("shrink-0", className)}
     >
-      {/* Rounded outer architectural frame */}
       <rect
         x="1.75"
         y="1.75"
@@ -40,14 +39,12 @@ export function BrandLogoMark({
         stroke={stroke}
         strokeWidth="1.75"
       />
-      {/* Central pillar & grounded pedestal */}
       <path
         d="M16 7.5V23.5M11.5 24.5H20.5"
         stroke={stroke}
         strokeWidth="1.9"
         strokeLinecap="round"
       />
-      {/* Tilting balance beam + suspended weighing pans */}
       <g className="origin-[16px_10.5px] transition-transform duration-500 ease-out group-hover:rotate-[-6deg]">
         <path
           d="M7.5 10.5H24.5"
@@ -55,7 +52,6 @@ export function BrandLogoMark({
           strokeWidth="1.9"
           strokeLinecap="round"
         />
-        {/* Left pan chains & bowl */}
         <path
           d="M8.5 10.8L6.2 17.5M8.5 10.8L10.8 17.5"
           stroke={stroke}
@@ -66,7 +62,6 @@ export function BrandLogoMark({
           d="M5.6 17.5C5.6 19.3 6.9 20.4 8.5 20.4C10.1 20.4 11.4 19.3 11.4 17.5H5.6Z"
           fill={stroke}
         />
-        {/* Right pan chains & bowl */}
         <path
           d="M23.5 10.8L21.2 17.5M23.5 10.8L25.8 17.5"
           stroke={stroke}
@@ -78,7 +73,6 @@ export function BrandLogoMark({
           fill={stroke}
         />
       </g>
-      {/* Vermilion balance fulcrum */}
       <circle cx="16" cy="10.5" r="2.1" fill="#B53224" stroke={tone === "light" ? "#12100E" : "#FFFDF9"} strokeWidth="0.9" />
     </svg>
   );

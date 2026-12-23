@@ -70,7 +70,6 @@ async function apiFetch<T>(
   }
 }
 
-/* ---------------- AUTH ---------------- */
 export const authApi = {
   signup: (payload: { name: string; email: string; password: string; acceptTerms: true }) =>
     apiFetch<{ userId: string | null; emailVerificationRequired: boolean; role: "participant" }>(
@@ -105,7 +104,6 @@ export const authApi = {
     }>("/api/v1/me"),
 };
 
-/* ---------------- PUBLIC EVENTS & INVITES ---------------- */
 export const eventsApi = {
   create: (payload: {
     name: string; tagline: string; description: string; organizerOrg: string; contactEmail: string;
@@ -227,7 +225,6 @@ export const eventsApi = {
     }),
 };
 
-/* ---------------- TEAMS ---------------- */
 export const teamsApi = {
   getMine: (slug: string) =>
     apiFetch<{
@@ -305,7 +302,6 @@ export const teamsApi = {
     }),
 };
 
-/* ---------------- SUBMISSIONS & PRIVATE STORAGE ---------------- */
 export const submissionsApi = {
   getMine: (slug: string) =>
     apiFetch<{
@@ -371,7 +367,6 @@ export const submissionsApi = {
     }),
 };
 
-/* ---------------- JUDGE ---------------- */
 export const judgeApi = {
   assignments: (slug: string) =>
     apiFetch<{
@@ -488,7 +483,6 @@ export const judgeApi = {
     }),
 };
 
-/* ---------------- ORGANIZER ---------------- */
 export const organizerApi = {
   dashboard: (slug: string) =>
     apiFetch<{
@@ -671,7 +665,6 @@ export const organizerApi = {
     ),
 };
 
-/* ---------------- NOTIFICATIONS ---------------- */
 export const notificationsApi = {
   list: () =>
     apiFetch<{

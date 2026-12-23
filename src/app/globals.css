@@ -1,7 +1,6 @@
 @import "tailwindcss";
 
 @theme inline {
-  /* ZERO PURPLE — Strict Warm Architectural Paper, Carbon Ink, Vermilion Seal, Burnished Brass, Forest Pine & Verdigris */
   --color-paper: #F5F1E8;
   --color-paper-soft: #FAF7F2;
   --color-ivory: #FFFDF9;
@@ -78,7 +77,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Subtle architectural ruled lines for editorial headers */
 .bg-architectural-grid {
   background-image:
     linear-gradient(to right, rgba(20, 18, 16, 0.045) 1px, transparent 1px),
@@ -93,7 +91,6 @@
   background-size: 64px 64px;
 }
 
-/* Ultra-subtle tactile paper grain overlay */
 .chamber-grain {
   position: relative;
 }
@@ -106,7 +103,6 @@
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
-/* Thin tasteful scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
@@ -122,7 +118,6 @@
   background: #8D8375;
 }
 
-/* Architectural hover & micro-interaction utilities */
 .editorial-link {
   position: relative;
   display: inline-flex;

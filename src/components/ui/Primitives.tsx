@@ -5,7 +5,6 @@ import Link from "next/link";
 import { ExternalLink, Loader2, ShieldAlert } from "lucide-react";
 import { cn, getCountdownParts, safeExternalHref } from "@/lib/formatters";
 
-/* ---------------- BUTTON ---------------- */
 type ButtonVariant = "primary" | "secondary" | "accent" | "ghost" | "danger" | "outlineLight";
 type ButtonSize = "sm" | "md" | "lg";
 
@@ -84,7 +83,6 @@ export function ButtonLink({
   );
 }
 
-/* ---------------- FORM CONTROLS ---------------- */
 const fieldBase =
   "w-full bg-ivory border border-stone-strong text-ink placeholder:text-ash/70 rounded-lg px-3.5 py-2.5 text-sm transition-all duration-150 hover:border-umber/60 focus:outline-none focus:border-ink focus:ring-2 focus:ring-ink/10 disabled:bg-bone disabled:text-ash";
 
@@ -200,7 +198,6 @@ export function Select({ label, error, hint, id, className, children, ...rest }:
   );
 }
 
-/* ---------------- CONTAINERS ---------------- */
 export function Card({
   className,
   children,
@@ -273,7 +270,6 @@ export function StatCard({
   return inner;
 }
 
-/* ---------------- STATUS BADGE ---------------- */
 export function StatusBadge({
   status,
   className,
@@ -350,7 +346,6 @@ export function StatusBadge({
   );
 }
 
-/* ---------------- PROGRESS BAR ---------------- */
 export function ProgressBar({
   value,
   max = 100,
@@ -400,7 +395,6 @@ export function ProgressBar({
   );
 }
 
-/* ---------------- COUNTDOWN ---------------- */
 export function Countdown({
   targetIso,
   timezone = "UTC",
@@ -481,7 +475,6 @@ export function Countdown({
   );
 }
 
-/* ---------------- SAFE LINK FIELD ---------------- */
 export function LinkField({
   label,
   url,

@@ -359,7 +359,6 @@ function SubmissionWizardForm({
           </div>
         )}
 
-        {/* Header Meta & Progress */}
         <Card className="p-5 sm:p-6 space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-center gap-3 flex-wrap">
@@ -383,7 +382,6 @@ function SubmissionWizardForm({
           />
         </Card>
 
-        {/* Persistent 5-Step Stepper */}
         <nav aria-label="Submission steps" className="grid grid-cols-5 border border-stone bg-ivory rounded-lg divide-x divide-stone overflow-x-auto">
           {STEPS.map((s) => {
             const active = s.num === step;
@@ -422,7 +420,6 @@ function SubmissionWizardForm({
           })}
         </nav>
 
-        {/* Active Step Form Panel */}
         <Card className="p-6 sm:p-8 space-y-6">
           <div className="border-b border-stone pb-4">
             <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-vermilion font-semibold">
@@ -611,7 +608,6 @@ function SubmissionWizardForm({
             </div>
           )}
 
-          {/* Persistent Footer Action Bar */}
           <div className="pt-6 border-t border-stone flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-center gap-2">
               {step > 1 && (

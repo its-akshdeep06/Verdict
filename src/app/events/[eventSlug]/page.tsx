@@ -288,7 +288,6 @@ export default function EventDetailsPage() {
   return (
     <PublicShell>
       <PageTransition>
-        {/* Event Hero */}
         <section className="bg-paper-soft border-b border-stone">
           <div className="max-w-[1360px] mx-auto px-5 sm:px-8 py-12 sm:py-16">
             <Link
@@ -329,7 +328,6 @@ export default function EventDetailsPage() {
               </span>
             </div>
 
-            {/* Section anchor links */}
             <nav
               aria-label="Event sections"
               className="flex flex-wrap gap-5 mt-8 pt-5 border-t border-stone text-xs font-mono uppercase tracking-[0.1em] text-umber"
@@ -353,13 +351,10 @@ export default function EventDetailsPage() {
           </div>
         </section>
 
-        {/* Main Content + Desktop Sticky Panel */}
         <div className="max-w-[1360px] mx-auto px-5 sm:px-8 py-12 sm:py-16 grid grid-cols-1 lg:grid-cols-12 gap-10">
-          {/* Mobile top registration summary */}
           <div className="lg:hidden">{RegistrationPanel}</div>
 
           <div className="lg:col-span-8 space-y-14">
-            {/* Overview */}
             <section id="overview" className="scroll-mt-24 space-y-4">
               <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-vermilion">
                 01 · Overview
@@ -387,7 +382,6 @@ export default function EventDetailsPage() {
               </div>
             </section>
 
-            {/* Tracks */}
             <section id="tracks" className="scroll-mt-24 space-y-5">
               <div className="border-b border-stone pb-3">
                 <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-vermilion">
@@ -417,7 +411,6 @@ export default function EventDetailsPage() {
               </div>
             </section>
 
-            {/* Schedule */}
             <section id="schedule" className="scroll-mt-24 space-y-5">
               <div className="border-b border-stone pb-3">
                 <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-vermilion">
@@ -450,7 +443,6 @@ export default function EventDetailsPage() {
               </div>
             </section>
 
-            {/* Prizes */}
             <section id="prizes" className="scroll-mt-24 space-y-5">
               <div className="border-b border-stone pb-3">
                 <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-vermilion">
@@ -485,7 +477,6 @@ export default function EventDetailsPage() {
               </div>
             </section>
 
-            {/* Rules & FAQ */}
             <section id="rules" className="scroll-mt-24 space-y-5">
               <div className="border-b border-stone pb-3">
                 <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-vermilion">
@@ -541,11 +532,9 @@ export default function EventDetailsPage() {
               </div>
             </section>
 
-            {/* Mobile bottom CTA */}
             <div className="lg:hidden pt-4">{RegistrationPanel}</div>
           </div>
 
-          {/* Desktop sticky sidebar */}
           <aside className="hidden lg:block lg:col-span-4">
             <div className="sticky top-[92px]">{RegistrationPanel}</div>
           </aside>

@@ -343,7 +343,6 @@ export function LandingInsightsShowcase() {
 
   return (
     <div className="border border-ink bg-ivory rounded-2xl overflow-hidden shadow-[0_28px_68px_-34px_rgba(20,18,16,0.32)]">
-      {/* Chapter Switcher Tabs */}
       <div
         role="tablist"
         aria-label="Judging workflow steps"
@@ -396,7 +395,6 @@ export function LandingInsightsShowcase() {
         })}
       </div>
 
-      {/* Animated Split Preview Body */}
       <div className="p-6 sm:p-9 lg:p-10">
         <AnimatePresence mode="wait">
           <motion.div
@@ -407,7 +405,6 @@ export function LandingInsightsShowcase() {
             transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
             className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center"
           >
-            {/* Narrative Left */}
             <div className="lg:col-span-5 space-y-5">
               <div className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.16em] text-vermilion bg-vermilion-soft border border-vermilion-border px-3 py-1 rounded-full">
                 <CurrentIcon className="h-3.5 w-3.5" />
@@ -430,7 +427,6 @@ export function LandingInsightsShowcase() {
               </ul>
             </div>
 
-            {/* Interactive UI Mock Right */}
             <div className="lg:col-span-7 bg-ivory border border-stone rounded-2xl p-5 sm:p-6 shadow-xs">
               <ChamberVisual id={current.id} />
             </div>

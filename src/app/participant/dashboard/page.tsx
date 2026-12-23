@@ -256,7 +256,6 @@ export default function ParticipantDashboardPage() {
       breadcrumb={`Participant Workspace · ${selectedEvent.name}`}
     >
       <PageTransition className="space-y-6">
-        {/* Hero Greeting Card */}
         <Card className="p-6 sm:p-8 border-t-[3px] border-t-pine bg-ivory">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
             <div className="space-y-2.5 max-w-2xl">
@@ -290,7 +289,6 @@ export default function ParticipantDashboardPage() {
           </div>
         </Card>
 
-        {/* Primary 4 Clickable Cards */}
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
           <Link href="/participant/team" className="group block">
             <Card className="lift-card-subtle p-5 h-full flex flex-col justify-between">
@@ -386,9 +384,7 @@ export default function ParticipantDashboardPage() {
           </Card>
         </div>
 
-        {/* Lower Split: Checklist + Announcements / Schedule */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          {/* Checklist */}
           <Card className="lg:col-span-5 p-6 space-y-5">
             <div className="space-y-2">
               <h3 className="font-editorial text-xl font-semibold text-ink">
@@ -427,7 +423,6 @@ export default function ParticipantDashboardPage() {
             </ul>
           </Card>
 
-          {/* Announcements & Compact Schedule */}
           <div className="lg:col-span-7 space-y-6">
             <Card className="p-6 space-y-4">
               <div className="flex items-center justify-between">

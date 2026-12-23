@@ -5,7 +5,6 @@ import { Search, Inbox, AlertTriangle, Lock, CalendarClock } from "lucide-react"
 import { cn } from "@/lib/formatters";
 import { Button, ButtonLink } from "./Primitives";
 
-/* ---------------- SEARCH INPUT ---------------- */
 export function SearchInput({
   value,
   onChange,
@@ -31,7 +30,6 @@ export function SearchInput({
   );
 }
 
-/* ---------------- DATA TABLE ---------------- */
 export interface Column<T> {
   key: string;
   header: string;
@@ -107,7 +105,6 @@ export function DataTable<T extends { id: string }>({
   );
 }
 
-/* ---------------- STATES ---------------- */
 export function EmptyState({
   title,
   description,

@@ -19,7 +19,6 @@ export function AuthShell({
 }) {
   return (
     <div className="min-h-screen grid grid-cols-1 lg:grid-cols-12 bg-paper">
-      {/* Left Architectural Chamber Panel */}
       <div className="hidden lg:flex lg:col-span-5 bg-chamber text-paper bg-chamber-grid chamber-grain flex-col justify-between p-12 border-r border-chamber-rule">
         <div className="relative z-10 flex items-center justify-between">
           <Link href="/" className="group">
@@ -47,7 +46,6 @@ export function AuthShell({
         </div>
       </div>
 
-      {/* Right Focused Auth Panel */}
       <div className="lg:col-span-7 flex flex-col justify-between px-5 sm:px-10 py-8 sm:py-12">
         <div className="flex items-center justify-between">
           <Link

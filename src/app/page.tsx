@@ -175,11 +175,9 @@ export default function LandingPage() {
 
   return (
     <PublicShell useCurtain>
-      {/* 1. MONUMENTAL EDITORIAL HERO */}
       <section className="relative bg-paper bg-architectural-grid border-b border-stone overflow-x-clip">
         <div className="max-w-[1360px] mx-auto px-5 sm:px-8 pt-12 sm:pt-18 lg:pt-22 pb-16 sm:pb-20">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
-            {/* Left Copy */}
             <div className="lg:col-span-7 space-y-7">
               <motion.div
                 initial={{ opacity: 0, y: 12 }}
@@ -238,7 +236,6 @@ export default function LandingPage() {
               </motion.div>
             </div>
 
-            {/* Interactive event workflow preview */}
             <ParallaxDocket distance={18} className="lg:col-span-5">
               <motion.div
                 initial={{ opacity: 0, y: 24, scale: 0.98 }}
@@ -246,7 +243,6 @@ export default function LandingPage() {
                 transition={{ duration: 0.62, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
                 className="bg-ivory border border-ink rounded-2xl overflow-hidden shadow-[10px_10px_0px_0px_#ECE6D9,10px_10px_0px_1px_#141210] transition-transform duration-300 hover:-translate-y-1"
               >
-                {/* Workflow preview header */}
                 <div className="px-5 py-3.5 bg-chamber text-paper flex items-center justify-between gap-2">
                   <span className="font-mono text-[10px] uppercase tracking-[0.16em] flex items-center gap-2">
                     <span className="h-2 w-2 rounded-full bg-brass-bright animate-seal-pulse" />
@@ -258,7 +254,6 @@ export default function LandingPage() {
                   </span>
                 </div>
 
-                {/* Interactive stage selector pills */}
                 <div
                   role="tablist"
                   aria-label="Hackathon lifecycle stages"
@@ -296,7 +291,6 @@ export default function LandingPage() {
                   })}
                 </div>
 
-                {/* Animated stage body */}
                 <div className="p-6 min-h-[228px] flex flex-col justify-between">
                   <AnimatePresence mode="wait">
                     <motion.div
@@ -350,7 +344,6 @@ export default function LandingPage() {
           </div>
         </div>
 
-        {/* Core product safeguards */}
         <div className="border-t border-stone bg-ivory/85">
           <div className="max-w-[1360px] mx-auto px-5 sm:px-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-stone">
             {[
@@ -368,7 +361,6 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* Subtle Hover-Pausable Editorial Marquee */}
       <div
         aria-hidden="true"
         className="marquee-wrap bg-chamber text-stone/85 border-b border-chamber-rule py-3 overflow-hidden select-none"
@@ -383,7 +375,6 @@ export default function LandingPage() {
         </div>
       </div>
 
-      {/* 2. HIGH-CONTRAST CHAMBER THESIS BAND */}
       <section className="bg-chamber text-paper bg-chamber-grid chamber-grain border-b border-chamber-rule">
         <div className="relative z-10 max-w-[1360px] mx-auto px-5 sm:px-8 py-20 sm:py-26">
           <ScrollReveal>
@@ -436,7 +427,6 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* 3. FEATURED EVENTS */}
       <section className="bg-paper border-b border-stone">
         <div className="max-w-[1360px] mx-auto px-5 sm:px-8 py-20 sm:py-26">
           <ScrollReveal>
@@ -519,7 +509,6 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* 4. JUDGING WORKFLOW */}
       <section
         id="transparency"
         className="bg-paper-soft border-b border-stone scroll-mt-20"
@@ -549,7 +538,6 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* 5. HOW IT WORKS */}
       <section id="how-it-works" className="bg-paper border-b border-stone scroll-mt-20">
         <div className="max-w-[1360px] mx-auto px-5 sm:px-8 py-20 sm:py-26 space-y-12">
           <ScrollReveal>
@@ -586,7 +574,6 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* 6. THREE WORKSPACES */}
       <section className="bg-paper-soft border-b border-stone">
         <div className="max-w-[1360px] mx-auto px-5 sm:px-8 py-20 sm:py-26 space-y-12">
           <ScrollReveal>
@@ -650,7 +637,6 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* 7. FINAL CALL TO ACTION — Bottom edge lifts to reveal curtain footer */}
       <section className="bg-paper">
         <div className="max-w-[1360px] mx-auto px-5 sm:px-8 py-24 sm:py-32 text-center">
           <ScrollReveal className="max-w-3xl mx-auto space-y-7">

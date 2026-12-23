@@ -158,7 +158,6 @@ function PublicFooter() {
   return (
     <footer className="bg-chamber text-paper chamber-grain overflow-hidden border-t border-chamber-rule">
       <div className="relative z-10 max-w-[1360px] mx-auto px-5 sm:px-8 pt-12 sm:pt-16 pb-8">
-        {/* Top editorial row */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 pb-10 border-b border-chamber-rule">
           <div className="lg:col-span-5 space-y-5">
             <BrandMark tone="light" showTagline size="md" />
@@ -242,7 +241,6 @@ function PublicFooter() {
           </div>
         </div>
 
-        {/* Monumental editorial wordmark */}
         <div className="py-7 sm:py-8 border-b border-chamber-rule select-none overflow-hidden">
           <div className="flex items-end justify-between gap-4">
             <p className="font-editorial font-bold uppercase tracking-[0.06em] text-paper/[0.94] leading-[0.82] text-[clamp(3.4rem,13vw,9.8rem)]">
@@ -252,7 +250,6 @@ function PublicFooter() {
           </div>
         </div>
 
-        {/* Footer details */}
         <div className="pt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 font-mono text-[10px] uppercase tracking-[0.12em] text-stone/65">
           <p>© {new Date().getFullYear()} VERDICT Platform. Every project deserves a fair verdict.</p>
           <p>Transparent Judging · Secure Results</p>

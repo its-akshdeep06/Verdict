@@ -335,12 +335,10 @@ export function WorkspaceShell({
 
   return (
     <div className="min-h-screen bg-paper flex">
-      {/* Desktop Sidebar */}
       <aside className="hidden lg:block w-[256px] shrink-0 sticky top-0 h-screen">
         {sidebarContent()}
       </aside>
 
-      {/* Mobile Drawer */}
       <AnimatePresence>
         {mobileOpen && (
           <div className="fixed inset-0 z-[80] lg:hidden flex">
@@ -364,9 +362,7 @@ export function WorkspaceShell({
         )}
       </AnimatePresence>
 
-      {/* Main Column */}
       <div className="flex-1 min-w-0 flex flex-col">
-        {/* Top Bar */}
         <header className="sticky top-0 z-40 h-[68px] bg-paper/94 backdrop-blur-md border-b border-stone px-4 sm:px-7 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <button
@@ -390,7 +386,6 @@ export function WorkspaceShell({
           </div>
 
           <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-            {/* Event Selector */}
             {events.length > 0 && (
               <div className="hidden sm:flex items-center">
                 <label htmlFor="workspace-event-select" className="sr-only">
@@ -416,7 +411,6 @@ export function WorkspaceShell({
               </div>
             )}
 
-            {/* Notifications */}
             <div className="relative">
               <button
                 type="button"
@@ -513,7 +507,6 @@ export function WorkspaceShell({
               </button>
             )}
 
-            {/* Account Menu */}
             <div className="relative">
               <button
                 type="button"
@@ -606,7 +599,6 @@ export function WorkspaceShell({
           </div>
         </header>
 
-        {/* Main Workspace Canvas */}
         <main
           className="flex-1 px-4 sm:px-7 py-6 sm:py-8 max-w-[1320px] w-full mx-auto"
           onClick={() => {
@@ -617,7 +609,6 @@ export function WorkspaceShell({
           {children}
         </main>
 
-        {/* Participant Mobile Sticky Quick Action */}
         {requiredRole === "participant" && pathname === "/participant/dashboard" && (
           <div className="sm:hidden sticky bottom-0 z-30 border-t border-stone bg-ivory/96 backdrop-blur px-4 py-3">
             <Link
