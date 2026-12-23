@@ -153,7 +153,7 @@ export default function OrganizerJudgesPage() {
   }
 
   if (loadError) {
-    return <WorkspaceShell requiredRole="organizer" pageTitle="Judge Management" breadcrumb={"Organizer Workspace · " + selectedEvent.name}><EmptyState title="Judge roster unavailable" description={loadError} /></WorkspaceShell>;
+    return <WorkspaceShell requiredRole="organizer" pageTitle="Judge Management" breadcrumb={"Organizer Workspace · " + selectedEvent.name}><EmptyState title="Judge roster unavailable" description={loadError} action={<Button variant="secondary" onClick={() => { setLoadedEventId(null); setReloadKey((value) => value + 1); }}>Retry</Button>} /></WorkspaceShell>;
   }
 
   const handleInvite = async (event: React.FormEvent) => {

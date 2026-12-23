@@ -58,7 +58,7 @@ export default function JudgeDashboardPage() {
   }
 
   if (!data) {
-    return <WorkspaceShell requiredRole="judge" pageTitle="Judge Workspace" breadcrumb={"Judge Workspace · " + selectedEvent.name}><EmptyState title="Assignments unavailable" description={loadError ?? "Unable to load your assigned projects."} /></WorkspaceShell>;
+    return <WorkspaceShell requiredRole="judge" pageTitle="Judge Workspace" breadcrumb={"Judge Workspace · " + selectedEvent.name}><EmptyState title="Assignments unavailable" description={loadError ?? "Unable to load your assigned projects."} action={<Button variant="secondary" onClick={() => { setLoadedEventId(null); setReloadKey((value) => value + 1); }}>Retry</Button>} /></WorkspaceShell>;
   }
 
   const assignments = data.assignments;

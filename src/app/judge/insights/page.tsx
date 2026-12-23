@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { Clock, FileCheck2, ShieldCheck } from "lucide-react";
 import { WorkspaceShell } from "@/components/layout/WorkspaceShell";
 import { PageTransition } from "@/components/ui/Motion";
-import { Card, StatusBadge } from "@/components/ui/Primitives";
+import { Button, Card, StatusBadge } from "@/components/ui/Primitives";
 import { EmptyState, NoEventSelected } from "@/components/ui/DataDisplay";
 import { useVerdict } from "@/context/VerdictContext";
 import { judgeApi } from "@/services/verdictService";
@@ -17,6 +17,7 @@ export default function JudgeInsightsPage() {
   const [data, setData] = useState<InsightsResponse | null>(null);
   const [loadedEventId, setLoadedEventId] = useState<string | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
   const eventId = selectedEvent?.id;
   const eventSlug = selectedEvent?.slug;
   const loading = Boolean(eventId && loadedEventId !== eventId);
@@ -42,7 +43,7 @@ export default function JudgeInsightsPage() {
       setLoadedEventId(eventId);
     });
     return () => { active = false; };
-  }, [eventId, eventSlug, currentUser]);
+  }, [eventId, eventSlug, currentUser, reloadKey]);
 
   if (!hydrated) {
     return <WorkspaceShell requiredRole="judge" pageTitle="My Evaluation Receipt" breadcrumb="Judge Workspace"><div className="py-16 text-center text-sm text-ash">Loading your private receipt…</div></WorkspaceShell>;
@@ -57,7 +58,7 @@ export default function JudgeInsightsPage() {
   }
 
   if (!data) {
-    return <WorkspaceShell requiredRole="judge" pageTitle="My Evaluation Receipt" breadcrumb={"Judge Workspace · " + selectedEvent.name}><EmptyState title="Evaluation receipt unavailable" description={loadError ?? "Unable to load your evaluations."} /></WorkspaceShell>;
+    return <WorkspaceShell requiredRole="judge" pageTitle="My Evaluation Receipt" breadcrumb={"Judge Workspace · " + selectedEvent.name}><EmptyState title="Evaluation receipt unavailable" description={loadError ?? "Unable to load your evaluations."} action={<Button variant="secondary" onClick={() => { setLoadedEventId(null); setReloadKey((value) => value + 1); }}>Retry</Button>} /></WorkspaceShell>;
   }
 
   return (

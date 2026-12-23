@@ -16,6 +16,7 @@ import {
 import { WorkspaceShell } from "@/components/layout/WorkspaceShell";
 import { PageTransition } from "@/components/ui/Motion";
 import {
+  Button,
   ButtonLink,
   Card,
   Countdown,
@@ -62,6 +63,7 @@ export default function ParticipantDashboardPage() {
   const [dashboard, setDashboard] = useState<DashboardData | null>(null);
   const [loadedEventId, setLoadedEventId] = useState<string | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
   const loading = Boolean(eventId && loadedEventId !== eventId);
 
   useEffect(() => {
@@ -154,7 +156,7 @@ export default function ParticipantDashboardPage() {
     return () => {
       active = false;
     };
-  }, [eventId, eventSlug, currentUser]);
+  }, [eventId, eventSlug, currentUser, reloadKey]);
 
   if (!hydrated) {
     return (
@@ -183,7 +185,7 @@ export default function ParticipantDashboardPage() {
   if (!dashboard) {
     return (
       <WorkspaceShell requiredRole="participant" pageTitle="Mission Dashboard" breadcrumb={"Participant Workspace · " + selectedEvent.name}>
-        <EmptyState title="Mission data unavailable" description={loadError ?? "Unable to load this event's participant data."} />
+        <EmptyState title="Mission data unavailable" description={loadError ?? "Unable to load this event's participant data."} action={<Button variant="secondary" onClick={() => { setLoadedEventId(null); setReloadKey((value) => value + 1); }}>Retry</Button>} />
       </WorkspaceShell>
     );
   }

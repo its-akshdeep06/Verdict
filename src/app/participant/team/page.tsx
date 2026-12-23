@@ -215,7 +215,7 @@ function ParticipantTeamPageContent() {
   if (!teamData || !eventData) {
     return (
       <WorkspaceShell requiredRole="participant" pageTitle="My Team" breadcrumb={"Participant Workspace · " + selectedEvent.name}>
-        <EmptyState title="Team data unavailable" description={loadError ?? "Unable to load this event's team information."} />
+        <EmptyState title="Team data unavailable" description={loadError ?? "Unable to load this event's team information."} action={<Button variant="secondary" onClick={() => { setLoadedEventId(null); setReloadKey((value) => value + 1); }}>Retry</Button>} />
       </WorkspaceShell>
     );
   }
