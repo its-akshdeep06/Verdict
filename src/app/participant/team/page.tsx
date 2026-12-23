@@ -15,6 +15,7 @@ import {
   StatusBadge,
 } from "@/components/ui/Primitives";
 import { EmptyState, NoEventSelected } from "@/components/ui/DataDisplay";
+import { ConfirmDialog } from "@/components/ui/Overlays";
 import { useVerdict } from "@/context/VerdictContext";
 import { eventsApi, teamsApi } from "@/services/verdictService";
 import { useToast } from "@/components/ui/Toast";
@@ -55,6 +56,7 @@ function ParticipantTeamPageContent() {
   const [inviteLink, setInviteLink] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [leaveConfirmOpen, setLeaveConfirmOpen] = useState(false);
   const [inviteStatus, setInviteStatus] = useState<string | null>(null);
   const processedInviteToken = useRef<string | null>(null);
 
@@ -323,6 +325,7 @@ function ParticipantTeamPageContent() {
       pushToast("Unable to leave team", result.error.message, "error");
       return;
     }
+    setLeaveConfirmOpen(false);
     setIssuedCode(null);
     setReloadKey((value) => value + 1);
     pushToast(
@@ -580,13 +583,22 @@ function ParticipantTeamPageContent() {
                 <p className="text-xs text-umber leading-relaxed">
                   Leaving the team transfers leadership automatically to the longest-standing remaining active member when the leader leaves.
                 </p>
-                <Button variant="ghost" size="sm" className="w-full text-vermilion" disabled={busy} onClick={handleLeave}>
+                <Button variant="ghost" size="sm" className="w-full text-vermilion" disabled={busy} onClick={() => setLeaveConfirmOpen(true)}>
                   <LogOut className="h-3.5 w-3.5" /> Leave Team
                 </Button>
               </Card>
             </div>
           </div>
         )}
+        <ConfirmDialog
+          open={leaveConfirmOpen}
+          onClose={() => setLeaveConfirmOpen(false)}
+          onConfirm={handleLeave}
+          title="Leave this team?"
+          description="You will lose access to this team’s workspace. If you are the leader, leadership will transfer automatically to the longest-standing remaining active member."
+          confirmLabel="Leave team"
+          tone="danger" loading={busy}
+        />
       </PageTransition>
     </WorkspaceShell>
   );
