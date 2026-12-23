@@ -567,6 +567,7 @@ export default function OrganizerResultsPage() {
                       <div className="flex items-center gap-1.5">
                         <input
                           type="text"
+                          aria-label={"Award label for " + row.title}
                           value={currentAward}
                           onChange={(event) => setAwardInputs((current) => ({ ...current, [row.submissionId]: event.target.value }))}
                           placeholder="Award label"
@@ -639,8 +640,8 @@ export default function OrganizerResultsPage() {
         >
           <div className="space-y-4">
             <div className="space-y-1">
-              <label className="text-xs font-semibold text-ink">Tied project group</label>
-              <select value={selectedTieGroup} onChange={(event) => { setSelectedTieGroup(event.target.value); setSelectedJudgeIds([]); }} className="w-full bg-ivory border border-stone-strong rounded-lg px-3 py-2 text-sm">
+              <label htmlFor="tie-project-group" className="text-xs font-semibold text-ink">Tied project group</label>
+              <select id="tie-project-group" aria-label="Tied project group" value={selectedTieGroup} onChange={(event) => { setSelectedTieGroup(event.target.value); setSelectedJudgeIds([]); }} className="w-full bg-ivory border border-stone-strong rounded-lg px-3 py-2 text-sm">
                 {tieGroups.map((group) => (
                   <option key={group.rank} value={String(group.rank)}>
                     Rank #{group.rank}: {group.rows.map((row) => row.title).join(" · ")}

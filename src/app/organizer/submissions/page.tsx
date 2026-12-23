@@ -190,9 +190,9 @@ export default function OrganizerSubmissionsPage() {
           <div className="flex flex-col sm:flex-row sm:items-center gap-3">
             <div className="relative flex-1">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-ash" />
-              <Input className="pl-9" placeholder="Search docket, project, team, or track…" value={query} onChange={(event) => setQuery(event.target.value)} />
+              <Input aria-label="Search submissions" className="pl-9" placeholder="Search docket, project, team, or track…" value={query} onChange={(event) => setQuery(event.target.value)} />
             </div>
-            <select value={filter} onChange={(event) => setFilter(event.target.value)} className="bg-ivory border border-stone-strong rounded-lg px-3 py-2 text-xs font-medium text-ink">
+            <select aria-label="Filter submissions by status" value={filter} onChange={(event) => setFilter(event.target.value)} className="bg-ivory border border-stone-strong rounded-lg px-3 py-2 text-xs font-medium text-ink">
               {statuses.map((status) => <option key={status} value={status}>{status === "all" ? "All statuses" : status}</option>)}
             </select>
           </div>

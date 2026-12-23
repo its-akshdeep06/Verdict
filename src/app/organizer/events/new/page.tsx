@@ -145,37 +145,37 @@ export default function CreateEventPage() {
           <header className="border-b border-stone pb-5"><p className="font-mono text-[10px] uppercase tracking-wider text-ash">0{step + 1} — {STEPS[step][0]}</p><h2 className="font-editorial text-2xl font-semibold text-ink mt-1">{STEPS[step][0]}</h2><p className="text-sm text-umber mt-1">{STEPS[step][1]}</p></header>
 
           {step === 0 && <div className="grid sm:grid-cols-2 gap-5">
-            <div className="sm:col-span-2"><label className={label}>Event title *</label><input className={input} value={name} maxLength={120} onChange={e => setName(e.target.value)} placeholder="e.g. Build for Tomorrow 2027" /></div>
-            <div className="sm:col-span-2"><label className={label}>Short tagline *</label><input className={input} value={tagline} maxLength={180} onChange={e => setTagline(e.target.value)} placeholder="One line that captures the challenge" /></div>
-            <div className="sm:col-span-2"><label className={label}>Description</label><textarea className={input} rows={4} value={description} onChange={e => setDescription(e.target.value)} placeholder="What is this hackathon about?" /></div>
-            <div><label className={label}>Organizer / institution</label><input className={input} value={organizerOrg} onChange={e => setOrganizerOrg(e.target.value)} placeholder="Organization name" /></div>
-            <div><label className={label}>Contact email *</label><input type="email" className={input} value={contactEmail} onChange={e => setContactEmail(e.target.value)} /></div>
-            <div><label className={label}>Venue / location</label><input className={input} value={location} onChange={e => setLocation(e.target.value)} placeholder="Online or venue address" /></div>
-            <div><label className={label}>Event format</label><select className={input} value={format} onChange={e => setFormat(e.target.value as Format)}><option>Online</option><option>Hybrid</option><option>In-Person</option></select></div>
-            <div className="sm:col-span-2"><label className={label}>Timezone (IANA)</label><input className={input} value={timezone} readOnly /><p className="text-xs text-ash mt-1">Browser timezone is pre-filled. All milestone times use this timezone.</p></div>
+            <div className="sm:col-span-2"><label htmlFor="event-name" className={label}>Event title *</label><input id="event-name" className={input} value={name} maxLength={120} onChange={e => setName(e.target.value)} placeholder="e.g. Build for Tomorrow 2027" /></div>
+            <div className="sm:col-span-2"><label htmlFor="event-tagline" className={label}>Short tagline *</label><input id="event-tagline" className={input} value={tagline} maxLength={180} onChange={e => setTagline(e.target.value)} placeholder="One line that captures the challenge" /></div>
+            <div className="sm:col-span-2"><label htmlFor="event-description" className={label}>Description</label><textarea id="event-description" className={input} rows={4} value={description} onChange={e => setDescription(e.target.value)} placeholder="What is this hackathon about?" /></div>
+            <div><label htmlFor="event-organizer" className={label}>Organizer / institution</label><input id="event-organizer" className={input} value={organizerOrg} onChange={e => setOrganizerOrg(e.target.value)} placeholder="Organization name" /></div>
+            <div><label htmlFor="event-contact-email" className={label}>Contact email *</label><input id="event-contact-email" type="email" className={input} value={contactEmail} onChange={e => setContactEmail(e.target.value)} /></div>
+            <div><label htmlFor="event-location" className={label}>Venue / location</label><input id="event-location" className={input} value={location} onChange={e => setLocation(e.target.value)} placeholder="Online or venue address" /></div>
+            <div><label htmlFor="event-format" className={label}>Event format</label><select id="event-format" className={input} value={format} onChange={e => setFormat(e.target.value as Format)}><option>Online</option><option>Hybrid</option><option>In-Person</option></select></div>
+            <div className="sm:col-span-2"><label htmlFor="event-timezone" className={label}>Timezone (IANA)</label><input id="event-timezone" className={input} value={timezone} readOnly /><p className="text-xs text-ash mt-1">Browser timezone is pre-filled. All milestone times use this timezone.</p></div>
           </div>}
 
           {step === 1 && <div className="grid sm:grid-cols-2 gap-5">
-            {scheduleFields.map(([key, title, help]) => <div key={key}><label className={label}>{title} *</label><input type="datetime-local" className={input} value={schedule[key]} onChange={e => setSchedule(s => ({ ...s, [key]: e.target.value }))} /><p className="text-xs text-ash mt-1">{help}</p></div>)}
+            {scheduleFields.map(([key, title, help]) => <div key={key}><label htmlFor={"schedule-" + key} className={label}>{title} *</label><input id={"schedule-" + key} type="datetime-local" className={input} value={schedule[key]} onChange={e => setSchedule(s => ({ ...s, [key]: e.target.value }))} /><p className="text-xs text-ash mt-1">{help}</p></div>)}
             <p className="sm:col-span-2 text-xs text-ash">Milestones are converted to UTC for storage and displayed in the selected timezone.</p>
           </div>}
 
           {step === 2 && <div className="space-y-4"><p className="text-sm text-umber">Participants choose a track when joining or creating a team.</p>
             {tracks.map((t, i) => <div key={i} className="grid sm:grid-cols-[1fr_1.4fr_auto] gap-3 items-end rounded-xl border border-stone p-4">
-              <div><label className={label}>Track {i + 1}</label><input className={input} value={t.name} onChange={e => setTracks(a => a.map((v, n) => n === i ? { ...v, name: e.target.value } : v))} placeholder="Track name" /></div>
-              <div><label className={label}>Description</label><input className={input} value={t.description} onChange={e => setTracks(a => a.map((v, n) => n === i ? { ...v, description: e.target.value } : v))} placeholder="What belongs in this track?" /></div>
+              <div><label htmlFor={"track-name-" + i} className={label}>Track {i + 1}</label><input id={"track-name-" + i} className={input} value={t.name} onChange={e => setTracks(a => a.map((v, n) => n === i ? { ...v, name: e.target.value } : v))} placeholder="Track name" /></div>
+              <div><label htmlFor={"track-description-" + i} className={label}>Description</label><input id={"track-description-" + i} className={input} value={t.description} onChange={e => setTracks(a => a.map((v, n) => n === i ? { ...v, description: e.target.value } : v))} placeholder="What belongs in this track?" /></div>
               <button type="button" disabled={tracks.length === 1} onClick={() => setTracks(a => a.filter((_, n) => n !== i))} className="p-3 text-ash hover:text-vermilion disabled:opacity-30" aria-label="Remove track"><Trash2 size={16} /></button>
             </div>)}
             <button type="button" disabled={tracks.length >= 20} onClick={() => setTracks(a => [...a, { name: "", description: "" }])} className="inline-flex items-center gap-2 text-sm font-semibold text-vermilion disabled:opacity-40"><Plus size={16} /> Add track</button>
           </div>}
 
           {step === 3 && <div className="grid sm:grid-cols-2 gap-5">
-            <div className="sm:col-span-2"><label className={label}>Eligibility</label><textarea className={input} rows={2} value={eligibility} onChange={e => setEligibility(e.target.value)} /></div>
+            <div className="sm:col-span-2"><label htmlFor="event-eligibility" className={label}>Eligibility</label><textarea id="event-eligibility" className={input} rows={2} value={eligibility} onChange={e => setEligibility(e.target.value)} /></div>
             <label className="sm:col-span-2 flex items-center gap-3 text-sm text-ink"><input type="checkbox" checked={soloAllowed} onChange={e => { setSoloAllowed(e.target.checked); if (e.target.checked) setMinTeamSize(1); else if (minTeamSize === 1) setMinTeamSize(2); }} className="accent-vermilion" /> Allow solo participation</label>
-            <div><label className={label}>Minimum team size</label><input type="number" min={1} max={20} className={input} value={minTeamSize} onChange={e => setMinTeamSize(Number(e.target.value))} /></div>
-            <div><label className={label}>Maximum team size</label><input type="number" min={1} max={20} className={input} value={maxTeamSize} onChange={e => setMaxTeamSize(Number(e.target.value))} /></div>
-            <div><label className={label}>Judges per project</label><input type="number" min={1} max={10} className={input} value={judgesRequired} onChange={e => setJudgesRequired(Number(e.target.value))} /></div>
-            <div><label className={label}>Maximum score per criterion</label><input type="number" min={5} max={100} className={input} value={scoreScaleMax} onChange={e => setScoreScaleMax(Number(e.target.value))} /></div>
+            <div><label htmlFor="min-team-size" className={label}>Minimum team size</label><input id="min-team-size" type="number" min={1} max={20} className={input} value={minTeamSize} onChange={e => setMinTeamSize(Number(e.target.value))} /></div>
+            <div><label htmlFor="max-team-size" className={label}>Maximum team size</label><input id="max-team-size" type="number" min={1} max={20} className={input} value={maxTeamSize} onChange={e => setMaxTeamSize(Number(e.target.value))} /></div>
+            <div><label htmlFor="judges-required" className={label}>Judges per project</label><input id="judges-required" type="number" min={1} max={10} className={input} value={judgesRequired} onChange={e => setJudgesRequired(Number(e.target.value))} /></div>
+            <div><label htmlFor="score-scale-max" className={label}>Maximum score per criterion</label><input id="score-scale-max" type="number" min={5} max={100} className={input} value={scoreScaleMax} onChange={e => setScoreScaleMax(Number(e.target.value))} /></div>
             <div className="sm:col-span-2 rounded-xl border border-stone bg-paper-soft p-4 text-sm text-umber">A starter rubric will be created: Innovation, Technical Execution, Impact, and Presentation. Customize it later in Rubric Builder.</div>
           </div>}
 

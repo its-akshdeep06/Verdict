@@ -157,7 +157,7 @@ export default function OrganizerTeamsPage() {
         </div>
 
         <Card className="p-5 space-y-4">
-          <Input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search team, leader, member, track, or project…" />
+          <Input aria-label="Search teams and participants" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search team, leader, member, track, or project…" />
           {filtered.length === 0 ? (
             <EmptyState icon={Users} title="No matching teams" description={teams.length === 0 ? "Teams appear here after participants create or join them." : "Try a different search term."} />
           ) : (
