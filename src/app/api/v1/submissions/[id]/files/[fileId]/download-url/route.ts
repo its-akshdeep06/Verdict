@@ -37,7 +37,7 @@ export async function GET(
     }
     const dotIndex = fileRow.original_filename.lastIndexOf(".");
     const extension = dotIndex > 0 ? fileRow.original_filename.slice(dotIndex) : "";
-    const filename = judgeAssignment ? "supporting-file" + extension : fileRow.original_filename;
+    const filename = judgeAssignment ? "supporting-file-" + fileRow.id.slice(0, 8) + extension : fileRow.original_filename;
     const url = await createSignedDownloadUrl(supabase, fileRow.storage_path, filename);
 
     return apiOk({

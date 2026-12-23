@@ -21,7 +21,8 @@ export async function GET(
           .from("submission_files")
           .select("id, mime_type, size_bytes, category, upload_status, created_at")
           .eq("submission_id", submissionId)
-          .eq("upload_status", "confirmed"),
+          .eq("upload_status", "confirmed")
+          .order("created_at", { ascending: true }),
         supabase
           .from("event_schedules")
           .select("*")
