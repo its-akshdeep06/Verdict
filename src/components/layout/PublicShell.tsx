@@ -14,11 +14,11 @@ import { cn } from "@/lib/formatters";
 
 export function PublicHeader() {
   const pathname = usePathname();
-  const { currentUser, currentRole, state } = useVerdict();
+  const { currentUser, currentRole, events } = useVerdict();
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const publishedEvent =
-    state.events.find((e) => e.status === "Published") ?? state.events[0];
+    events.find((e) => e.status === "Published") ?? events[0];
 
   const navItems = [
     { href: "/events", label: "Explore Events" },
@@ -146,8 +146,9 @@ export function PublicHeader() {
 }
 
 export function PublicFooter() {
-  const { state } = useVerdict();
-  const featured = state.events.slice(0, 3);
+  const { events } = useVerdict();
+  const featured = events.slice(0, 3);
+  const publishedEvent = events.find((e) => e.status === "Published") ?? events[0];
 
   return (
     <footer className="bg-chamber text-paper chamber-grain overflow-hidden border-t border-chamber-rule">
@@ -216,7 +217,7 @@ export function PublicFooter() {
                 ))}
                 <li>
                   <Link
-                    href="/events/meridian-systems-2026/results"
+                    href={publishedEvent ? `/events/${publishedEvent.slug}/results` : "/events"}
                     className="hover:text-paper transition-colors text-brass-bright"
                   >
                     Hall of Champions →
@@ -267,10 +268,10 @@ export function PublicFooter() {
           </div>
         </div>
 
-        {/* Legal & mock disclosure bar */}
+        {/* Legal & architecture disclosure bar */}
         <div className="pt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 font-mono text-[10px] uppercase tracking-[0.12em] text-stone/65">
           <p>© {new Date().getFullYear()} VERDICT Platform. Every project deserves a fair verdict.</p>
-          <p>Frontend Demo · Structured local mock data</p>
+          <p>Transparent Judging · Secure Results</p>
         </div>
       </div>
     </footer>

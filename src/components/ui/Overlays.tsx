@@ -9,7 +9,7 @@ export function Modal({
   open,
   onClose,
   title,
-  description,
+  description = "Confirm this action.",
   children,
   size = "md",
 }: {
@@ -100,6 +100,7 @@ export function ConfirmDialog({
   confirmLabel = "Confirm",
   cancelLabel = "Cancel",
   tone = "primary",
+  destructive = false,
   loading = false,
   children,
 }: {
@@ -107,10 +108,11 @@ export function ConfirmDialog({
   onClose: () => void;
   onConfirm: () => void;
   title: string;
-  description: string;
+  description?: string;
   confirmLabel?: string;
   cancelLabel?: string;
   tone?: "primary" | "accent" | "danger";
+  destructive?: boolean;
   loading?: boolean;
   children?: React.ReactNode;
 }) {
@@ -122,7 +124,7 @@ export function ConfirmDialog({
           {cancelLabel}
         </Button>
         <Button
-          variant={tone === "danger" ? "accent" : tone === "accent" ? "accent" : "primary"}
+          variant={tone === "danger" || destructive ? "accent" : tone === "accent" ? "accent" : "primary"}
           onClick={onConfirm}
           loading={loading}
         >

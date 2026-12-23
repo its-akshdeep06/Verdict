@@ -1,53 +1,66 @@
 "use client";
 
 import React, { useRef, useState } from "react";
-import { Upload, FileText, Image as ImageIcon, Trash2, CheckCircle2, AlertCircle } from "lucide-react";
-import type { SubmissionFile } from "@/types/verdict";
+import { Upload, FileText, Image as ImageIcon, Trash2, CheckCircle2, AlertCircle, Download, Loader2 } from "lucide-react";
 import { formatFileSize } from "@/lib/formatters";
 import { Button } from "./Primitives";
 
+export interface ManagedSubmissionFile {
+  id: string;
+  name: string;
+  category: string;
+  sizeBytes: number;
+  mimeType: string;
+  uploadStatus?: string;
+}
+
+const ALLOWED_EXTENSIONS = ["PDF", "PNG", "JPG", "JPEG", "WEBP"];
+const ALLOWED_MIME_TYPES = ["application/pdf", "image/png", "image/jpeg", "image/webp"];
+
 export function FileUploader({
   files,
-  acceptedTypes = ["PDF", "PNG", "JPG", "WEBP", "SVG"],
-  maxSizeMb = 15,
-  onAddFile,
+  maxSizeMb = 25,
+  disabled = false,
+  uploading = false,
+  onUploadFile,
   onRemoveFile,
+  onDownloadFile,
 }: {
-  files: SubmissionFile[];
-  acceptedTypes?: string[];
+  files: ManagedSubmissionFile[];
   maxSizeMb?: number;
-  onAddFile: (file: SubmissionFile) => void;
-  onRemoveFile: (fileId: string) => void;
+  disabled?: boolean;
+  uploading?: boolean;
+  onUploadFile: (file: File, category: "presentation" | "screenshot" | "diagram" | "other") => Promise<void>;
+  onRemoveFile?: (fileId: string) => Promise<void> | void;
+  onDownloadFile?: (fileId: string) => Promise<void> | void;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [error, setError] = useState<string | null>(null);
   const [dragging, setDragging] = useState(false);
 
-  const handleFiles = (list: FileList | null) => {
+  const handleFiles = async (list: FileList | null) => {
+    if (disabled || uploading) return;
     setError(null);
     if (!list || list.length === 0) return;
-    Array.from(list).forEach((f) => {
+
+    for (const f of Array.from(list)) {
       const ext = f.name.split(".").pop()?.toUpperCase() ?? "";
-      if (!acceptedTypes.includes(ext)) {
-        setError(`"${f.name}" rejected. Allowed formats: ${acceptedTypes.join(", ")}.`);
-        return;
+      if (!ALLOWED_EXTENSIONS.includes(ext) || (f.type && !ALLOWED_MIME_TYPES.includes(f.type))) {
+        setError(`"${f.name}" rejected. Allowed formats: PDF, PNG, JPG, WEBP (no SVG, HTML, or executables).`);
+        continue;
       }
       if (f.size > maxSizeMb * 1024 * 1024) {
         setError(`"${f.name}" exceeds the ${maxSizeMb} MB upload limit.`);
-        return;
+        continue;
       }
-      const category: SubmissionFile["category"] =
-        ext === "PDF" ? "presentation" : ext === "SVG" ? "diagram" : "screenshot";
-      onAddFile({
-        id: `file-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-        name: f.name,
-        category,
-        sizeKb: Math.max(1, Math.round(f.size / 1024)),
-        mimeType: f.type || "application/octet-stream",
-        uploadedAt: new Date().toISOString(),
-        status: "uploaded",
-      });
-    });
+      const category: "presentation" | "screenshot" | "diagram" | "other" =
+        ext === "PDF" ? "presentation" : "screenshot";
+      try {
+        await onUploadFile(f, category);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : `Failed to upload "${f.name}".`);
+      }
+    }
   };
 
   return (
@@ -55,43 +68,60 @@ export function FileUploader({
       <div
         onDragOver={(e) => {
           e.preventDefault();
-          setDragging(true);
+          if (!disabled && !uploading) setDragging(true);
         }}
         onDragLeave={() => setDragging(false)}
         onDrop={(e) => {
           e.preventDefault();
           setDragging(false);
-          handleFiles(e.dataTransfer.files);
+          void handleFiles(e.dataTransfer.files);
         }}
         className={`border border-dashed rounded-xl p-6 text-center transition-all duration-200 ${
-          dragging ? "border-ink bg-bone/70 scale-[1.01]" : "border-stone-strong bg-paper-soft hover:border-umber"
+          disabled
+            ? "border-stone bg-paper-soft/60 opacity-70"
+            : dragging
+            ? "border-ink bg-bone/70 scale-[1.01]"
+            : "border-stone-strong bg-paper-soft hover:border-umber"
         }`}
       >
         <input
           ref={inputRef}
           type="file"
+          accept=".pdf,.png,.jpg,.jpeg,.webp"
           multiple
+          disabled={disabled || uploading}
           className="hidden"
           onChange={(e) => {
-            handleFiles(e.target.files);
+            void handleFiles(e.target.files);
             e.target.value = "";
           }}
         />
-        <Upload className="h-5 w-5 text-umber mx-auto mb-2.5" />
+        {uploading ? (
+          <Loader2 className="h-5 w-5 text-ink mx-auto mb-2.5 animate-spin" />
+        ) : (
+          <Upload className="h-5 w-5 text-umber mx-auto mb-2.5" />
+        )}
         <p className="text-sm font-medium text-ink">
-          Drop presentation deck, diagrams, or screenshots
+          {uploading
+            ? "Uploading securely to private storage…"
+            : disabled
+            ? "Uploads are locked for this submission"
+            : "Drop presentation deck or screenshots"}
         </p>
         <p className="font-mono text-[11px] text-ash mt-1">
-          {acceptedTypes.join(" · ")} · Max {maxSizeMb} MB per file (stored locally in mock mode)
+          PDF · PNG · JPG · WEBP · Max {maxSizeMb} MB per file (private bucket with signed URLs)
         </p>
-        <Button
-          variant="secondary"
-          size="sm"
-          onClick={() => inputRef.current?.click()}
-          className="mt-4"
-        >
-          Choose Files
-        </Button>
+        {!disabled && (
+          <Button
+            variant="secondary"
+            size="sm"
+            disabled={uploading}
+            onClick={() => inputRef.current?.click()}
+            className="mt-4"
+          >
+            Choose Files
+          </Button>
+        )}
       </div>
 
       {error && (
@@ -109,7 +139,7 @@ export function FileUploader({
               className="flex items-center justify-between gap-3 px-4 py-3"
             >
               <div className="flex items-center gap-3 min-w-0">
-                {file.category === "presentation" ? (
+                {file.category === "presentation" || file.mimeType === "application/pdf" ? (
                   <FileText className="h-4 w-4 text-vermilion shrink-0" />
                 ) : (
                   <ImageIcon className="h-4 w-4 text-verdigris shrink-0" />
@@ -117,23 +147,35 @@ export function FileUploader({
                 <div className="min-w-0">
                   <p className="text-sm font-medium text-ink truncate">{file.name}</p>
                   <p className="font-mono text-[10px] uppercase tracking-[0.08em] text-ash">
-                    {file.category} · {formatFileSize(file.sizeKb)}
+                    {file.category} · {formatFileSize(Math.max(1, Math.round(file.sizeBytes / 1024)))}
                   </p>
                 </div>
               </div>
-              <div className="flex items-center gap-3 shrink-0">
-                <span className="inline-flex items-center gap-1 font-mono text-[10px] text-pine uppercase">
+              <div className="flex items-center gap-2 shrink-0">
+                <span className="hidden sm:inline-flex items-center gap-1 font-mono text-[10px] text-pine uppercase">
                   <CheckCircle2 className="h-3 w-3" />
-                  Attached
+                  Stored
                 </span>
-                <button
-                  type="button"
-                  onClick={() => onRemoveFile(file.id)}
-                  aria-label={`Remove ${file.name}`}
-                  className="text-ash hover:text-vermilion p-1 cursor-pointer transition-colors"
-                >
-                  <Trash2 className="h-3.5 w-3.5" />
-                </button>
+                {onDownloadFile && (
+                  <button
+                    type="button"
+                    onClick={() => void onDownloadFile(file.id)}
+                    aria-label={`Download ${file.name}`}
+                    className="text-umber hover:text-ink p-1 cursor-pointer transition-colors"
+                  >
+                    <Download className="h-3.5 w-3.5" />
+                  </button>
+                )}
+                {!disabled && onRemoveFile && (
+                  <button
+                    type="button"
+                    onClick={() => void onRemoveFile(file.id)}
+                    aria-label={`Remove ${file.name}`}
+                    className="text-ash hover:text-vermilion p-1 cursor-pointer transition-colors"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
+                )}
               </div>
             </li>
           ))}
@@ -147,8 +189,8 @@ export function FilePreview({
   files,
   onDownload,
 }: {
-  files: SubmissionFile[];
-  onDownload?: (file: SubmissionFile) => void;
+  files: ManagedSubmissionFile[];
+  onDownload?: (file: ManagedSubmissionFile) => void;
 }) {
   if (files.length === 0) {
     return (
@@ -165,7 +207,7 @@ export function FilePreview({
           className="flex items-center justify-between gap-3 px-4 py-3"
         >
           <div className="flex items-center gap-3 min-w-0">
-            {file.category === "presentation" ? (
+            {file.category === "presentation" || file.mimeType === "application/pdf" ? (
               <FileText className="h-4 w-4 text-vermilion shrink-0" />
             ) : (
               <ImageIcon className="h-4 w-4 text-verdigris shrink-0" />
@@ -173,13 +215,13 @@ export function FilePreview({
             <div className="min-w-0">
               <p className="text-sm font-medium text-ink truncate">{file.name}</p>
               <p className="font-mono text-[10px] uppercase tracking-[0.08em] text-ash">
-                {file.category} · {formatFileSize(file.sizeKb)}
+                {file.category} · {formatFileSize(Math.max(1, Math.round(file.sizeBytes / 1024)))}
               </p>
             </div>
           </div>
           {onDownload && (
             <Button variant="secondary" size="sm" onClick={() => onDownload(file)}>
-              Preview
+              Download
             </Button>
           )}
         </li>

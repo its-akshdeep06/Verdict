@@ -1,0 +1,48 @@
+# VERDICT implementation status
+
+Last audited: 2026-12-23
+
+## Current implementation
+
+| Area | Status | Evidence / notes |
+| --- | --- | --- |
+| Supabase foundation | Implemented, unverified remotely | SSR browser/server/proxy clients, typed API client, six version-controlled migrations, and local Supabase config are present. |
+| Authentication | Implemented, unverified remotely | Signup, login, logout, recovery, reset, session refresh, and verified-email guards have route handlers. |
+| Event authorization | Implemented, unverified remotely | Event memberships, invitation acceptance, server guards, and RLS policies are present. |
+| Teams and submissions | Implemented, unverified remotely | Atomic team creation/join/leave succession, leader-only drafts/finalisation, private storage URL flow, receipts, and reopening RPCs are present. |
+| Judging and rubrics | Implemented, unverified remotely | Assignment, conflict, draft/final evaluation, immutable rubric versions, revision authorization, blind-review rules, and schedule checks are present. |
+| Results and tie breaks | Implemented, unverified remotely | Separate tie-break tables/routes, result snapshots, exceptions, publication and correction RPCs are present. |
+| Notifications and audit trail | Implemented, unverified remotely | Persistent notification table/routes and append-only audit trigger/RPC writes are present. Transactional non-auth email is optional and depends on Resend configuration. |
+| Existing frontend integration | In progress | The provider and API service have been migrated away from business-state localStorage, but many legacy pages still refer to removed mock `state` and actions. |
+| Automated tests | Missing | Vitest is configured but `tests/unit` and `tests/api` contain no test files; Playwright is configured but has no specs. |
+
+## Security decisions
+
+- The browser uses only the Supabase publishable key. Sensitive authorization is enforced by authenticated server clients and RLS, with atomic PostgreSQL RPCs for state transitions.
+- Judges receive only their assigned dossier and own evaluation; organizer score/comment access is gated on reveal; public results read from published immutable snapshots only.
+- Submission storage is private. File metadata is persisted only after an authenticated upload flow and downloads use signed URLs.
+- No remote migration, database mutation, Vercel production promotion, or production environment change has been attempted during this run.
+
+## Audit findings and active work
+
+- A prior interrupted run left substantial uncommitted backend work. It is being preserved.
+- `npm run typecheck` currently fails because pages still reference the previous mock-context API and legacy event fields.
+- `npm run lint` currently fails on existing synchronous set-state-in-effect rules in six components/pages.
+- `npm run build` currently fails before type checking because 46 legacy pages import removed mock service selectors.
+- `npm test` now passes: 1 test file, 5 tests covering scoring, tie handling, publication gates, and schedule extensions. Vitest emits a non-failing future config-loader warning.
+- The Supabase and Vercel connectors are available in this environment, but no authenticated CLI is installed. Remote project/database access and deployment remain unverified.
+
+## Remaining validation and manual actions
+
+1. Apply the migrations to a non-production Supabase project (or local Docker Supabase) and run `supabase/tests/rls_verification.sql` with real authenticated test users.
+2. Configure the Supabase Auth redirect URLs and email templates; set `RESEND_API_KEY` and `EMAIL_FROM` only if transactional invitation/notification email is desired.
+3. Add and run unit/API/RLS/Playwright tests after frontend compilation is restored.
+4. Create and verify a Vercel Preview deployment only after local checks pass. Production has not been promoted.
+
+## Work completed this run
+
+- Audited the current worktree, installed capabilities, Next.js 16 route/proxy guidance, migrations, API surface, and baseline checks.
+- Created this continuity/status record and corrected the Supabase event `reveal_at`/`reveal_by` type mismatch.
+- Converted login and participant registration to await actual authentication API responses, removed the login page's mock demo entry, and preserve email-verification flow handling.
+- Added and passed five focused unit tests for critical business rules.
+- Ran typecheck, lint, test, build, and whitespace validation. Only the unit tests pass; compile/lint/build failures are recorded above.

@@ -1,116 +1,598 @@
-import type { VerdictState, VerdictEvent, Submission, Evaluation, RubricCriterion, Team } from "@/types/verdict";
-import { INITIAL_VERDICT_STATE } from "@/mocks/seed";
-
-export const STORAGE_KEY = "verdict_platform_state_v1";
-
 /**
- * Frontend-only service boundary.
- * Replace these functions with Supabase / REST calls when connecting the backend.
- * Zero presentational components read or write localStorage directly.
+ * Asynchronous typed frontend API adapter for VERDICT.
+ * Every operation calls same-origin Next.js Route Handlers under /api/v1.
+ * Production builds NEVER read or write mock business records to localStorage.
  */
-export function loadPersistedState(): VerdictState {
-  if (typeof window === "undefined") {
-    return INITIAL_VERDICT_STATE;
-  }
+
+export interface ApiErrorShape {
+  code: string;
+  message: string;
+  fieldErrors?: Record<string, string[]>;
+}
+
+export type ApiResult<T> =
+  | { ok: true; data: T }
+  | { ok: false; error: ApiErrorShape; status: number };
+
+async function apiFetch<T>(
+  path: string,
+  init: RequestInit = {}
+): Promise<ApiResult<T>> {
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) return INITIAL_VERDICT_STATE;
-    const parsed = JSON.parse(raw) as Partial<VerdictState>;
-    if (!parsed || !Array.isArray(parsed.events) || parsed.events.length === 0) {
-      return INITIAL_VERDICT_STATE;
+    const headers = new Headers(init.headers);
+    if (init.body && !headers.has("Content-Type")) {
+      headers.set("Content-Type", "application/json");
     }
+
+    const res = await fetch(path, {
+      ...init,
+      headers,
+      credentials: "same-origin",
+      cache: "no-store",
+    });
+
+    const json = await res.json().catch(() => null);
+    if (!json || typeof json.ok !== "boolean") {
+      return {
+        ok: false,
+        status: res.status,
+        error: {
+          code: "INTERNAL_ERROR",
+          message: "Unexpected response from server.",
+        },
+      };
+    }
+
+    if (!json.ok) {
+      return {
+        ok: false,
+        status: res.status,
+        error: json.error ?? {
+          code: "INTERNAL_ERROR",
+          message: "Request failed.",
+        },
+      };
+    }
+
+    return { ok: true, data: json.data as T };
+  } catch (err) {
     return {
-      ...INITIAL_VERDICT_STATE,
-      ...parsed,
+      ok: false,
+      status: 0,
+      error: {
+        code: "NETWORK_ERROR",
+        message:
+          err instanceof Error
+            ? err.message
+            : "Network error while contacting VERDICT server.",
+      },
     };
-  } catch {
-    return INITIAL_VERDICT_STATE;
   }
 }
 
-export function persistState(state: VerdictState): void {
-  if (typeof window === "undefined") return;
-  try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-  } catch {
-    // Ignore storage quota errors in restricted browsing contexts
-  }
-}
+/* ---------------- AUTH ---------------- */
+export const authApi = {
+  signup: (payload: { name: string; email: string; password: string; acceptTerms: true }) =>
+    apiFetch<{ userId: string | null; emailVerificationRequired: boolean; role: "participant" }>(
+      "/api/v1/auth/signup",
+      { method: "POST", body: JSON.stringify(payload) }
+    ),
+  login: (payload: { email: string; password: string }) =>
+    apiFetch<{
+      user: { id: string; email: string };
+      memberships: { eventId: string; role: "participant" | "judge" | "organizer" }[];
+    }>("/api/v1/auth/login", { method: "POST", body: JSON.stringify(payload) }),
+  logout: () => apiFetch<{ signedOut: boolean }>("/api/v1/auth/logout", { method: "POST" }),
+  forgotPassword: (email: string) =>
+    apiFetch<{ message: string }>("/api/v1/auth/forgot-password", {
+      method: "POST",
+      body: JSON.stringify({ email }),
+    }),
+  resetPassword: (password: string) =>
+    apiFetch<{ updated: boolean }>("/api/v1/auth/reset-password", {
+      method: "POST",
+      body: JSON.stringify({ password }),
+    }),
+  me: () =>
+    apiFetch<{
+      id: string;
+      email: string;
+      emailVerified: boolean;
+      fullName: string;
+      title: string | null;
+      organization: string | null;
+      memberships: { eventId: string; role: "participant" | "judge" | "organizer"; joinedAt: string }[];
+    }>("/api/v1/me"),
+};
 
-export function resetPersistedState(): VerdictState {
-  if (typeof window !== "undefined") {
-    window.localStorage.removeItem(STORAGE_KEY);
-  }
-  return INITIAL_VERDICT_STATE;
-}
+/* ---------------- PUBLIC EVENTS & INVITES ---------------- */
+export const eventsApi = {
+  list: () =>
+    apiFetch<{
+      events: Array<{
+        id: string;
+        slug: string;
+        docket_code: string;
+        name: string;
+        tagline: string;
+        description: string;
+        organizer_org: string;
+        location: string;
+        format: "Online" | "Hybrid" | "In-Person";
+        status: string;
+        featured: boolean;
+        iana_timezone: string;
+        created_at: string;
+      }>;
+    }>("/api/v1/events"),
+  getBySlug: (slug: string) =>
+    apiFetch<{
+      event: Record<string, unknown>;
+      schedule: Record<string, string> | null;
+      rules: Record<string, unknown> | null;
+      tracks: Array<{ id: string; name: string; description: string; instructions: string | null; position: number }>;
+    }>(`/api/v1/events/${encodeURIComponent(slug)}`),
+  getPublishedResults: (slug: string) =>
+    apiFetch<{
+      published: boolean;
+      event: { id: string; slug: string; name: string; status: string };
+      snapshot: {
+        id: string;
+        version_number: number;
+        published_at: string;
+        payload: {
+          eventName: string;
+          eventSlug: string;
+          ianaTimezone: string;
+          criteria: Array<{ id: string; name: string; weight: number; maxScore: number }>;
+          leaderboard: Array<{
+            rank: number;
+            docketId: string;
+            title: string;
+            tagline: string;
+            teamName: string;
+            trackName: string;
+            finalScore: number;
+            isTied: boolean;
+            awards: string[];
+            criterionAverages: Record<string, number>;
+            githubUrl: string | null;
+            liveDemoUrl: string | null;
+          }>;
+        };
+      } | null;
+    }>(`/api/v1/events/${encodeURIComponent(slug)}/results`),
+  join: (slug: string) =>
+    apiFetch<{ eventId: string; role: string; alreadyMember: boolean }>(
+      `/api/v1/events/${encodeURIComponent(slug)}/join`,
+      { method: "POST" }
+    ),
+  acceptEventInvitation: (token: string) =>
+    apiFetch<{ event_id: string; role: "judge" | "organizer" }>(
+      `/api/v1/invitations/${encodeURIComponent(token)}/accept`,
+      { method: "POST" }
+    ),
+  announcements: (slug: string) =>
+    apiFetch<{
+      announcements: Array<{
+        id: string;
+        title: string;
+        body: string;
+        pinned: boolean;
+        author_id: string;
+        created_at: string;
+      }>;
+    }>(`/api/v1/events/${encodeURIComponent(slug)}/announcements`),
+  postAnnouncement: (slug: string, payload: { title: string; body: string; pinned: boolean }) =>
+    apiFetch(`/api/v1/events/${encodeURIComponent(slug)}/announcements`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+};
 
-export function getEventBySlug(state: VerdictState, slug: string): VerdictEvent | undefined {
-  return state.events.find((e) => e.slug === slug);
-}
+/* ---------------- TEAMS ---------------- */
+export const teamsApi = {
+  getMine: (slug: string) =>
+    apiFetch<{
+      team: {
+        id: string;
+        eventId: string;
+        trackId: string | null;
+        name: string;
+        leaderId: string | null;
+        status: string;
+        createdAt: string;
+        isLeader: boolean;
+      } | null;
+      members: Array<{
+        userId: string;
+        name: string;
+        email: string;
+        roleLabel: string;
+        isLeader: boolean;
+        joinedAt: string;
+      }>;
+      activeJoinCode: {
+        id: string;
+        expires_at: string;
+        max_uses: number | null;
+        use_count: number;
+      } | null;
+      pendingInvitations: Array<{
+        id: string;
+        email: string;
+        expires_at: string;
+        created_at: string;
+      }>;
+    }>(`/api/v1/events/${encodeURIComponent(slug)}/team/me`),
+  listAll: (slug: string) =>
+    apiFetch<{ teams: Array<Record<string, unknown>> }>(
+      `/api/v1/events/${encodeURIComponent(slug)}/teams`
+    ),
+  create: (slug: string, payload: { name: string; trackId: string }) =>
+    apiFetch(`/api/v1/events/${encodeURIComponent(slug)}/teams`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  joinByCode: (slug: string, code: string) =>
+    apiFetch(`/api/v1/events/${encodeURIComponent(slug)}/teams/join-by-code`, {
+      method: "POST",
+      body: JSON.stringify({ code }),
+    }),
+  leave: (teamId: string) =>
+    apiFetch<{ team_id: string; new_leader_id: string | null }>(
+      `/api/v1/teams/${encodeURIComponent(teamId)}/leave`,
+      { method: "POST" }
+    ),
+  rotateJoinCode: (teamId: string, expiresInHours = 72, maxUses?: number) =>
+    apiFetch<{ code: string; expiresAt: string }>(
+      `/api/v1/teams/${encodeURIComponent(teamId)}/join-code/rotate`,
+      {
+        method: "POST",
+        body: JSON.stringify({ expiresInHours, ...(maxUses ? { maxUses } : {}) }),
+      }
+    ),
+  revokeJoinCode: (teamId: string) =>
+    apiFetch<{ revoked: boolean }>(
+      `/api/v1/teams/${encodeURIComponent(teamId)}/join-code`,
+      { method: "DELETE" }
+    ),
+  inviteByEmail: (teamId: string, email: string) =>
+    apiFetch<{ invitation: { id: string; email: string; expires_at: string }; inviteUrl: string; emailDelivery: { sent: boolean; reason?: string } }>(
+      `/api/v1/teams/${encodeURIComponent(teamId)}/invitations`,
+      { method: "POST", body: JSON.stringify({ email }) }
+    ),
+  acceptEmailInvite: (token: string) =>
+    apiFetch(`/api/v1/team-invitations/${encodeURIComponent(token)}/accept`, {
+      method: "POST",
+    }),
+};
 
-export function getEvent(state: VerdictState, eventId: string | null): VerdictEvent | undefined {
-  if (!eventId) return undefined;
-  return state.events.find((e) => e.id === eventId);
-}
+/* ---------------- SUBMISSIONS & PRIVATE STORAGE ---------------- */
+export const submissionsApi = {
+  getMine: (slug: string) =>
+    apiFetch<{
+      teamId: string | null;
+      teamName?: string;
+      isLeader: boolean;
+      submission: Record<string, unknown> | null;
+      files: Array<{
+        id: string;
+        original_filename: string;
+        mime_type: string;
+        size_bytes: number;
+        category: string;
+        upload_status: string;
+        created_at: string;
+      }>;
+      receipt: {
+        id: string;
+        receipt_code: string;
+        content_sha256: string;
+        submitted_at: string;
+      } | null;
+    }>(`/api/v1/events/${encodeURIComponent(slug)}/submission/me`),
+  saveDraft: (slug: string, draft: Record<string, unknown>) =>
+    apiFetch<{ submission: Record<string, unknown> }>(
+      `/api/v1/events/${encodeURIComponent(slug)}/submission/me`,
+      { method: "PUT", body: JSON.stringify(draft) }
+    ),
+  submitFinal: (submissionId: string) =>
+    apiFetch(`/api/v1/submissions/${encodeURIComponent(submissionId)}/submit`, {
+      method: "POST",
+    }),
+  requestUploadUrl: (
+    submissionId: string,
+    payload: { filename: string; mimeType: string; sizeBytes: number; category: string }
+  ) =>
+    apiFetch<{ file: { id: string }; uploadUrl: string; token: string; path: string }>(
+      `/api/v1/submissions/${encodeURIComponent(submissionId)}/files/upload-url`,
+      { method: "POST", body: JSON.stringify(payload) }
+    ),
+  confirmUpload: (submissionId: string, fileId: string) =>
+    apiFetch(`/api/v1/submissions/${encodeURIComponent(submissionId)}/files/confirm`, {
+      method: "POST",
+      body: JSON.stringify({ fileId }),
+    }),
+  getDownloadUrl: (submissionId: string, fileId: string) =>
+    apiFetch<{ downloadUrl: string; expiresInSeconds: number; filename: string }>(
+      `/api/v1/submissions/${encodeURIComponent(submissionId)}/files/${encodeURIComponent(fileId)}/download-url`
+    ),
+  deleteFile: (submissionId: string, fileId: string) =>
+    apiFetch(
+      `/api/v1/submissions/${encodeURIComponent(submissionId)}/files/${encodeURIComponent(fileId)}`,
+      { method: "DELETE" }
+    ),
+  listAllForOrganizer: (slug: string) =>
+    apiFetch<{ submissions: Array<Record<string, unknown>> }>(
+      `/api/v1/events/${encodeURIComponent(slug)}/submissions`
+    ),
+  reopen: (submissionId: string, payload: { reason: string; newDeadlineAt: string }) =>
+    apiFetch(`/api/v1/submissions/${encodeURIComponent(submissionId)}/reopen`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+};
 
-export function getMyTeam(state: VerdictState, eventId: string, userId: string): Team | undefined {
-  return state.teams.find(
-    (t) => t.eventId === eventId && t.members.some((m) => m.userId === userId)
-  );
-}
+/* ---------------- JUDGE ---------------- */
+export const judgeApi = {
+  assignments: (slug: string) =>
+    apiFetch<{
+      event: { id: string; slug: string; name: string; status: string; ianaTimezone: string; isRevealed: boolean };
+      schedule: Record<string, string> | null;
+      assignments: Array<{
+        id: string;
+        submissionId: string;
+        status: string;
+        extensionDeadlineAt: string | null;
+        judgingWindow: "before" | "open" | "closed";
+        submission: {
+          id: string;
+          docketId: string;
+          title: string;
+          tagline: string;
+          trackId: string | null;
+          teamName: string;
+        } | null;
+      }>;
+      hasOpenTieBreakAssignment: boolean;
+    }>(`/api/v1/events/${encodeURIComponent(slug)}/judge/assignments`),
+  getDossier: (submissionId: string) =>
+    apiFetch<{
+      assignment: { id: string };
+      judgingWindow: "before" | "open" | "closed";
+      submission: {
+        docket_id: string;
+        title: string;
+        tagline: string;
+        problem: string;
+        solution: string;
+        tech_stack: string[] | null;
+      };
+      teamName: string;
+      files: Array<Record<string, unknown>>;
+      rubricVersionId: string | null;
+      rubric: Array<{
+        id: string;
+        position: number;
+        name: string;
+        description: string;
+        weight: number;
+        max_score: number;
+        required_comment: boolean;
+      }>;
+      evaluation: {
+        id: string;
+        status: string;
+        overallSummary: string;
+        submittedAt: string | null;
+        updatedAt: string;
+        scoresByCriterion: Record<string, number>;
+        commentsByCriterion: Record<string, string>;
+      } | null;
+    }>(`/api/v1/judge/submissions/${encodeURIComponent(submissionId)}`),
+  declareConflict: (assignmentId: string, reason: string) =>
+    apiFetch(`/api/v1/judge/assignments/${encodeURIComponent(assignmentId)}/conflict`, {
+      method: "POST",
+      body: JSON.stringify({ reason }),
+    }),
+  saveDraft: (
+    assignmentId: string,
+    payload: {
+      scoresByCriterion: Record<string, number>;
+      commentsByCriterion: Record<string, string>;
+      overallSummary?: string;
+    }
+  ) =>
+    apiFetch(`/api/v1/judge/assignments/${encodeURIComponent(assignmentId)}/evaluation`, {
+      method: "PUT",
+      body: JSON.stringify(payload),
+    }),
+  submitEvaluation: (
+    assignmentId: string,
+    payload: {
+      scoresByCriterion: Record<string, number>;
+      commentsByCriterion: Record<string, string>;
+      overallSummary?: string;
+    }
+  ) =>
+    apiFetch(`/api/v1/judge/assignments/${encodeURIComponent(assignmentId)}/evaluation/submit`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  ownInsights: (slug: string) =>
+    apiFetch<{
+      event: { id: string; name: string; status: string };
+      ownEvaluations: Array<{
+        id: string;
+        submissionId: string;
+        submission: { id: string; docket_id: string; title: string; tagline: string } | null;
+        status: string;
+        overallSummary: string | null;
+        submittedAt: string | null;
+        criteriaScores: Array<{
+          criterionId: string;
+          name: string;
+          weight: number;
+          maxScore: number;
+          score: number;
+          comment: string;
+        }>;
+      }>;
+    }>(`/api/v1/events/${encodeURIComponent(slug)}/judge/insights`),
+  submitTieBreakScore: (
+    roundId: string,
+    payload: { submissionId: string; score: number; comment: string }
+  ) =>
+    apiFetch(`/api/v1/tie-breaks/${encodeURIComponent(roundId)}/scores`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+};
 
-export function getTeamSubmission(state: VerdictState, eventId: string, teamId: string): Submission | undefined {
-  return state.submissions.find((s) => s.eventId === eventId && s.teamId === teamId);
-}
+/* ---------------- ORGANIZER ---------------- */
+export const organizerApi = {
+  dashboard: (slug: string) =>
+    apiFetch<{
+      event: { id: string; slug: string; name: string; docketCode: string; status: string; ianaTimezone: string; isRevealed: boolean };
+      schedule: Record<string, string> | null;
+      counts: {
+        participants: number;
+        teams: number;
+        submissionsTotal: number;
+        submissionsFinalized: number;
+        judges: number;
+        assignmentsTotal: number;
+        evaluationsCompleted: number;
+        evaluationsPending: number;
+        conflictsDeclared: number;
+      };
+      recentAudit: Array<Record<string, unknown>>;
+    }>(`/api/v1/events/${encodeURIComponent(slug)}/organizer/dashboard`),
+  updateSetup: (slug: string, patch: Record<string, unknown>) =>
+    apiFetch(`/api/v1/events/${encodeURIComponent(slug)}/setup`, {
+      method: "PATCH",
+      body: JSON.stringify(patch),
+    }),
+  updateSchedule: (slug: string, patch: Record<string, unknown>) =>
+    apiFetch<{ updated: boolean; changesRecorded: number }>(
+      `/api/v1/events/${encodeURIComponent(slug)}/schedule`,
+      { method: "PATCH", body: JSON.stringify(patch) }
+    ),
+  judges: (slug: string) =>
+    apiFetch<{ judges: Array<Record<string, unknown>>; pendingInvitations: Array<Record<string, unknown>> }>(
+      `/api/v1/events/${encodeURIComponent(slug)}/judges`
+    ),
+  inviteJudge: (
+    slug: string,
+    payload: {
+      email: string;
+      role: "judge" | "organizer";
+      name?: string;
+      title?: string;
+      organization?: string;
+      expertise?: string[];
+    }
+  ) =>
+    apiFetch<{ invitation: Record<string, unknown>; inviteUrl: string; emailDelivery: { sent: boolean; reason?: string } }>(
+      `/api/v1/events/${encodeURIComponent(slug)}/judges/invitations`,
+      { method: "POST", body: JSON.stringify(payload) }
+    ),
+  saveAssignments: (slug: string, submissionId: string, judgeIds: string[]) =>
+    apiFetch(
+      `/api/v1/events/${encodeURIComponent(slug)}/submissions/${encodeURIComponent(submissionId)}/assignments`,
+      { method: "PUT", body: JSON.stringify({ judgeIds }) }
+    ),
+  extendAssignment: (assignmentId: string, payload: { newDeadlineAt: string; reason: string }) =>
+    apiFetch(`/api/v1/judge/assignments/${encodeURIComponent(assignmentId)}/extend`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  rubricVersions: (slug: string) =>
+    apiFetch<{ versions: Array<Record<string, unknown>> }>(
+      `/api/v1/events/${encodeURIComponent(slug)}/rubric/versions`
+    ),
+  createRubricVersion: (slug: string, criteria: Array<Record<string, unknown>>) =>
+    apiFetch(`/api/v1/events/${encodeURIComponent(slug)}/rubric/versions`, {
+      method: "POST",
+      body: JSON.stringify({ criteria }),
+    }),
+  judgingProgress: (slug: string) =>
+    apiFetch<{ requiredJudgesPerProject: number; projects: Array<Record<string, unknown>> }>(
+      `/api/v1/events/${encodeURIComponent(slug)}/organizer/judging-progress`
+    ),
+  enableReveal: (slug: string) =>
+    apiFetch(`/api/v1/events/${encodeURIComponent(slug)}/reveal`, { method: "POST" }),
+  insights: (slug: string) =>
+    apiFetch(`/api/v1/events/${encodeURIComponent(slug)}/organizer/insights`),
+  authorizeRevision: (evaluationId: string, reason: string) =>
+    apiFetch(`/api/v1/evaluations/${encodeURIComponent(evaluationId)}/authorize-revision`, {
+      method: "POST",
+      body: JSON.stringify({ reason }),
+    }),
+  addInsightNote: (slug: string, submissionId: string, note: string) =>
+    apiFetch(`/api/v1/events/${encodeURIComponent(slug)}/insights/notes`, {
+      method: "POST",
+      body: JSON.stringify({ submissionId, note }),
+    }),
+  tieBreaks: (slug: string) =>
+    apiFetch<{ rounds: Array<Record<string, unknown>> }>(
+      `/api/v1/events/${encodeURIComponent(slug)}/tie-breaks`
+    ),
+  initiateTieBreak: (slug: string, payload: { submissionIds: string[]; judgeIds: string[]; reason?: string }) =>
+    apiFetch(`/api/v1/events/${encodeURIComponent(slug)}/tie-breaks`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  completeTieBreak: (roundId: string, outcomeSummary: string) =>
+    apiFetch(`/api/v1/tie-breaks/${encodeURIComponent(roundId)}/complete`, {
+      method: "POST",
+      body: JSON.stringify({ outcomeSummary }),
+    }),
+  resultsPreview: (slug: string) =>
+    apiFetch(`/api/v1/events/${encodeURIComponent(slug)}/results/preview`),
+  recordException: (slug: string, payload: { submissionId: string; reason: string }) =>
+    apiFetch(`/api/v1/events/${encodeURIComponent(slug)}/results/exceptions`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  setAward: (slug: string, payload: { submissionId: string; label: string }) =>
+    apiFetch(`/api/v1/events/${encodeURIComponent(slug)}/results/awards`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  publishResults: (slug: string, correctionReason?: string) =>
+    apiFetch(`/api/v1/events/${encodeURIComponent(slug)}/results/publish`, {
+      method: "POST",
+      body: JSON.stringify(correctionReason ? { correctionReason } : {}),
+    }),
+  startResultCorrection: (slug: string, reason: string) =>
+    apiFetch(`/api/v1/events/${encodeURIComponent(slug)}/results/start-correction`, {
+      method: "POST",
+      body: JSON.stringify({ reason }),
+    }),
+  auditLog: (slug: string) =>
+    apiFetch<{ logs: Array<Record<string, unknown>> }>(
+      `/api/v1/events/${encodeURIComponent(slug)}/audit`
+    ),
+};
 
-export function getAssignedProjects(state: VerdictState, eventId: string, judgeId: string) {
-  return state.assignments
-    .filter((a) => a.eventId === eventId && a.judgeId === judgeId && a.conflictState !== "Declared")
-    .map((assignment) => {
-      const submission = state.submissions.find((s) => s.id === assignment.submissionId);
-      const team = submission ? state.teams.find((t) => t.id === submission.teamId) : undefined;
-      const evaluation = state.evaluations.find(
-        (e) => e.assignmentId === assignment.id && e.judgeId === judgeId
-      );
-      return { assignment, submission, team, evaluation };
-    })
-    .filter((row): row is typeof row & { submission: Submission } => Boolean(row.submission));
-}
-
-export function getEventRubric(state: VerdictState, eventId: string): RubricCriterion[] {
-  return state.rubric
-    .filter((r) => r.eventId === eventId)
-    .sort((a, b) => a.order - b.order);
-}
-
-/**
- * Independent Evaluation Gate:
- * Returns peer evaluations ONLY when reveal is enabled for the event (or caller is organizer).
- */
-export function getVisibleEvaluationsForInsights(
-  state: VerdictState,
-  eventId: string,
-  submissionId: string,
-  viewerRole: "judge" | "organizer"
-): Evaluation[] {
-  const evt = getEvent(state, eventId);
-  if (!evt) return [];
-  if (viewerRole === "judge" && !evt.rules.revealEnabled) {
-    return [];
-  }
-  return state.evaluations.filter(
-    (e) => e.eventId === eventId && e.submissionId === submissionId && e.status === "Submitted"
-  );
-}
-
-export function getOrganizerResultsData(state: VerdictState, eventId: string) {
-  return {
-    event: getEvent(state, eventId),
-    rubric: getEventRubric(state, eventId),
-    submissions: state.submissions.filter((s) => s.eventId === eventId),
-    evaluations: state.evaluations.filter((e) => e.eventId === eventId),
-    assignments: state.assignments.filter((a) => a.eventId === eventId),
-    awards: state.awards.filter((a) => a.eventId === eventId),
-    tieDecisions: state.tieDecisions.filter((t) => t.eventId === eventId),
-  };
-}
+/* ---------------- NOTIFICATIONS ---------------- */
+export const notificationsApi = {
+  list: () =>
+    apiFetch<{
+      notifications: Array<{
+        id: string;
+        event_id: string | null;
+        title: string;
+        body: string;
+        href: string | null;
+        read_at: string | null;
+        created_at: string;
+      }>;
+    }>("/api/v1/notifications"),
+  markRead: (id: string) =>
+    apiFetch(`/api/v1/notifications/${encodeURIComponent(id)}/read`, { method: "POST" }),
+  markAllRead: () =>
+    apiFetch("/api/v1/notifications/read-all", { method: "POST" }),
+};

@@ -22,7 +22,12 @@ export interface CriterionBreakdown {
   max: number | null;
   weightedContribution: number | null;
   /** Neutral descriptor — never labels a judge as wrong, biased, or an outlier */
-  spreadLabel: "No scores yet" | "Single evaluation" | "Tightly aligned" | "Moderate spread" | "Wide range of views";
+  spreadLabel:
+    | "No scores yet"
+    | "Single evaluation"
+    | "Tightly aligned"
+    | "Moderate spread"
+    | "Wide range of views";
   spread: number;
 }
 
@@ -49,9 +54,10 @@ export function getNeutralSpreadLabel(
 }
 
 /**
- * Exact VERDICT weighted score formula (Specification p. 12):
+ * Exact VERDICT weighted score formula:
  * Final score = sum of (criterion average / maximum criterion score * criterion weight)
  * Round displayed final result to 1 decimal place; retain full precision for ranking.
+ * NEVER uses draft evaluations.
  */
 export function calculateProjectScore(
   submissionId: string,
@@ -66,54 +72,57 @@ export function calculateProjectScore(
   const sortedRubric = [...rubric].sort((a, b) => a.order - b.order);
 
   let exactScore = 0;
-  const criterionBreakdowns: CriterionBreakdown[] = sortedRubric.map((criterion) => {
-    const individualScores = validEvals
-      .filter((e) => typeof e.scoresByCriterion[criterion.id] === "number")
-      .map((e) => ({
-        judgeId: e.judgeId,
-        score: e.scoresByCriterion[criterion.id],
-        comment: e.commentsByCriterion[criterion.id] ?? "",
-        submittedAt: e.submittedAt,
-      }));
+  const criterionBreakdowns: CriterionBreakdown[] = sortedRubric.map(
+    (criterion) => {
+      const individualScores = validEvals
+        .filter((e) => typeof e.scoresByCriterion[criterion.id] === "number")
+        .map((e) => ({
+          judgeId: e.judgeId,
+          score: e.scoresByCriterion[criterion.id],
+          comment: e.commentsByCriterion[criterion.id] ?? "",
+          submittedAt: e.submittedAt,
+        }));
 
-    if (individualScores.length === 0) {
+      if (individualScores.length === 0) {
+        return {
+          criterionId: criterion.id,
+          name: criterion.name,
+          weight: criterion.weight,
+          maxScore: criterion.maxScore,
+          individualScores: [],
+          average: null,
+          min: null,
+          max: null,
+          weightedContribution: null,
+          spreadLabel: "No scores yet",
+          spread: 0,
+        };
+      }
+
+      const values = individualScores.map((s) => s.score);
+      const sum = values.reduce((acc, v) => acc + v, 0);
+      const avg = sum / values.length;
+      const min = Math.min(...values);
+      const max = Math.max(...values);
+      const weighted =
+        criterion.maxScore > 0 ? (avg / criterion.maxScore) * criterion.weight : 0;
+      exactScore += weighted;
+
       return {
         criterionId: criterion.id,
         name: criterion.name,
         weight: criterion.weight,
         maxScore: criterion.maxScore,
-        individualScores: [],
-        average: null,
-        min: null,
-        max: null,
-        weightedContribution: null,
-        spreadLabel: "No scores yet",
-        spread: 0,
+        individualScores,
+        average: avg,
+        min,
+        max,
+        weightedContribution: weighted,
+        spreadLabel: getNeutralSpreadLabel(values, criterion.maxScore),
+        spread: max - min,
       };
     }
-
-    const values = individualScores.map((s) => s.score);
-    const sum = values.reduce((acc, v) => acc + v, 0);
-    const avg = sum / values.length;
-    const min = Math.min(...values);
-    const max = Math.max(...values);
-    const weighted = criterion.maxScore > 0 ? (avg / criterion.maxScore) * criterion.weight : 0;
-    exactScore += weighted;
-
-    return {
-      criterionId: criterion.id,
-      name: criterion.name,
-      weight: criterion.weight,
-      maxScore: criterion.maxScore,
-      individualScores,
-      average: avg,
-      min,
-      max,
-      weightedContribution: weighted,
-      spreadLabel: getNeutralSpreadLabel(values, criterion.maxScore),
-      spread: max - min,
-    };
-  });
+  );
 
   return {
     submissionId,
@@ -126,47 +135,82 @@ export function calculateProjectScore(
 }
 
 export function calculateRubricTotalWeight(rubric: RubricCriterion[]): number {
-  return rubric.reduce((sum, item) => sum + Number(item.weight || 0), 0);
+  return (
+    Math.round(
+      rubric.reduce((sum, item) => sum + Number(item.weight || 0), 0) * 100
+    ) / 100
+  );
 }
 
+/**
+ * Authoritative VERDICT ranking engine (Backend Specification v1.1):
+ * - Retains FULL floating-point precision for ranking; rounds ONLY the displayed value.
+ * - NEVER breaks ties automatically by criterion order!
+ * - If a completed separate tie-break round provides dedicated tie-break averages,
+ *   those scores order ONLY the tied teams within that exact-score group.
+ * - If teams remain tied (no tie-break round, or tie-break average also tied),
+ *   they RETAIN the shared rank (standard competition ranking: 1, 1, 3).
+ */
 export function rankEventResults(
   submissions: Submission[],
   rubric: RubricCriterion[],
   evaluations: Evaluation[],
   awards: AwardAssignment[],
   requiredJudgesCount: number,
-  tieBreakCriterionNames: string[] = [],
-  publishedAt?: string
+  _unusedLegacyTieBreakOrder?: string[],
+  publishedAt?: string,
+  tieBreakAveragesBySubmission: Record<string, number> = {}
 ): PublishedResult[] {
   const scoredSubmissions = submissions.filter(
-    (s) => s.status === "Submitted" || s.status === "Locked" || s.status === "Reopened"
+    (s) =>
+      s.status === "Submitted" ||
+      s.status === "Locked" ||
+      s.status === "Reopened"
   );
+
+  const EPS = 1e-6;
 
   const summaries = scoredSubmissions.map((sub) => ({
     sub,
-    summary: calculateProjectScore(sub.id, rubric, evaluations, requiredJudgesCount),
+    summary: calculateProjectScore(
+      sub.id,
+      rubric,
+      evaluations,
+      requiredJudgesCount
+    ),
+    tieBreakScore:
+      typeof tieBreakAveragesBySubmission[sub.id] === "number"
+        ? tieBreakAveragesBySubmission[sub.id]
+        : null,
   }));
 
-  // Resolve tie-break criteria by exact precision score first, then configured tie-break order
   const sorted = [...summaries].sort((a, b) => {
     const diff = b.summary.exactScore - a.summary.exactScore;
-    if (Math.abs(diff) > 1e-6) return diff;
+    if (Math.abs(diff) > EPS) return diff;
 
-    for (const criterionName of tieBreakCriterionNames) {
-      const ca = a.summary.criterionBreakdowns.find(
-        (c) => c.name.toLowerCase() === criterionName.toLowerCase()
-      );
-      const cb = b.summary.criterionBreakdowns.find(
-        (c) => c.name.toLowerCase() === criterionName.toLowerCase()
-      );
-      const cDiff = (cb?.average ?? 0) - (ca?.average ?? 0);
-      if (Math.abs(cDiff) > 1e-6) return cDiff;
+    // Only order tied teams if BOTH have a score from a completed separate tie-break round
+    if (a.tieBreakScore !== null && b.tieBreakScore !== null) {
+      const tbDiff = b.tieBreakScore - a.tieBreakScore;
+      if (Math.abs(tbDiff) > EPS) return tbDiff;
     }
 
+    // Deterministic display order only — rank stays shared!
     return a.sub.title.localeCompare(b.sub.title);
   });
 
-  // Detect exact score ties (based on unrounded precision within epsilon)
+  const isSameEffectiveStanding = (
+    a: (typeof sorted)[number],
+    b: (typeof sorted)[number]
+  ) => {
+    if (Math.abs(a.summary.exactScore - b.summary.exactScore) > EPS) {
+      return false;
+    }
+    if (a.tieBreakScore !== null && b.tieBreakScore !== null) {
+      return Math.abs(a.tieBreakScore - b.tieBreakScore) <= EPS;
+    }
+    return true;
+  };
+
   const results: PublishedResult[] = [];
   let currentRank = 1;
 
@@ -175,10 +219,8 @@ export function rankEventResults(
     const prev = i > 0 ? sorted[i - 1] : null;
     const next = i < sorted.length - 1 ? sorted[i + 1] : null;
 
-    const tiedWithPrev =
-      prev !== null && Math.abs(prev.summary.exactScore - item.summary.exactScore) <= 1e-6;
-    const tiedWithNext =
-      next !== null && Math.abs(next.summary.exactScore - item.summary.exactScore) <= 1e-6;
+    const tiedWithPrev = prev !== null && isSameEffectiveStanding(prev, item);
+    const tiedWithNext = next !== null && isSameEffectiveStanding(item, next);
 
     if (!tiedWithPrev) {
       currentRank = i + 1;
@@ -204,10 +246,70 @@ export function rankEventResults(
       awards: subAwards,
       isTied: tiedWithPrev || tiedWithNext,
       publishedAt,
-    });
+      ...(item.tieBreakScore !== null ? { tieBreakScore: item.tieBreakScore } : {}),
+    } as PublishedResult);
   }
 
   return results;
+}
+
+export interface PublicationReadinessInput {
+  rubricTotalWeight: number;
+  announcementTimeReached: boolean;
+  incompleteSubmissionIds: string[];
+  exceptionSubmissionIds: string[];
+  openTieBreakRoundsCount: number;
+  unresolvedBlockingConflictsCount: number;
+}
+
+export interface PublicationReadinessResult {
+  ready: boolean;
+  blockers: string[];
+}
+
+export function evaluatePublicationReadiness(
+  input: PublicationReadinessInput
+): PublicationReadinessResult {
+  const blockers: string[] = [];
+
+  if (Math.abs(input.rubricTotalWeight - 100) > 0.01) {
+    blockers.push(
+      `Rubric weights must total exactly 100% (currently ${input.rubricTotalWeight}%).`
+    );
+  }
+
+  if (!input.announcementTimeReached) {
+    blockers.push(
+      "Results cannot be published before the latest configured announcement date and time."
+    );
+  }
+
+  if (input.openTieBreakRoundsCount > 0) {
+    blockers.push(
+      `Complete ${input.openTieBreakRoundsCount} open tie-break round(s) and record their outcome before publishing.`
+    );
+  }
+
+  if (input.unresolvedBlockingConflictsCount > 0) {
+    blockers.push(
+      `Resolve ${input.unresolvedBlockingConflictsCount} blocking conflict declaration(s) before publishing.`
+    );
+  }
+
+  const exceptionSet = new Set(input.exceptionSubmissionIds);
+  const unexcusedIncomplete = input.incompleteSubmissionIds.filter(
+    (id) => !exceptionSet.has(id)
+  );
+  if (unexcusedIncomplete.length > 0) {
+    blockers.push(
+      `${unexcusedIncomplete.length} submission(s) lack required evaluations without a recorded exception.`
+    );
+  }
+
+  return {
+    ready: blockers.length === 0,
+    blockers,
+  };
 }
 
 export function formatScore(value: number | null, decimals = 1): string {
@@ -217,6 +319,5 @@ export function formatScore(value: number | null, decimals = 1): string {
 
 export function formatAverage(value: number | null): string {
   if (value === null || Number.isNaN(value)) return "—";
-  // Match canonical PDF formatting e.g. 7.33 for 22/3, 8.0 or 8 for whole numbers
   return Number.isInteger(value) ? `${value}.0` : value.toFixed(2).replace(/0$/, "");
 }

@@ -23,7 +23,7 @@ export default function RegisterPage() {
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const next: Record<string, string> = {};
     if (name.trim().length < 2) next.name = "Enter your full name.";
@@ -40,16 +40,19 @@ export default function RegisterPage() {
 
     setErrors({});
     setLoading(true);
-    window.setTimeout(() => {
-      const res = registerParticipant(name, email, password);
-      setLoading(false);
-      if (!res.ok) {
-        setErrors({ form: res.error ?? "Could not create account." });
-        return;
-      }
-      pushToast("Participant account created", "Welcome to Mission Scrolls.", "success");
-      router.push("/participant/dashboard");
-    }, 340);
+    const res = await registerParticipant(name, email, password);
+    setLoading(false);
+    if (!res.ok) {
+      setErrors({ form: res.error ?? "Could not create account." });
+      return;
+    }
+    if (res.emailVerificationRequired) {
+      pushToast("Confirm your email", "Check your inbox before signing in.", "success");
+      router.push("/login");
+      return;
+    }
+    pushToast("Participant account created", "Welcome to Mission Scrolls.", "success");
+    router.push("/participant/dashboard");
   };
 
   return (

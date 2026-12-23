@@ -1,131 +1,48 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
-import { Lock } from "lucide-react";
+import React, { useEffect, useState } from "react";
+import { ClipboardCheck, Lock } from "lucide-react";
 import { WorkspaceShell } from "@/components/layout/WorkspaceShell";
 import { PageTransition } from "@/components/ui/Motion";
-import { ButtonLink, Card, Select } from "@/components/ui/Primitives";
-import { EmptyState, NoEventSelected } from "@/components/ui/DataDisplay";
-import { EvaluationInsightsView } from "@/components/features/EvaluationInsightsView";
+import { Card, StatusBadge } from "@/components/ui/Primitives";
+import { EmptyState, ErrorState, NoEventSelected, Skeleton } from "@/components/ui/DataDisplay";
 import { useVerdict } from "@/context/VerdictContext";
-import {
-  getAssignedProjects,
-  getEventRubric,
-  getVisibleEvaluationsForInsights,
-} from "@/services/verdictService";
+import { judgeApi } from "@/services/verdictService";
+import { formatDateTime } from "@/lib/formatters";
+
+type OwnEvaluation = {
+  id: string;
+  submissionId: string;
+  submission: { id: string; docket_id: string; title: string; tagline: string } | null;
+  status: string;
+  overallSummary: string | null;
+  submittedAt: string | null;
+  criteriaScores: Array<{ criterionId: string; name: string; weight: number; maxScore: number; score: number; comment: string }>;
+};
 
 export default function JudgeInsightsPage() {
-  const { state, currentUser, selectedEvent } = useVerdict();
-  const [selectedSubmissionId, setSelectedSubmissionId] = useState<string>("");
+  const { selectedEvent } = useVerdict();
+  const [evaluations, setEvaluations] = useState<OwnEvaluation[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
-  const assignedSubmitted = useMemo(() => {
-    if (!selectedEvent || !currentUser) return [];
-    return getAssignedProjects(state, selectedEvent.id, currentUser.id).filter(
-      (r) => r.assignment.status === "Submitted"
-    );
-  }, [state, selectedEvent, currentUser]);
+  useEffect(() => {
+    if (!selectedEvent) return;
+    let live = true;
+    void judgeApi.ownInsights(selectedEvent.slug).then((result) => {
+      if (!live) return;
+      if (!result.ok) setError(result.error.message);
+      else setEvaluations(result.data.ownEvaluations);
+    });
+    return () => { live = false; };
+  }, [selectedEvent]);
 
-  if (!selectedEvent || !currentUser) {
-    return (
-      <WorkspaceShell requiredRole="judge" pageTitle="Evaluation Insights" breadcrumb="Review Chamber">
-        <NoEventSelected />
-      </WorkspaceShell>
-    );
-  }
-
-  // Strictly enforce independent evaluation before reveal!
-  if (!selectedEvent.rules.revealEnabled) {
-    return (
-      <WorkspaceShell
-        requiredRole="judge"
-        pageTitle="Evaluation Insights"
-        breadcrumb={`Review Chamber · ${selectedEvent.name}`}
-      >
-        <Card className="p-10 sm:p-14 max-w-2xl mx-auto text-center space-y-4">
-          <div className="h-12 w-12 mx-auto border border-stone bg-paper-soft flex items-center justify-center rounded-lg">
-            <Lock className="h-5 w-5 text-ink" />
-          </div>
-          <h2 className="font-editorial text-3xl font-semibold text-ink">
-            Peer evaluations are sealed until reveal
-          </h2>
-          <p className="text-sm text-umber leading-relaxed max-w-md mx-auto">
-            To preserve independent judgement, VERDICT does not request or display peer
-            scores while judging is still open for {selectedEvent.name}.
-          </p>
-          <div className="pt-2">
-            <ButtonLink href="/judge/projects">Return to Assigned Projects</ButtonLink>
-          </div>
-        </Card>
-      </WorkspaceShell>
-    );
-  }
-
-  if (assignedSubmitted.length === 0) {
-    return (
-      <WorkspaceShell
-        requiredRole="judge"
-        pageTitle="Evaluation Insights"
-        breadcrumb={`Review Chamber · ${selectedEvent.name}`}
-      >
-        <EmptyState
-          title="No closed dossiers available yet"
-          description="Submit your evaluation for an assigned project before inspecting post-reveal comparisons."
-          action={<ButtonLink href="/judge/projects">Open Assigned Projects</ButtonLink>}
-        />
-      </WorkspaceShell>
-    );
-  }
-
-  const activeRow =
-    assignedSubmitted.find((r) => r.submission.id === selectedSubmissionId) ??
-    assignedSubmitted[0];
-  const rubric = getEventRubric(state, selectedEvent.id);
-  const visibleEvaluations = getVisibleEvaluationsForInsights(
-    state,
-    selectedEvent.id,
-    activeRow.submission.id,
-    "judge"
-  );
-  const eventJudges = state.judges.filter((j) => j.eventId === selectedEvent.id);
+  if (!selectedEvent) return <WorkspaceShell requiredRole="judge" pageTitle="My Evaluations" breadcrumb="Review Chamber"><NoEventSelected /></WorkspaceShell>;
 
   return (
-    <WorkspaceShell
-      requiredRole="judge"
-      pageTitle="Evaluation Insights"
-      breadcrumb={`Review Chamber · ${selectedEvent.name}`}
-    >
+    <WorkspaceShell requiredRole="judge" pageTitle="My Evaluations" breadcrumb={`Review Chamber · ${selectedEvent.name}`}>
       <PageTransition className="space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 border-b border-stone">
-          <div className="space-y-1">
-            <p className="text-sm text-umber">
-              Neutral criterion-by-criterion comparison for your submitted, closed
-              assignments. Private drafts are never exposed.
-            </p>
-          </div>
-          <div className="w-full sm:w-[280px]">
-            <Select
-              label="Select Assigned Project"
-              value={activeRow.submission.id}
-              onChange={(e) => setSelectedSubmissionId(e.target.value)}
-            >
-              {assignedSubmitted.map((row) => (
-                <option key={row.submission.id} value={row.submission.id}>
-                  {row.submission.docketId} — {row.submission.title}
-                </option>
-              ))}
-            </Select>
-          </div>
-        </div>
-
-        <EvaluationInsightsView
-          submission={activeRow.submission}
-          team={activeRow.team}
-          rubric={rubric}
-          evaluations={visibleEvaluations}
-          judges={eventJudges}
-          requiredJudgesCount={selectedEvent.rules.judgesRequiredPerProject}
-          viewerRole="judge"
-        />
+        <Card className="p-5 border-verdigris/30 bg-verdigris-soft/30"><div className="flex gap-3"><Lock className="h-5 w-5 text-verdigris shrink-0 mt-0.5" /><div><h2 className="font-semibold text-ink">Private evaluation receipts</h2><p className="text-sm text-umber mt-1">This chamber displays only your own scores and written feedback. Peer evaluations remain unavailable before and after results reveal.</p></div></div></Card>
+        {error ? <ErrorState title="Could not load your evaluation receipts" description={error} /> : evaluations === null ? <Skeleton className="h-72" /> : evaluations.length === 0 ? <EmptyState icon={ClipboardCheck} title="No evaluation receipts yet" description="Your saved drafts and submitted evaluations will appear here after you begin reviewing an assigned project." /> : <div className="space-y-4">{evaluations.map((evaluation) => <Card key={evaluation.id} className="p-5 sm:p-6"><div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 border-b border-stone pb-4"><div><p className="font-mono text-[10px] tracking-[0.14em] uppercase text-ash">{evaluation.submission?.docket_id ?? "Assigned dossier"}</p><h2 className="font-editorial text-2xl font-semibold text-ink mt-1">{evaluation.submission?.title ?? "Project"}</h2><p className="text-sm text-umber mt-1">{evaluation.submission?.tagline}</p></div><div className="text-left sm:text-right"><StatusBadge status={evaluation.status} /><p className="text-xs text-ash mt-2">{evaluation.submittedAt ? `Submitted ${formatDateTime(evaluation.submittedAt, selectedEvent.timezone)}` : "Private draft"}</p></div></div><div className="mt-4 grid gap-3 md:grid-cols-2">{evaluation.criteriaScores.map((criterion) => <div key={criterion.criterionId} className="rounded-lg border border-stone bg-paper-soft p-3"><div className="flex justify-between gap-3"><p className="text-sm font-semibold text-ink">{criterion.name}</p><p className="font-mono text-sm text-ink">{criterion.score}/{criterion.maxScore}</p></div><p className="mt-2 text-xs leading-relaxed text-umber">{criterion.comment || "No written note recorded."}</p></div>)}</div>{evaluation.overallSummary && <p className="mt-4 border-t border-stone pt-4 text-sm leading-relaxed text-umber">{evaluation.overallSummary}</p>}</Card>)}</div>}
       </PageTransition>
     </WorkspaceShell>
   );

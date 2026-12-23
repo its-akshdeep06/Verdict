@@ -18,7 +18,6 @@ import {
   ListChecks,
   LogOut,
   Menu,
-  RotateCcw,
   Scale,
   Settings2,
   Trophy,
@@ -31,7 +30,7 @@ import { useVerdict } from "@/context/VerdictContext";
 import { useToast } from "@/components/ui/Toast";
 import { BrandLogoMark } from "@/components/ui/BrandMark";
 import { AccessDenied } from "@/components/ui/DataDisplay";
-import { Countdown, StatusBadge } from "@/components/ui/Primitives";
+import { StatusBadge } from "@/components/ui/Primitives";
 import { getHomeRouteForRole, getWorkspaceName } from "@/lib/routes";
 import { cn, formatRelativeTime } from "@/lib/formatters";
 
@@ -56,7 +55,7 @@ function getNavForRole(role: UserRole, eventSlug?: string): NavItem[] {
     return [
       { href: "/judge/dashboard", label: "Dashboard", icon: LayoutDashboard },
       { href: "/judge/projects", label: "Assigned Projects", icon: FolderKanban },
-      { href: "/judge/insights", label: "Evaluation Insights", icon: GitCompareArrows },
+      { href: "/judge/insights", label: "My Evaluations", icon: GitCompareArrows },
     ];
   }
   return [
@@ -88,17 +87,16 @@ export function WorkspaceShell({
   const router = useRouter();
   const { pushToast } = useToast();
   const {
-    state,
     hydrated,
     currentUser,
+    events,
     selectedEvent,
     currentRole,
-    loginAsDemo,
+    notifications,
     logout,
-    selectEvent,
+    selectEventByIdOrSlug,
     markNotificationRead,
     markAllNotificationsRead,
-    resetDemoData,
   } = useVerdict();
 
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -110,15 +108,21 @@ export function WorkspaceShell({
     [requiredRole, selectedEvent?.slug]
   );
 
-  const notifications = useMemo(() => {
-    return state.notifications.filter(
-      (n) =>
-        (n.roleTarget === "all" || n.roleTarget === requiredRole) &&
-        (!n.eventId || n.eventId === selectedEvent?.id)
+  const visibleNotifications = useMemo(() => {
+    return notifications.filter(
+      (n) => !n.eventId || !selectedEvent || n.eventId === selectedEvent.id
     );
-  }, [state.notifications, requiredRole, selectedEvent?.id]);
+  }, [notifications, selectedEvent]);
 
-  const unreadCount = notifications.filter((n) => !n.read).length;
+  const unreadCount = visibleNotifications.filter((n) => !n.read).length;
+
+  const hasRequiredRoleForSelectedEvent = useMemo(() => {
+    if (!currentUser) return false;
+    if (!selectedEvent) return currentRole === requiredRole;
+    return currentUser.memberships.some(
+      (m) => m.eventId === selectedEvent.id && m.role === requiredRole
+    );
+  }, [currentUser, selectedEvent, currentRole, requiredRole]);
 
   const workspaceName = getWorkspaceName(requiredRole);
   const accentStrip =
@@ -145,54 +149,65 @@ export function WorkspaceShell({
     );
   }
 
-  // Unauthenticated or mismatched role guard
-  if (!currentUser || currentRole !== requiredRole) {
+  // Unauthenticated or mismatched event-scoped role guard
+  if (!currentUser || !hasRequiredRoleForSelectedEvent) {
+    const eligibleMemberships =
+      currentUser?.memberships.filter((m) => m.role === requiredRole) ?? [];
+    const altRole = currentUser?.memberships[0]?.role ?? null;
+
     return (
       <div className="min-h-screen bg-paper px-5 py-12">
         <AccessDenied
           title={
             !currentUser
               ? `Sign in to enter ${workspaceName}`
-              : `${workspaceName} requires ${requiredRole} access`
+              : `${workspaceName} requires ${requiredRole} authorization`
           }
           description={
             !currentUser
-              ? "This workspace displays event-specific records. Sign in with your account or switch to a demo role to preview the workflow."
-              : `You are currently signed in as ${currentUser.name} (${currentRole ?? "no role"} for this event). Use the role switcher below or return to your workspace.`
+              ? "This workspace displays protected, event-scoped records verified on the server. Sign in with your verified account to continue."
+              : selectedEvent
+              ? `Your account does not hold the ${requiredRole} role for ${selectedEvent.name}. Judge and organizer privileges require an event-specific invitation.`
+              : `Your account does not hold the ${requiredRole} role for any active event yet.`
           }
-          backHref={currentUser && currentRole ? getHomeRouteForRole(currentRole) : "/login"}
+          backHref={
+            currentUser && altRole
+              ? getHomeRouteForRole(altRole)
+              : !currentUser
+              ? "/login"
+              : "/events"
+          }
           backLabel={
-            currentUser && currentRole
-              ? `Go to ${getWorkspaceName(currentRole)}`
-              : "Go to Sign In"
+            currentUser && altRole
+              ? `Go to ${getWorkspaceName(altRole)}`
+              : !currentUser
+              ? "Go to Sign In"
+              : "Browse Public Events"
           }
         />
-        <div className="max-w-xl mx-auto mt-4 border border-stone bg-paper-soft p-5 rounded-lg">
-          <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-ash mb-3">
-            Quick Demo Preview (Local Mock Accounts)
-          </p>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-            {[
-              { id: "user-arjun", role: "participant" as const, label: "Participant", sub: "Arjun Mehta" },
-              { id: "user-maya", role: "judge" as const, label: "Judge", sub: "Dr. Maya Chen" },
-              { id: "user-priya", role: "organizer" as const, label: "Organizer", sub: "Priya Nair" },
-            ].map((demo) => (
-              <button
-                key={demo.id}
-                type="button"
-                onClick={() => {
-                  loginAsDemo(demo.id, "evt-civic");
-                  pushToast(`Switched to ${demo.sub}`, `Viewing ${getWorkspaceName(demo.role)}`, "info");
-                  router.push(getHomeRouteForRole(demo.role));
-                }}
-                className="text-left border border-stone bg-ivory hover:border-ink px-3 py-2.5 rounded-lg transition-all duration-150 hover:-translate-y-[1px] hover:shadow-xs cursor-pointer"
-              >
-                <p className="text-xs font-semibold text-ink">{demo.label}</p>
-                <p className="text-[11px] text-umber">{demo.sub}</p>
-              </button>
-            ))}
+
+        {currentUser && eligibleMemberships.length > 0 && (
+          <div className="max-w-xl mx-auto mt-4 border border-stone bg-paper-soft p-5 rounded-xl">
+            <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-ash mb-3">
+              Switch to an event where you hold {requiredRole} access
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {eligibleMemberships.map((m) => {
+                const ev = events.find((e) => e.id === m.eventId);
+                return (
+                  <button
+                    key={m.eventId}
+                    type="button"
+                    onClick={() => selectEventByIdOrSlug(m.eventId)}
+                    className="border border-stone bg-ivory hover:border-ink px-3 py-2 rounded-lg text-xs font-medium text-ink cursor-pointer"
+                  >
+                    {ev?.name ?? m.eventId}
+                  </button>
+                );
+              })}
+            </div>
           </div>
-        </div>
+        )}
       </div>
     );
   }
@@ -225,7 +240,7 @@ export function WorkspaceShell({
 
       <div className="px-5 py-3.5 border-b border-stone/70 bg-paper-soft">
         <p className="font-mono text-[9px] uppercase tracking-[0.14em] text-ash">
-          Active Role
+          Active Event Role
         </p>
         <div className="mt-1.5 flex items-center justify-between gap-2">
           <span
@@ -301,8 +316,8 @@ export function WorkspaceShell({
         </div>
         <button
           type="button"
-          onClick={() => {
-            logout();
+          onClick={async () => {
+            await logout();
             router.push("/");
           }}
           className="w-full flex items-center justify-center gap-2 border border-stone bg-ivory hover:border-ink py-1.5 text-xs font-medium text-umber hover:text-ink rounded-lg transition-all duration-150 cursor-pointer"
@@ -371,41 +386,31 @@ export function WorkspaceShell({
           </div>
 
           <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-            {/* Judge deadline indicator in top bar */}
-            {requiredRole === "judge" && selectedEvent && (
-              <div className="hidden xl:flex items-center gap-2 border border-stone bg-ivory px-3 py-1.5 rounded-lg">
-                <span className="font-mono text-[9px] uppercase tracking-[0.12em] text-ash">
-                  Judging Closes:
-                </span>
-                <Countdown
-                  targetIso={selectedEvent.dates.judgingDeadline}
-                  timezone={selectedEvent.timezone}
-                  compact
-                />
+            {/* Event Selector */}
+            {events.length > 0 && (
+              <div className="hidden sm:flex items-center">
+                <label htmlFor="workspace-event-select" className="sr-only">
+                  Selected event
+                </label>
+                <select
+                  id="workspace-event-select"
+                  value={selectedEvent?.id ?? ""}
+                  onChange={(e) => {
+                    if (e.target.value) {
+                      selectEventByIdOrSlug(e.target.value);
+                      pushToast("Event context updated", "Workspace refreshed for selected event.", "info");
+                    }
+                  }}
+                  className="bg-ivory border border-stone-strong rounded-lg px-2.5 py-1.5 text-xs font-medium text-ink max-w-[190px] cursor-pointer transition-colors hover:border-ink focus:outline-none focus:border-ink"
+                >
+                  {events.map((evt) => (
+                    <option key={evt.id} value={evt.id}>
+                      {evt.name}
+                    </option>
+                  ))}
+                </select>
               </div>
             )}
-
-            {/* Event Selector */}
-            <div className="hidden sm:flex items-center">
-              <label htmlFor="workspace-event-select" className="sr-only">
-                Selected event
-              </label>
-              <select
-                id="workspace-event-select"
-                value={selectedEvent?.id ?? ""}
-                onChange={(e) => {
-                  selectEvent(e.target.value || null);
-                  pushToast("Event context updated", "Workspace refreshed for selected event.", "info");
-                }}
-                className="bg-ivory border border-stone-strong rounded-lg px-2.5 py-1.5 text-xs font-medium text-ink max-w-[190px] cursor-pointer transition-colors hover:border-ink focus:outline-none focus:border-ink"
-              >
-                {state.events.map((evt) => (
-                  <option key={evt.id} value={evt.id}>
-                    {evt.name}
-                  </option>
-                ))}
-              </select>
-            </div>
 
             {/* Notifications */}
             <div className="relative">
@@ -442,7 +447,7 @@ export function WorkspaceShell({
                       {unreadCount > 0 && (
                         <button
                           type="button"
-                          onClick={markAllNotificationsRead}
+                          onClick={() => void markAllNotificationsRead()}
                           className="text-[11px] font-medium text-vermilion hover:underline cursor-pointer"
                         >
                           Mark all read
@@ -450,16 +455,16 @@ export function WorkspaceShell({
                       )}
                     </div>
                     <div className="max-h-[300px] overflow-y-auto divide-y divide-stone/70">
-                      {notifications.length === 0 ? (
+                      {visibleNotifications.length === 0 ? (
                         <p className="px-4 py-6 text-xs text-ash text-center">
                           No notices for this event.
                         </p>
                       ) : (
-                        notifications.map((n) => (
+                        visibleNotifications.map((n) => (
                           <div
                             key={n.id}
                             onClick={() => {
-                              markNotificationRead(n.id);
+                              void markNotificationRead(n.id);
                               setNotifOpen(false);
                               if (n.href) router.push(n.href);
                             }}
@@ -489,7 +494,7 @@ export function WorkspaceShell({
               </AnimatePresence>
             </div>
 
-            {/* Profile & Demo Switcher */}
+            {/* Account Menu */}
             <div className="relative">
               <button
                 type="button"
@@ -520,60 +525,52 @@ export function WorkspaceShell({
                     <div className="px-4 py-3 border-b border-stone bg-paper-soft">
                       <p className="text-xs font-semibold text-ink">{currentUser.name}</p>
                       <p className="text-[11px] text-ash truncate">{currentUser.email}</p>
+                      <p className="font-mono text-[9px] uppercase tracking-[0.12em] text-pine mt-1">
+                        {currentUser.emailVerified ? "Verified Email" : "Verification Pending"}
+                      </p>
                     </div>
 
-                    <div className="p-2 border-b border-stone">
-                      <p className="px-2 py-1 font-mono text-[9px] uppercase tracking-[0.14em] text-ash">
-                        Demo Switcher (Mock Data)
-                      </p>
-                      {[
-                        { id: "user-arjun", role: "participant" as const, label: "Participant · Arjun" },
-                        { id: "user-nina", role: "participant" as const, label: "Participant · Nina (No Team)" },
-                        { id: "user-maya", role: "judge" as const, label: "Judge · Dr. Maya Chen" },
-                        { id: "user-priya", role: "organizer" as const, label: "Organizer · Priya Nair" },
-                      ].map((demo) => (
-                        <button
-                          key={demo.id}
-                          type="button"
-                          onClick={() => {
-                            loginAsDemo(demo.id, selectedEvent?.id ?? "evt-civic");
-                            setProfileOpen(false);
-                            pushToast("Demo role switched", demo.label, "info");
-                            router.push(getHomeRouteForRole(demo.role));
-                          }}
-                          className={cn(
-                            "w-full text-left px-2.5 py-2 text-xs rounded-lg flex items-center justify-between transition-colors cursor-pointer",
-                            currentUser.id === demo.id
-                              ? "bg-bone font-semibold text-ink"
-                              : "text-umber hover:bg-paper-soft hover:text-ink"
-                          )}
-                        >
-                          <span>{demo.label}</span>
-                          {currentUser.id === demo.id && (
-                            <span className="h-1.5 w-1.5 rounded-full bg-vermilion" />
-                          )}
-                        </button>
-                      ))}
-                    </div>
+                    {currentUser.memberships.length > 0 && (
+                      <div className="p-2 border-b border-stone">
+                        <p className="px-2 py-1 font-mono text-[9px] uppercase tracking-[0.14em] text-ash">
+                          Your Event Memberships
+                        </p>
+                        {currentUser.memberships.map((m) => {
+                          const ev = events.find((e) => e.id === m.eventId);
+                          return (
+                            <button
+                              key={`${m.eventId}-${m.role}`}
+                              type="button"
+                              onClick={() => {
+                                selectEventByIdOrSlug(m.eventId);
+                                setProfileOpen(false);
+                                router.push(getHomeRouteForRole(m.role));
+                              }}
+                              className="w-full text-left px-2.5 py-2 text-xs rounded-lg flex items-center justify-between text-umber hover:bg-paper-soft hover:text-ink cursor-pointer"
+                            >
+                              <span className="truncate">{ev?.name ?? "Event"}</span>
+                              <span className="font-mono text-[9px] uppercase tracking-[0.08em] text-ash ml-2">
+                                {m.role}
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
 
                     <div className="p-2 space-y-0.5">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          resetDemoData();
-                          setProfileOpen(false);
-                          pushToast("Sample data restored", "Local mock state reset to initial seed.", "info");
-                          router.push("/");
-                        }}
-                        className="w-full text-left px-2.5 py-2 text-xs text-umber hover:text-ink hover:bg-paper-soft rounded-lg flex items-center gap-2 cursor-pointer"
+                      <Link
+                        href="/events"
+                        onClick={() => setProfileOpen(false)}
+                        className="w-full text-left px-2.5 py-2 text-xs text-umber hover:text-ink hover:bg-paper-soft rounded-lg flex items-center gap-2"
                       >
-                        <RotateCcw className="h-3.5 w-3.5" />
-                        Reset Sample Data
-                      </button>
+                        <Calendar className="h-3.5 w-3.5" />
+                        Explore Events
+                      </Link>
                       <button
                         type="button"
-                        onClick={() => {
-                          logout();
+                        onClick={async () => {
+                          await logout();
                           setProfileOpen(false);
                           router.push("/");
                         }}

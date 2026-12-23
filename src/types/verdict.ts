@@ -108,16 +108,14 @@ export interface UserAccount {
   id: string;
   name: string;
   email: string;
-  password: string;
-  title?: string;
-  organization?: string;
+  emailVerified?: boolean;
+  title?: string | null;
+  organization?: string | null;
   initials: string;
   memberships: {
     eventId: string;
     role: UserRole;
   }[];
-  /** Only used for mock login demo convenience */
-  isDemoAccount?: boolean;
 }
 
 export interface TeamMember {
@@ -277,6 +275,7 @@ export interface PublishedResult {
   criterionAverages: Record<string, number>;
   awards: string[];
   isTied: boolean;
+  tieBreakScore?: number;
   publishedAt?: string;
 }
 

@@ -62,6 +62,7 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 | Path | Responsibility |
 | --- | --- |
 | `AGENTS.md` | This mandatory architecture map, ruleset, and edit log. **Must be updated on every edit.** |
+| `IMPLEMENTATION_STATUS.md` | Living full-stack implementation audit: current feature matrix, security decisions, verification state, blockers, and handoff actions. |
 | `README.md` | GitHub-ready project overview, setup guide, route inventory, demo credentials, and architecture summary. |
 | `.gitignore` | Ignores `node_modules/`, `.next/`, `out/`, `.env*` (except `.env.example`), logs, TS build cache, and OS files. |
 | `.env.example` | Placeholder environment variable template for future Supabase backend integration. |
@@ -71,6 +72,7 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 | `postcss.config.mjs` | PostCSS setup enabling `@tailwindcss/postcss`. |
 | `tsconfig.json` | TypeScript strict configuration with `@/*` path alias mapped to `./src/*`. |
 | `next-env.d.ts` | Auto-generated Next.js TypeScript ambient types. |
+| `tests/unit/scoring-and-schedule.test.ts` | Unit coverage for weighted scoring, no-automatic-tie-break ranking, publication gates, reopened submissions, and per-assignment judging extensions. |
 
 ---
 
@@ -92,7 +94,7 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 | Path | Route ID | Responsibility |
 | --- | --- | --- |
-| `src/app/login/page.tsx` | A01 `/login` | Focused login panel with email validation, show/hide password, loading/error states, role-aware redirect, and clearly labeled local demo role cards. |
+| `src/app/login/page.tsx` | A01 `/login` | Focused real-auth login panel with email validation, show/hide password, awaited loading/error states, and role-aware event-workspace redirect. |
 | `src/app/register/page.tsx` | A02 `/register` | Participant-only self-registration (no elevated role dropdown), password strength validation, and terms acceptance. |
 | `src/app/forgot-password/page.tsx` | A03 | Account recovery request form with privacy-safe success message that does not reveal account existence. |
 | `src/app/reset-password/page.tsx` | A04 | New password confirmation form with token verification and expired/missing link recovery screen. |
@@ -112,9 +114,9 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 | Path | Route ID | Responsibility |
 | --- | --- | --- |
 | `src/app/judge/dashboard/page.tsx` | J01 | Judge dashboard with assigned/completed/pending stats, judging deadline countdown, Next to Review queue, recently submitted receipts, and reveal status card. |
-| `src/app/judge/projects/page.tsx` | J02 | Searchable, status-filtered table of dossiers strictly assigned to the signed-in judge. |
-| `src/app/judge/projects/[submissionId]/page.tsx` | J03 | Split-screen independent review desk (dossier left, rubric scoring right, mobile section tabs), conflict-of-interest recusal modal, draft/lock receipts, zero peer scores before reveal, and unassigned-judge `AccessDenied` guard. |
-| `src/app/judge/insights/page.tsx` | J04 | Post-reveal neutral Evaluation Insights for closed assigned dossiers; sealed lock screen when reveal is disabled. |
+| `src/app/judge/projects/page.tsx` | J02 | API-backed searchable, status-filtered roster of dossiers strictly assigned to the signed-in judge. |
+| `src/app/judge/projects/[submissionId]/page.tsx` | J03 | API-backed independent review desk with own draft/final evaluation actions, judging-window gate, server-enforced assigned-dossier access, and conflict declaration. |
+| `src/app/judge/insights/page.tsx` | J04 | API-backed private evaluation-receipt view showing only the signed-in judge’s scores and feedback; peer evaluations are never rendered. |
 
 #### Organizer Workspace — Command Hall (10 Routes)
 
@@ -161,7 +163,7 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 | `src/components/ui/BrandMark.tsx` | Rounded architectural balance-scale (weighing scales) SVG logo (`BrandLogoMark`) with vermilion fulcrum & gentle beam-tilt hover animation, plus `BrandMark` wordmark lockup. |
 | `src/components/ui/Primitives.tsx` | Core controls & displays: `Button`, `ButtonLink`, `IconButton` (with sheen & lift hover), `Input`, `Textarea`, `Select`, `Card`, `StatCard` (animated top accent bar), `SectionHeader`, `StatusBadge` (pill with live pulse for active states), `ProgressBar`, `Countdown`, and `LinkField`. |
 | `src/components/ui/Motion.tsx` | Motion primitives: `PageTransition`, `ScrollReveal` (directional), `ScrollProgressBar`, `ParallaxDocket`, `StaggerGroup`, `StaggerItem`, `AnimatedMetric` (count-up on view), and mandatory `FooterCurtain`. |
-| `src/components/ui/Overlays.tsx` | Accessible keyboard-dismissible `Modal`, `ConfirmDialog`, and slide-over `Drawer` with smooth curved corners. |
+| `src/components/ui/Overlays.tsx` | Accessible keyboard-dismissible `Modal`, `ConfirmDialog` (including a semantic destructive-action alias), and slide-over `Drawer` with smooth curved corners. |
 | `src/components/ui/DataDisplay.tsx` | `SearchInput`, `FilterBar`, `DataTable` (vermilion hover accent bar on clickable rows), `EmptyState`, `ErrorState`, `AccessDenied`, `NoEventSelected`, and `Skeleton`. |
 | `src/components/ui/FileControls.tsx` | Drag-and-drop `FileUploader` (client extension & size validation, local metadata only) and `FilePreview`. |
 | `src/components/ui/Toast.tsx` | `ToastProvider` and `useToast()` hook rendering animated, auto-dismissing status notifications. |
@@ -192,3 +194,6 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 | 2026-12-23 | Removed raw judge scoring previews from the landing page hero and `#transparency` section; replaced with interactive 4-stage Chamber Flow hero console and 4-chapter Chamber Architecture explorer in `LandingInsightsShowcase.tsx`. |
 | 2026-12-23 | Added full folder/file inventory and mandatory update rule to `AGENTS.md`, plus GitHub-ready `.gitignore`, `.env.example`, and `README.md`. |
 | 2026-12-23 | Replaced the VERDICT V-monogram logo in `src/components/ui/BrandMark.tsx` with a geometric balance-scale (weighing scales) icon featuring a vermilion fulcrum and subtle beam-tilt hover animation. |
+| 2026-12-23 | Added `IMPLEMENTATION_STATUS.md` to record the interrupted full-stack implementation baseline, security posture, unverified external dependencies, verification failures, and continuation work. |
+| 2026-12-23 | Corrected Supabase event reveal field typings, changed login and registration to await the real auth API, removed login mock-role entry, and added passing core scoring/schedule rule coverage; recorded current typecheck/lint/build blockers in `IMPLEMENTATION_STATUS.md`. |
+| 2026-12-23 | Began legacy frontend migration with API-backed judge assignment, dossier review, conflict declaration, and own-receipt screens; removed the stale client path that could render judge peer evaluations. |

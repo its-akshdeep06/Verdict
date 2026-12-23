@@ -30,7 +30,6 @@ export function EvaluationInsightsView({
   evaluations,
   judges,
   requiredJudgesCount,
-  viewerRole,
   notes = [],
   onAddNote,
   onAuthorizeRevision,
@@ -42,12 +41,12 @@ export function EvaluationInsightsView({
   evaluations: Evaluation[];
   judges: JudgeProfile[];
   requiredJudgesCount: number;
-  viewerRole: "judge" | "organizer";
   notes?: InsightNote[];
   onAddNote?: (note: string) => void;
   onAuthorizeRevision?: (evaluationId: string, reason: string) => void;
   selectedCriterionId?: string;
 }) {
+  const viewerRole = "organizer" as const;
   const [noteDraft, setNoteDraft] = useState("");
   const [revisionEvalId, setRevisionEvalId] = useState<string | null>(null);
   const [revisionReason, setRevisionReason] = useState("");

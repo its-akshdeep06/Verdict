@@ -13,7 +13,7 @@ import { isValidEmail } from "@/lib/validators";
 
 export default function LoginPage() {
   const router = useRouter();
-  const { login, loginAsDemo } = useVerdict();
+  const { login } = useVerdict();
   const { pushToast } = useToast();
 
   const [email, setEmail] = useState("");
@@ -22,7 +22,7 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState<{ email?: string; password?: string; form?: string }>({});
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const nextErrors: { email?: string; password?: string } = {};
     if (!isValidEmail(email)) {
@@ -38,24 +38,14 @@ export default function LoginPage() {
 
     setErrors({});
     setLoading(true);
-    window.setTimeout(() => {
-      const res = login(email, password);
-      setLoading(false);
-      if (!res.ok || !res.role) {
-        setErrors({ form: res.error ?? "Unable to sign in. Check your credentials." });
-        return;
-      }
-      pushToast(`Signed in as ${res.user?.name}`, `Entering ${getWorkspaceName(res.role)}`, "success");
-      router.push(getHomeRouteForRole(res.role));
-    }, 320);
-  };
-
-  const handleDemo = (userId: string) => {
-    const res = loginAsDemo(userId, "evt-civic");
-    if (res.ok && res.role) {
-      pushToast(`Demo session: ${res.user?.name}`, `Entering ${getWorkspaceName(res.role)}`, "info");
-      router.push(getHomeRouteForRole(res.role));
+    const res = await login(email, password);
+    setLoading(false);
+    if (!res.ok || !res.role) {
+      setErrors({ form: res.error ?? "Unable to sign in. Check your credentials." });
+      return;
     }
+    pushToast("Signed in", `Entering ${getWorkspaceName(res.role)}`, "success");
+    router.push(getHomeRouteForRole(res.role));
   };
 
   return (
@@ -147,32 +137,6 @@ export default function LoginPage() {
         </Link>
       </p>
 
-      {/* Clearly labeled local mock demo entry */}
-      <div className="pt-6 border-t border-stone space-y-3">
-        <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-ash text-center">
-          Demo Accounts · Local Mock Data Only
-        </p>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-          {[
-            { id: "user-arjun", title: "Participant", sub: "Arjun Mehta · Has Draft" },
-            { id: "user-nina", title: "Participant", sub: "Nina Kapoor · No Team" },
-            { id: "user-maya", title: "Judge", sub: "Dr. Maya Chen · Review Chamber" },
-            { id: "user-priya", title: "Organizer", sub: "Priya Nair · Command Hall" },
-          ].map((acc) => (
-            <button
-              key={acc.id}
-              type="button"
-              onClick={() => handleDemo(acc.id)}
-              className="text-left border border-stone bg-ivory hover:border-ink px-3.5 py-2.5 rounded-lg transition-colors cursor-pointer"
-            >
-              <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-vermilion font-semibold block">
-                {acc.title}
-              </span>
-              <span className="text-xs font-medium text-ink">{acc.sub}</span>
-            </button>
-          ))}
-        </div>
-      </div>
     </AuthShell>
   );
 }
