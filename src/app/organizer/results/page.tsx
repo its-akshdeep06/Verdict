@@ -269,7 +269,7 @@ export default function OrganizerResultsPage() {
   if (!preview) {
     return (
       <WorkspaceShell requiredRole="organizer" pageTitle="Results & Publishing" breadcrumb={"Organizer Workspace · " + selectedEvent.name}>
-        <EmptyState title="Publication data unavailable" description={loadError ?? "VERDICT could not load the results preview."} />
+        <EmptyState title="Publication data unavailable" description={loadError ?? "VERDICT could not load the results preview."} action={<Button variant="secondary" onClick={() => { setLoadedSlug(null); setReloadKey((value) => value + 1); }}>Retry</Button>} />
       </WorkspaceShell>
     );
   }

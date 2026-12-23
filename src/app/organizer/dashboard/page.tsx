@@ -59,6 +59,7 @@ export default function OrganizerDashboardPage() {
   const [judges, setJudges] = useState<JudgeWorkload[]>([]);
   const [loadedEventId, setLoadedEventId] = useState<string | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
   const [annOpen, setAnnOpen] = useState(false);
   const [annTitle, setAnnTitle] = useState("");
   const [annBody, setAnnBody] = useState("");
@@ -128,7 +129,7 @@ export default function OrganizerDashboardPage() {
     return () => {
       active = false;
     };
-  }, [eventId, eventSlug, currentUser]);
+  }, [eventId, eventSlug, currentUser, reloadKey]);
 
   if (!hydrated) {
     return (
@@ -157,7 +158,7 @@ export default function OrganizerDashboardPage() {
   if (!dashboard) {
     return (
       <WorkspaceShell requiredRole="organizer" pageTitle="Organizer Dashboard" breadcrumb={"Organizer Workspace · " + selectedEvent.name}>
-        <EmptyState title="Organizer dashboard unavailable" description={loadError ?? "Unable to load this event's operational dashboard."} />
+        <EmptyState title="Organizer dashboard unavailable" description={loadError ?? "Unable to load this event's operational dashboard."} action={<Button variant="secondary" onClick={() => { setLoadedEventId(null); setReloadKey((value) => value + 1); }}>Retry</Button>} />
       </WorkspaceShell>
     );
   }

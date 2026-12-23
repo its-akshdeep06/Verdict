@@ -119,7 +119,7 @@ export default function OrganizerJudgingProgressPage() {
   }
 
   if (loadError) {
-    return <WorkspaceShell requiredRole="organizer" pageTitle="Judging Progress" breadcrumb={"Organizer Workspace · " + selectedEvent.name}><EmptyState title="Judging progress unavailable" description={loadError} /></WorkspaceShell>;
+    return <WorkspaceShell requiredRole="organizer" pageTitle="Judging Progress" breadcrumb={"Organizer Workspace · " + selectedEvent.name}><EmptyState title="Judging progress unavailable" description={loadError} action={<Button variant="secondary" onClick={() => { setLoadedEventId(null); setReloadKey((value) => value + 1); }}>Retry</Button>} /></WorkspaceShell>;
   }
 
   return (

@@ -145,7 +145,7 @@ export default function OrganizerSubmissionsPage() {
   }
 
   if (loadError) {
-    return <WorkspaceShell requiredRole="organizer" pageTitle="Submission Oversight" breadcrumb={"Organizer Workspace · " + selectedEvent.name}><EmptyState title="Submission registry unavailable" description={loadError} /></WorkspaceShell>;
+    return <WorkspaceShell requiredRole="organizer" pageTitle="Submission Oversight" breadcrumb={"Organizer Workspace · " + selectedEvent.name}><EmptyState title="Submission registry unavailable" description={loadError} action={<Button variant="secondary" onClick={() => { setLoadedEventId(null); setReloadKey((value) => value + 1); }}>Retry</Button>} /></WorkspaceShell>;
   }
 
   const handleReopen = async (event: React.FormEvent) => {

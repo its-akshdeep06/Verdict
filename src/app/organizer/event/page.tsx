@@ -231,7 +231,7 @@ export default function OrganizerEventSetupPage() {
   if (!setup) {
     return (
       <WorkspaceShell requiredRole="organizer" pageTitle="Event Setup" breadcrumb={"Organizer Workspace · " + selectedEvent.name}>
-        <EmptyState title="Event configuration unavailable" description={loadError ?? "Unable to load this event's configuration."} />
+        <EmptyState title="Event configuration unavailable" description={loadError ?? "Unable to load this event's configuration."} action={<Button variant="secondary" onClick={() => { setLoadedEventId(null); setReloadKey((value) => value + 1); }}>Retry</Button>} />
       </WorkspaceShell>
     );
   }

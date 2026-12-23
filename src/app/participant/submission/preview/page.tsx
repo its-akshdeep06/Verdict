@@ -34,6 +34,7 @@ export default function SubmissionPreviewPage() {
   const [teamName, setTeamName] = useState("");
   const [loadedEventId, setLoadedEventId] = useState<string | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const loading = Boolean(eventId && loadedEventId !== eventId);
@@ -78,7 +79,7 @@ export default function SubmissionPreviewPage() {
       setLoadedEventId(eventId);
     });
     return () => { active = false; };
-  }, [eventId, eventSlug, currentUser]);
+  }, [eventId, eventSlug, currentUser, reloadKey]);
 
   const handleDownload = async (fileId: string) => {
     if (!submission) return;
@@ -138,7 +139,7 @@ export default function SubmissionPreviewPage() {
         <EmptyState
           title="No saved submission to preview"
           description={loadError ?? "Your team must save a project draft before its judge-facing preview can be shown."}
-          action={<ButtonLink href="/participant/submission">Open Submission Wizard</ButtonLink>}
+          action={loadError ? <Button variant="secondary" onClick={() => { setLoadedEventId(null); setReloadKey((value) => value + 1); }}>Retry</Button> : <ButtonLink href="/participant/submission">Open Submission Wizard</ButtonLink>}
         />
       </WorkspaceShell>
     );

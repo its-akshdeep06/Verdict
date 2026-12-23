@@ -41,6 +41,7 @@ export default function SubmissionWizardPage() {
   const [eventData, setEventData] = useState<EventDetailsData | null>(null);
   const [loadedEventId, setLoadedEventId] = useState<string | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
   const loading = Boolean(eventId && loadedEventId !== eventId);
 
   useEffect(() => {
@@ -86,7 +87,7 @@ export default function SubmissionWizardPage() {
         setLoadedEventId(eventId);
       });
     return () => { active = false; };
-  }, [eventId, eventSlug, currentUser]);
+  }, [eventId, eventSlug, currentUser, reloadKey]);
 
   if (!hydrated) {
     return <WorkspaceShell requiredRole="participant" pageTitle="Project Submission" breadcrumb="Participant Workspace"><div className="py-16 text-center text-sm text-ash">Loading Participant Workspace…</div></WorkspaceShell>;
@@ -98,7 +99,7 @@ export default function SubmissionWizardPage() {
     return <WorkspaceShell requiredRole="participant" pageTitle="Project Submission" breadcrumb={"Participant Workspace · " + selectedEvent.name}><div className="py-16 text-center text-sm text-ash">Loading your saved project…</div></WorkspaceShell>;
   }
   if (!submissionData || !eventData) {
-    return <WorkspaceShell requiredRole="participant" pageTitle="Project Submission" breadcrumb={"Participant Workspace · " + selectedEvent.name}><EmptyState title="Submission data unavailable" description={loadError ?? "Unable to load your team's submission."} /></WorkspaceShell>;
+    return <WorkspaceShell requiredRole="participant" pageTitle="Project Submission" breadcrumb={"Participant Workspace · " + selectedEvent.name}><EmptyState title="Submission data unavailable" description={loadError ?? "Unable to load your team's submission."} action={<Button variant="secondary" onClick={() => { setLoadedEventId(null); setReloadKey((value) => value + 1); }}>Retry</Button>} /></WorkspaceShell>;
   }
   if (!submissionData.teamId) {
     return <WorkspaceShell requiredRole="participant" pageTitle="Project Submission" breadcrumb="Participant Workspace"><EmptyState title="Join or create a team first" description="Submissions belong to a registered team. Create your team or join with an invite code to open the project submission form." action={<ButtonLink href="/participant/team">Go to My Team</ButtonLink>} /></WorkspaceShell>;

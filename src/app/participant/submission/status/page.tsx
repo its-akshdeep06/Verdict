@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { CheckCircle2, Clock, FileText, Lock, ShieldAlert, Trophy, Fingerprint } from "lucide-react";
 import { WorkspaceShell } from "@/components/layout/WorkspaceShell";
 import { PageTransition } from "@/components/ui/Motion";
-import { ButtonLink, Card, Countdown, StatusBadge } from "@/components/ui/Primitives";
+import { Button, ButtonLink, Card, Countdown, StatusBadge } from "@/components/ui/Primitives";
 import { EmptyState, NoEventSelected } from "@/components/ui/DataDisplay";
 import { useVerdict } from "@/context/VerdictContext";
 import { eventsApi, submissionsApi } from "@/services/verdictService";
@@ -27,6 +27,7 @@ export default function SubmissionStatusPage() {
   const [teamName, setTeamName] = useState("");
   const [loadedEventId, setLoadedEventId] = useState<string | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
   const loading = Boolean(eventId && loadedEventId !== eventId);
 
   useEffect(() => {
@@ -70,7 +71,7 @@ export default function SubmissionStatusPage() {
       setLoadedEventId(eventId);
     });
     return () => { active = false; };
-  }, [eventId, eventSlug, currentUser]);
+  }, [eventId, eventSlug, currentUser, reloadKey]);
 
   if (!hydrated) {
     return (
@@ -99,7 +100,7 @@ export default function SubmissionStatusPage() {
   if (!eventData) {
     return (
       <WorkspaceShell requiredRole="participant" pageTitle="Submission Status" breadcrumb={"Participant Workspace · " + selectedEvent.name}>
-        <EmptyState title="Submission status unavailable" description={loadError ?? "Unable to load your submission status."} />
+        <EmptyState title="Submission status unavailable" description={loadError ?? "Unable to load your submission status."} action={<Button variant="secondary" onClick={() => { setLoadedEventId(null); setReloadKey((value) => value + 1); }}>Retry</Button>} />
       </WorkspaceShell>
     );
   }

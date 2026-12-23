@@ -210,7 +210,7 @@ export default function OrganizerAssignmentsPage() {
   }
 
   if (loadError) {
-    return <WorkspaceShell requiredRole="organizer" pageTitle="Judge Assignments" breadcrumb={"Organizer Workspace · " + selectedEvent.name}><EmptyState title="Assignment board unavailable" description={loadError} /></WorkspaceShell>;
+    return <WorkspaceShell requiredRole="organizer" pageTitle="Judge Assignments" breadcrumb={"Organizer Workspace · " + selectedEvent.name}><EmptyState title="Assignment board unavailable" description={loadError} action={<Button variant="secondary" onClick={() => { setLoadedEventId(null); setReloadKey((value) => value + 1); }}>Retry</Button>} /></WorkspaceShell>;
   }
 
   const eligibleJudges = judges.filter((judge) => judge.roleStatus === "Active");
