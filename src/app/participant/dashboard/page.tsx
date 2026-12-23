@@ -221,18 +221,34 @@ export default function ParticipantDashboardPage() {
   ];
   const completedCount = checklist.filter((c) => c.done).length;
 
-  const nextAction = !team
+  const nextAction = selectedEvent.status === "Published"
+    ? {
+        title: "Results are published",
+        desc: "The final results are available. Review the official leaderboard and your team’s outcome.",
+        cta: "View Results",
+        href: "/events/" + selectedEvent.slug + "/results",
+      }
+    : !team
     ? {
         title: "Form or join your team",
         desc: "You need an active team (solo allowed if permitted by event rules) before starting a project submission.",
         cta: "Open My Team",
         href: "/participant/team",
       }
+    : !submission && dashboard.submissionWindowState !== "open"
+    ? {
+        title: dashboard.submissionWindowState === "before" ? "Prepare your project submission" : "Submission window closed",
+        desc: dashboard.submissionWindowState === "before"
+          ? "Get your project ready. The five-step submission form becomes available when the scheduled window opens."
+          : "The submission window has closed. Contact the event organizer if you need an authorized extension.",
+        cta: dashboard.submissionWindowState === "before" ? "Check Event Schedule" : "View Submission Window",
+        href: dashboard.submissionWindowState === "before" ? "/events/" + selectedEvent.slug : "/participant/submission",
+      }
     : !submission
     ? {
-        title: "Prepare your project submission",
-        desc: "Complete the five-step form during the scheduled submission window and save progress until the cutoff.",
-        cta: "View Submission Window",
+        title: "Start your project submission",
+        desc: "The submission window is open. Complete the five-step form and submit before the cutoff.",
+        cta: "Start Submission",
         href: "/participant/submission",
       }
     : (submission.status === "Draft" || submission.status === "Reopened") && dashboard.submissionWindowState !== "open"
