@@ -1,4 +1,4 @@
-export type UserRole = "participant" | "judge" | "organizer";
+﻿export type UserRole = "participant" | "judge" | "organizer";
 
 export type EventStage =
   | "Draft"
@@ -20,6 +20,7 @@ export type SubmissionStatus =
 
 export type EvaluationStatus =
   | "Not Started"
+  | "Draft"
   | "In Progress"
   | "Submitted"
   | "Revision Requested";

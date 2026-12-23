@@ -58,6 +58,7 @@ export async function GET(
         status: ev.status,
         overallSummary: ev.overall_summary,
         submittedAt: ev.submitted_at,
+        updatedAt: ev.updated_at,
         criteriaScores: (scores ?? [])
           .filter((sc) => sc.evaluation_id === ev.id)
           .map((sc) => {

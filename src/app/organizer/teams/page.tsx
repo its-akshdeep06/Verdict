@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
-import { RefreshCw, Users, UserRound, FileText } from "lucide-react";
+import { RefreshCw, Users, FileText } from "lucide-react";
 import { WorkspaceShell } from "@/components/layout/WorkspaceShell";
 import { PageTransition } from "@/components/ui/Motion";
 import { Button, Card, Input, StatusBadge } from "@/components/ui/Primitives";
@@ -9,7 +9,6 @@ import { DataTable, EmptyState, NoEventSelected } from "@/components/ui/DataDisp
 import { Drawer } from "@/components/ui/Overlays";
 import { useVerdict } from "@/context/VerdictContext";
 import { teamsApi } from "@/services/verdictService";
-import { useToast } from "@/components/ui/Toast";
 import { formatDateTime } from "@/lib/formatters";
 
 interface TeamMemberRow {
@@ -75,7 +74,6 @@ function mapTeams(response: { teams: Array<Record<string, unknown>> }): TeamRow[
 }
 
 export default function OrganizerTeamsPage() {
-  const { pushToast } = useToast();
   const { hydrated, currentUser, selectedEvent } = useVerdict();
   const [teams, setTeams] = useState<TeamRow[]>([]);
   const [loadedEventId, setLoadedEventId] = useState<string | null>(null);

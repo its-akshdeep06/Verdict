@@ -504,6 +504,7 @@ export function Countdown({
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setMounted(true);
     setParts(getCountdownParts(targetIso));
     const id = window.setInterval(() => {

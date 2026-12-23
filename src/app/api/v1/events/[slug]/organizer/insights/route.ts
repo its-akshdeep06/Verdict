@@ -28,7 +28,7 @@ export async function GET(
       );
     }
 
-    const [{ data: submissions }, { data: teams }, { data: evaluations }, { data: notes }, { data: rubrics }] =
+    const [{ data: submissions }, { data: teams }, { data: evaluations }, { data: notes }, { data: rubrics }, { data: eventRules }] =
       await Promise.all([
         ctx.supabase.from("submissions").select("id, docket_id, title, tagline, track_id, team_id").eq("event_id", event.id).neq("status", "Draft"),
         ctx.supabase.from("teams").select("id, name").eq("event_id", event.id),
@@ -39,6 +39,7 @@ export async function GET(
           .neq("status", "In Progress"),
         ctx.supabase.from("insight_notes").select("*").eq("event_id", event.id).order("created_at", { ascending: false }),
         ctx.supabase.from("rubric_versions").select("id, version_number, status").eq("event_id", event.id).order("version_number", { ascending: false }),
+        ctx.supabase.from("event_rules").select("judges_required_per_project").eq("event_id", event.id).maybeSingle(),
       ]);
 
     const evalIds = (evaluations ?? []).map((e) => e.id);
@@ -50,7 +51,7 @@ export async function GET(
         ? ctx.supabase.from("evaluation_scores").select("evaluation_id, criterion_id, score, comment").in("evaluation_id", evalIds)
         : Promise.resolve({ data: [] }),
       judgeIds.length
-        ? ctx.supabase.from("profiles").select("id, full_name, title").in("id", judgeIds)
+        ? ctx.supabase.from("profiles").select("id, full_name, title").in("id", [...judgeIds, ...(notes ?? []).map((note) => note.author_id)])
         : Promise.resolve({ data: [] }),
       rubricIds.length
         ? ctx.supabase.from("rubric_criteria").select("*").in("rubric_version_id", rubricIds).order("position", { ascending: true })
@@ -62,6 +63,7 @@ export async function GET(
 
     return apiOk({
       revealed: true,
+      requiredJudgesPerProject: eventRules?.judges_required_per_project ?? 3,
       revealAt: event.reveal_at,
       rubrics: (rubrics ?? []).map((r) => ({
         ...r,
@@ -77,7 +79,7 @@ export async function GET(
         judgeTitle: profileMap.get(ev.judge_id)?.title ?? "",
         scores: (scores ?? []).filter((sc) => sc.evaluation_id === ev.id),
       })),
-      notes: notes ?? [],
+      notes: (notes ?? []).map((note) => ({ ...note, authorName: profileMap.get(note.author_id)?.full_name ?? "Organizer" })),
     });
   } catch (err) {
     return handleApiError(err);

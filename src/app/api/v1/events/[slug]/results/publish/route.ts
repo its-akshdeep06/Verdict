@@ -25,6 +25,10 @@ export async function POST(
     const event = await resolveEventByIdOrSlug(supabase, slug);
     const ctx = await requireEventRole(event.id, ["organizer"]);
 
+    if (!event.reveal_at || new Date(event.reveal_at).getTime() > Date.now()) {
+      throw new DomainError(403, "BLIND_REVIEW_ACTIVE", "Results cannot be published until official reveal is enabled.");
+    }
+
     let correctionReason: string | undefined;
     try {
       const raw = await request.json();

@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Asynchronous typed frontend API adapter for VERDICT.
  * Every operation calls same-origin Next.js Route Handlers under /api/v1.
  * Production builds NEVER read or write mock business records to localStorage.
@@ -459,6 +459,7 @@ export const judgeApi = {
         status: string;
         overallSummary: string | null;
         submittedAt: string | null;
+        updatedAt: string;
         criteriaScores: Array<{
           criterionId: string;
           name: string;

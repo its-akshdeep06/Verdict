@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import Link from "next/link";
 import { ArrowRight, ClipboardCheck, Clock, FileText, ShieldCheck } from "lucide-react";
 import { WorkspaceShell } from "@/components/layout/WorkspaceShell";
 import { PageTransition } from "@/components/ui/Motion";
@@ -9,12 +8,10 @@ import { Button, ButtonLink, Card, StatusBadge } from "@/components/ui/Primitive
 import { EmptyState, NoEventSelected } from "@/components/ui/DataDisplay";
 import { useVerdict } from "@/context/VerdictContext";
 import { judgeApi } from "@/services/verdictService";
-import { useToast } from "@/components/ui/Toast";
 
 type AssignmentsResponse = Extract<Awaited<ReturnType<typeof judgeApi.assignments>>, { ok: true }>["data"];
 
 export default function JudgeDashboardPage() {
-  const { pushToast } = useToast();
   const { hydrated, currentUser, selectedEvent } = useVerdict();
   const [data, setData] = useState<AssignmentsResponse | null>(null);
   const [loadedEventId, setLoadedEventId] = useState<string | null>(null);

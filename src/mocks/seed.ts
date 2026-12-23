@@ -1,4 +1,4 @@
-import type { VerdictState } from "@/types/verdict";
+﻿import type { VerdictState } from "@/types/verdict";
 
 export const INITIAL_VERDICT_STATE: VerdictState = {
   currentUserId: null,
@@ -53,42 +53,42 @@ export const INITIAL_VERDICT_STATE: VerdictState = {
           id: "sch-1",
           phase: "I",
           title: "Opening Brief & Rubric Release",
-          dateTime: "Dec 19, 2026 · 09:00 CST",
+          dateTime: "Dec 19, 2026 Â· 09:00 CST",
           description: "Final track rules and weighted rubric criteria published to all teams and judges.",
         },
         {
           id: "sch-2",
           phase: "II",
           title: "Build Window & Checkpoint",
-          dateTime: "Dec 20, 2026 · 12:00 CST",
+          dateTime: "Dec 20, 2026 Â· 12:00 CST",
           description: "Teams assemble repositories, diagrams, and required disclosures inside Mission Scrolls.",
         },
         {
           id: "sch-3",
           phase: "III",
           title: "Submission Lock",
-          dateTime: "Dec 28, 2026 · 23:59 CST",
+          dateTime: "Dec 28, 2026 Â· 23:59 CST",
           description: "Drafts lock automatically at cutoff. Reopenings require an organizer-recorded reason.",
         },
         {
           id: "sch-4",
           phase: "IV",
           title: "Independent Judging Round",
-          dateTime: "Dec 29–30, 2026 · CST",
+          dateTime: "Dec 29â€“30, 2026 Â· CST",
           description: "Judges review assigned dossiers privately. Peer scores stay concealed until reveal.",
         },
         {
           id: "sch-5",
           phase: "V",
           title: "Evaluation Insights & Publication",
-          dateTime: "Jan 4, 2027 · 18:00 CST",
+          dateTime: "Jan 4, 2027 Â· 18:00 CST",
           description: "Panel reviews criterion spreads, resolves ties by rule, and approves Hall of Champions.",
         },
       ],
       prizes: [
         { id: "pz-1", rank: "I", title: "Grand Verdict Prize", amount: "$25,000", notes: "Plus 6-month municipal pilot grant" },
         { id: "pz-2", rank: "II", title: "Runner-Up Citation", amount: "$12,000", notes: "Across all three tracks" },
-        { id: "pz-3", rank: "III", title: "Track Distinction Awards", amount: "$5,000 × 3", notes: "One per track" },
+        { id: "pz-3", rank: "III", title: "Track Distinction Awards", amount: "$5,000 Ã— 3", notes: "One per track" },
         { id: "pz-4", rank: "IV", title: "Clarity of Documentation", amount: "$3,000", notes: "Honoring reproducible civic engineering" },
       ],
       faqs: [
@@ -102,7 +102,7 @@ export const INITIAL_VERDICT_STATE: VerdictState = {
           id: "faq-2",
           question: "What happens if judges disagree strongly on a project?",
           answer:
-            "VERDICT treats score differences as legitimate perspectives—not errors. Evaluation Insights displays every score alongside its written rationale and calculates the weighted average without flagging any judge or forcing consensus.",
+            "VERDICT treats score differences as legitimate perspectivesâ€”not errors. Evaluation Insights displays every score alongside its written rationale and calculates the weighted average without flagging any judge or forcing consensus.",
         },
         {
           id: "faq-3",
@@ -174,9 +174,9 @@ export const INITIAL_VERDICT_STATE: VerdictState = {
         { id: "trk-m-sec", name: "Applied Security", description: "Memory safety, attestation, and zero-trust tooling." },
       ],
       schedule: [
-        { id: "ms-1", phase: "I", title: "Kickoff & Specs", dateTime: "Nov 6, 2026 · 09:00 CST", description: "Rubric locked and repositories initialized." },
-        { id: "ms-2", phase: "II", title: "Submissions Closed", dateTime: "Nov 8, 2026 · 16:00 CST", description: "All 28 entries verified and locked." },
-        { id: "ms-3", phase: "III", title: "Results Published", dateTime: "Nov 18, 2026 · 11:30 CST", description: "Hall of Champions opened after panel approval." },
+        { id: "ms-1", phase: "I", title: "Kickoff & Specs", dateTime: "Nov 6, 2026 Â· 09:00 CST", description: "Rubric locked and repositories initialized." },
+        { id: "ms-2", phase: "II", title: "Submissions Closed", dateTime: "Nov 8, 2026 Â· 16:00 CST", description: "All 28 entries verified and locked." },
+        { id: "ms-3", phase: "III", title: "Results Published", dateTime: "Nov 18, 2026 Â· 11:30 CST", description: "Hall of Champions opened after panel approval." },
       ],
       prizes: [
         { id: "mp-1", rank: "I", title: "Best Overall System", amount: "$20,000" },
@@ -218,7 +218,7 @@ export const INITIAL_VERDICT_STATE: VerdictState = {
       name: "Foundry Open 2027",
       tagline: "Hardware-software bridges, field sensors, and low-bandwidth agricultural tooling.",
       description:
-        "Registrations and submissions are currently open for Foundry Open 2027. Independent judging begins February 2027—peer evaluations remain strictly private until the judging round closes.",
+        "Registrations and submissions are currently open for Foundry Open 2027. Independent judging begins February 2027â€”peer evaluations remain strictly private until the judging round closes.",
       organizerOrg: "Foundry Collective",
       location: "Remote Worldwide",
       format: "Online",
@@ -240,8 +240,8 @@ export const INITIAL_VERDICT_STATE: VerdictState = {
         { id: "trk-f-ag", name: "Soil & Supply", description: "Crop logistics, irrigation control, and cold-chain monitors." },
       ],
       schedule: [
-        { id: "fs-1", phase: "I", title: "Submission Window Open", dateTime: "Dec 10, 2026 – Feb 14, 2027", description: "Draft and preview anytime inside Mission Scrolls." },
-        { id: "fs-2", phase: "II", title: "Independent Judging", dateTime: "Feb 15 – Feb 22, 2027", description: "Private rubric scoring; no peer visibility." },
+        { id: "fs-1", phase: "I", title: "Submission Window Open", dateTime: "Dec 10, 2026 â€“ Feb 14, 2027", description: "Draft and preview anytime inside Mission Scrolls." },
+        { id: "fs-2", phase: "II", title: "Independent Judging", dateTime: "Feb 15 â€“ Feb 22, 2027", description: "Private rubric scoring; no peer visibility." },
       ],
       prizes: [
         { id: "fp-1", rank: "I", title: "Foundry Fellow Grant", amount: "$15,000" },
@@ -279,11 +279,9 @@ export const INITIAL_VERDICT_STATE: VerdictState = {
       id: "user-arjun",
       name: "Arjun Mehta",
       email: "arjun@kestrellab.dev",
-      password: "Password1",
-      title: "Team Lead · Mercer Collective",
+      title: "Team Lead Â· Mercer Collective",
       organization: "Independent",
       initials: "AM",
-      isDemoAccount: true,
       memberships: [
         { eventId: "evt-civic", role: "participant" },
         { eventId: "evt-foundry", role: "participant" },
@@ -293,22 +291,18 @@ export const INITIAL_VERDICT_STATE: VerdictState = {
       id: "user-nina",
       name: "Nina Kapoor",
       email: "nina@example.org",
-      password: "Password1",
       title: "Product Engineer",
       organization: "Independent",
       initials: "NK",
-      isDemoAccount: true,
       memberships: [{ eventId: "evt-civic", role: "participant" }],
     },
     {
       id: "user-maya",
       name: "Dr. Maya Chen",
       email: "maya@civicledger.org",
-      password: "Password1",
       title: "Principal Urban Systems Architect",
       organization: "Midwest Mobility Lab",
       initials: "MC",
-      isDemoAccount: true,
       memberships: [
         { eventId: "evt-civic", role: "judge" },
         { eventId: "evt-foundry", role: "judge" },
@@ -318,7 +312,6 @@ export const INITIAL_VERDICT_STATE: VerdictState = {
       id: "user-elena",
       name: "Elena Vance",
       email: "elena@civicledger.org",
-      password: "Password1",
       title: "Director of Open Data",
       organization: "Metro Policy Institute",
       initials: "EV",
@@ -328,7 +321,6 @@ export const INITIAL_VERDICT_STATE: VerdictState = {
       id: "user-marcus",
       name: "Marcus Thorne",
       email: "marcus@civicledger.org",
-      password: "Password1",
       title: "Staff Infrastructure Engineer",
       organization: "Northbound Rail",
       initials: "MT",
@@ -338,11 +330,9 @@ export const INITIAL_VERDICT_STATE: VerdictState = {
       id: "user-priya",
       name: "Priya Nair",
       email: "priya@civicledger.org",
-      password: "Password1",
       title: "Lead Program Organizer",
       organization: "Civic Ledger Foundation",
       initials: "PN",
-      isDemoAccount: true,
       memberships: [
         { eventId: "evt-civic", role: "organizer" },
         { eventId: "evt-meridian", role: "organizer" },
@@ -601,7 +591,7 @@ export const INITIAL_VERDICT_STATE: VerdictState = {
       submittedAt: "2026-12-21T18:22:00Z",
       updatedAt: "2026-12-21T18:22:00Z",
     },
-    // Tie Pair A (82.5 exact — Tech 9.0 wins tie-break)
+    // Tie Pair A (82.5 exact â€” Tech 9.0 wins tie-break)
     {
       id: "sub-harborline",
       docketId: "CL26-002",
@@ -645,7 +635,7 @@ export const INITIAL_VERDICT_STATE: VerdictState = {
       submittedAt: "2026-12-21T17:58:00Z",
       updatedAt: "2026-12-21T17:58:00Z",
     },
-    // Tie Pair B (82.5 exact — Innovation 9.0, Tech 8.0)
+    // Tie Pair B (82.5 exact â€” Innovation 9.0, Tech 8.0)
     {
       id: "sub-clearwater",
       docketId: "CL26-003",
@@ -1016,16 +1006,16 @@ export const INITIAL_VERDICT_STATE: VerdictState = {
     { id: "asg-7", eventId: "evt-civic", judgeId: "user-maya", submissionId: "sub-clearwater", assignedAt: "2026-12-22T09:10:00Z", status: "Submitted", conflictState: "None" },
     { id: "asg-8", eventId: "evt-civic", judgeId: "user-elena", submissionId: "sub-clearwater", assignedAt: "2026-12-22T09:10:00Z", status: "Submitted", conflictState: "None" },
     { id: "asg-9", eventId: "evt-civic", judgeId: "user-marcus", submissionId: "sub-clearwater", assignedAt: "2026-12-22T09:10:00Z", status: "Submitted", conflictState: "None" },
-    // VaultMark (2/3 complete — Maya is pending so she can score it live!)
+    // VaultMark (2/3 complete â€” Maya is pending so she can score it live!)
     { id: "asg-10", eventId: "evt-civic", judgeId: "user-maya", submissionId: "sub-vaultmark", assignedAt: "2026-12-22T09:15:00Z", status: "Not Started", conflictState: "None" },
     { id: "asg-11", eventId: "evt-civic", judgeId: "user-elena", submissionId: "sub-vaultmark", assignedAt: "2026-12-22T09:15:00Z", status: "Submitted", conflictState: "None" },
     { id: "asg-12", eventId: "evt-civic", judgeId: "user-marcus", submissionId: "sub-vaultmark", assignedAt: "2026-12-22T09:15:00Z", status: "Submitted", conflictState: "None" },
-    // AtlasRoute (NOT assigned to Maya — demonstrates access guard)
+    // AtlasRoute (NOT assigned to Maya â€” demonstrates access guard)
     { id: "asg-13", eventId: "evt-civic", judgeId: "user-elena", submissionId: "sub-atlas-route", assignedAt: "2026-12-22T09:20:00Z", status: "Submitted", conflictState: "None" },
     { id: "asg-14", eventId: "evt-civic", judgeId: "user-marcus", submissionId: "sub-atlas-route", assignedAt: "2026-12-22T09:20:00Z", status: "In Progress", conflictState: "None" },
   ],
   evaluations: [
-    // PulseGrid — CANONICAL 9 / 9 / 4 Innovation example (Average 7.33/10)!
+    // PulseGrid â€” CANONICAL 9 / 9 / 4 Innovation example (Average 7.33/10)!
     {
       id: "eval-pg-maya",
       assignmentId: "asg-1",
@@ -1098,7 +1088,7 @@ export const INITIAL_VERDICT_STATE: VerdictState = {
       submittedAt: "2026-12-22T16:55:00Z",
       updatedAt: "2026-12-22T16:55:00Z",
     },
-    // Harborline — exact weighted score = (8/10*25) + (8/10*20) + (9/10*25) + (8/10*15) + (8/10*15) = 82.5!
+    // Harborline â€” exact weighted score = (8/10*25) + (8/10*20) + (9/10*25) + (8/10*15) + (8/10*15) = 82.5!
     {
       id: "eval-hl-maya",
       assignmentId: "asg-4",
@@ -1153,7 +1143,7 @@ export const INITIAL_VERDICT_STATE: VerdictState = {
       submittedAt: "2026-12-22T17:18:00Z",
       updatedAt: "2026-12-22T17:18:00Z",
     },
-    // Clearwater — exact weighted score = (9/10*25) + (8/10*20) + (8/10*25) + (8/10*15) + (8/10*15) = 82.5 (EXACT TIE with Harborline!)
+    // Clearwater â€” exact weighted score = (9/10*25) + (8/10*20) + (8/10*25) + (8/10*15) + (8/10*15) = 82.5 (EXACT TIE with Harborline!)
     {
       id: "eval-cw-maya",
       assignmentId: "asg-7",
@@ -1208,7 +1198,7 @@ export const INITIAL_VERDICT_STATE: VerdictState = {
       submittedAt: "2026-12-22T17:42:00Z",
       updatedAt: "2026-12-22T17:42:00Z",
     },
-    // VaultMark — 2 submitted (Elena, Marcus), Maya still pending
+    // VaultMark â€” 2 submitted (Elena, Marcus), Maya still pending
     {
       id: "eval-vm-elena",
       assignmentId: "asg-11",
@@ -1245,7 +1235,7 @@ export const INITIAL_VERDICT_STATE: VerdictState = {
       submittedAt: "2026-12-22T17:04:00Z",
       updatedAt: "2026-12-22T17:04:00Z",
     },
-    // AtlasRoute — Elena submitted, Marcus draft
+    // AtlasRoute â€” Elena submitted, Marcus draft
     {
       id: "eval-ar-elena",
       assignmentId: "asg-13",
@@ -1398,8 +1388,8 @@ export const INITIAL_VERDICT_STATE: VerdictState = {
       id: "notif-1",
       eventId: "evt-civic",
       roleTarget: "participant",
-      title: "Draft saved — Floodgate Dispatch",
-      message: "Complete preview and submit before Dec 28, 2026 · 23:59 CST.",
+      title: "Draft saved â€” Floodgate Dispatch",
+      message: "Complete preview and submit before Dec 28, 2026 Â· 23:59 CST.",
       timestamp: "2026-12-21T16:40:00Z",
       read: false,
       href: "/participant/submission",

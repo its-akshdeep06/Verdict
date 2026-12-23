@@ -48,12 +48,6 @@ function mapJudgeRows(result: JudgesResponse): { judges: JudgeRow[]; invitations
   return {
     judges: result.judges.map((raw) => {
       const row = raw as Record<string, unknown>;
-      const conflictNotes = row.conflictNotes && typeof row.conflictNotes === "object" ? row.conflictNotes as Record<string, unknown> : {};
-      const conflictRows: unknown[] = Array.isArray(row.conflicts)
-        ? row.conflicts
-        : Array.isArray(row.declaredConflictSubmissionIds)
-          ? row.declaredConflictSubmissionIds.map((submissionId) => ({ submissionId, reason: conflictNotes[String(submissionId)] }))
-          : [];
       return {
         id: String(row.id ?? ""),
         name: String(row.name ?? "Judge"),
@@ -77,7 +71,7 @@ function mapJudgeRows(result: JudgesResponse): { judges: JudgeRow[]; invitations
           : [],
       };
     }),
-    invitations: result.pendingInvitations.map((raw) => raw as PendingInvite),
+    invitations: result.pendingInvitations.map((raw) => raw as unknown as PendingInvite),
   };
 }
 

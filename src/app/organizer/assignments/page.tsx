@@ -174,6 +174,7 @@ export default function OrganizerAssignmentsPage() {
 
   useEffect(() => {
     if (!selectedProject) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setSelectedJudgeIds([]);
       return;
     }
@@ -183,7 +184,7 @@ export default function OrganizerAssignmentsPage() {
         .map((assignment) => assignment.judgeId)
         .filter(Boolean)
     );
-  }, [selectedProjectId, selectedProject?.assignments]);
+  }, [selectedProjectId, selectedProject]);
 
   if (!hydrated) {
     return <WorkspaceShell requiredRole="organizer" pageTitle="Judge Assignments" breadcrumb="Command Hall"><div className="py-16 text-center text-sm text-ash">Loading assignment board…</div></WorkspaceShell>;

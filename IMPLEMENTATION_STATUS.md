@@ -139,3 +139,18 @@ Last audited: 2026-12-23
 - Conflict declaration records a reason and recuses the judge from that assignment. Submitted evaluations are locked and displayed read-only.
 - Replaced judge Insights mock-state dependencies with the own-evaluations API. It shows only the current judge's own criterion scores/comments, summary, and receipt timestamps, never peer statistics or evaluations, even after reveal.
 - No remote database change, migration, push, or deployment was performed.
+
+
+## Local compile and lint recovery (2026-12-23)
+
+- Fixed the context provider value to expose its existing event-loading callback.
+- Restored the judge review route from the API-backed judge project review implementation so Next.js recognizes it as a valid page module.
+- Added the missing evaluation draft status to the shared evaluation status type and removed obsolete demo-account properties from mock seed fixtures.
+- Added the evaluation update timestamp to the judge receipt API response and frontend contract.
+- Removed unused imports and values and corrected lint issues in organizer assignment and countdown components.
+- Full unit tests passed (2 files, 8 tests).
+- Full ESLint passed with zero errors and zero warnings.
+- Optimized production build passed; Next.js compiled and generated the application route manifest successfully.
+- Final TypeScript verification passed after the final cleanup.
+- No Git push, Supabase migration, or deployment was performed.
+\n

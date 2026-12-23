@@ -6,6 +6,7 @@ import { parseJsonBody } from "@/server/http/parse";
 import { initiateTieBreakSchema } from "@/lib/schemas";
 import { writeAuditLog } from "@/server/audit";
 import { createInAppNotification } from "@/server/notifications";
+import { buildServerResultsPreview } from "@/server/domain/results";
 
 /**
  * Lists tie-break rounds scoped to caller role:
@@ -21,6 +22,9 @@ export async function GET(
     const supabase = await createSupabaseServerClient();
     const event = await resolveEventByIdOrSlug(supabase, slug);
     const ctx = await requireEventRole(event.id, ["organizer", "judge"]);
+    if (!event.reveal_at || new Date(event.reveal_at).getTime() > Date.now()) {
+      throw new DomainError(403, "BLIND_REVIEW_ACTIVE", "Tie-break rounds remain concealed until official reveal.");
+    }
 
     const { data: rounds } = await ctx.supabase
       .from("tie_break_rounds")
@@ -73,6 +77,50 @@ export async function POST(
 
     const uniqueSubIds = Array.from(new Set(body.submissionIds));
     const uniqueJudgeIds = Array.from(new Set(body.judgeIds));
+    if (!event.reveal_at || new Date(event.reveal_at).getTime() > Date.now()) {
+      throw new DomainError(403, "BLIND_REVIEW_ACTIVE", "Tie-break rounds can only be initiated after official reveal.");
+    }
+
+    const resultsPreview = await buildServerResultsPreview(ctx.supabase, event.id);
+    const tiedGroups = new Map<number, string[]>();
+    for (const row of resultsPreview.ranked) {
+      if (row.isTied) tiedGroups.set(row.rank, [...(tiedGroups.get(row.rank) ?? []), row.submissionId]);
+    }
+    const requestedSet = [...uniqueSubIds].sort();
+    const isActualTieGroup = Array.from(tiedGroups.values()).some((ids) => {
+      const expected = [...ids].sort();
+      return expected.length === requestedSet.length && expected.every((id, index) => id === requestedSet[index]);
+    });
+    if (!isActualTieGroup) {
+      throw new DomainError(409, "CONFLICT", "A tie-break round must include exactly one currently unresolved tied rank group.");
+    }
+
+    const { data: previousRounds, error: previousRoundsError } = await ctx.supabase
+      .from("tie_break_rounds")
+      .select("id, status")
+      .eq("event_id", event.id);
+    if (previousRoundsError) throw new Error(previousRoundsError.message);
+    const previousRoundIds = (previousRounds ?? [])
+      .filter((round) => round.status === "open" || round.status === "completed")
+      .map((round) => round.id);
+    if (previousRoundIds.length) {
+      const { data: previousEntries, error: previousEntriesError } = await ctx.supabase
+        .from("tie_break_entries")
+        .select("round_id, submission_id")
+        .in("round_id", previousRoundIds);
+      if (previousEntriesError) throw new Error(previousEntriesError.message);
+      const repeated = (previousRounds ?? []).some((round) => {
+        if (round.status !== "open" && round.status !== "completed") return false;
+        const ids = (previousEntries ?? [])
+          .filter((entry) => entry.round_id === round.id)
+          .map((entry) => entry.submission_id)
+          .sort();
+        return ids.length === requestedSet.length && ids.every((id, index) => id === requestedSet[index]);
+      });
+      if (repeated) {
+        throw new DomainError(409, "CONFLICT", "A tie-break round already exists for this tied group. A completed round that remains tied retains a shared rank.");
+      }
+    }
 
     // Verify all selected judges are active judges for this event AND have NO declared conflict on the tied submissions
     const [{ data: validJudges }, { data: conflicts }] = await Promise.all([

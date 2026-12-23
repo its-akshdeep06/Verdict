@@ -212,6 +212,7 @@ export async function buildServerResultsPreview(
 
   const rows = ranked.map((r) => {
     const sub = mappedSubs.find((s) => s.id === r.submissionId)!;
+    const scoreSummary = calculateProjectScore(sub.id, activeCriteria, mappedEvals, requiredJudges);
     return {
       rank: r.rank,
       submissionId: r.submissionId,
@@ -226,6 +227,9 @@ export async function buildServerResultsPreview(
       criterionAverages: r.criterionAverages,
       awards: r.awards,
       isTied: r.isTied,
+      evaluationCount: scoreSummary.evaluationCount,
+      requiredJudges,
+      isComplete: scoreSummary.isComplete,
       githubUrl: rules?.public_show_links ? sub.githubUrl : null,
       liveDemoUrl: rules?.public_show_links ? sub.liveDemoUrl : null,
     };

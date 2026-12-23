@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, {
   createContext,
@@ -323,6 +323,7 @@ export function VerdictProvider({ children }: { children: React.ReactNode }) {
     refreshEvents,
     refreshNotifications,
     selectEventByIdOrSlug,
+    loadEventByIdOrSlug,
     login,
     registerParticipant,
     logout,
