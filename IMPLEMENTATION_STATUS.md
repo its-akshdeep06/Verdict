@@ -13,8 +13,8 @@ Last audited: 2026-12-23
 | Judging and rubrics | Implemented, unverified remotely | Assignment, conflict, draft/final evaluation, immutable rubric versions, revision authorization, blind-review rules, and schedule checks are present. |
 | Results and tie breaks | Implemented, unverified remotely | Separate tie-break tables/routes, result snapshots, exceptions, publication and correction RPCs are present. |
 | Notifications and audit trail | Implemented, unverified remotely | Persistent notification table/routes and append-only audit trigger/RPC writes are present. Transactional non-auth email is optional and depends on Resend configuration. |
-| Existing frontend integration | In progress | The provider and API service have been migrated away from business-state localStorage, but many legacy pages still refer to removed mock `state` and actions. |
-| Automated tests | Missing | Vitest is configured but `tests/unit` and `tests/api` contain no test files; Playwright is configured but has no specs. |
+| Existing frontend integration | In progress | Homepage, public events/details/results, participant dashboard/team/submission/preview/receipt, and organizer dashboard are API-backed. Organizer management and judge workspaces still need migration. |
+| Automated tests | Partial | Two Vitest unit files pass 8 tests covering scoring, ties, publication gates, schedule extensions, and submission API mapping. API/RLS and Playwright coverage remain outstanding. |
 
 ## Security decisions
 
@@ -26,10 +26,10 @@ Last audited: 2026-12-23
 ## Audit findings and active work
 
 - A prior interrupted run left substantial uncommitted backend work. It is being preserved.
-- `npm run typecheck` currently fails because pages still reference the previous mock-context API and legacy event fields.
-- `npm run lint` currently fails on existing synchronous set-state-in-effect rules in six components/pages.
-- `npm run build` currently fails before type checking because 46 legacy pages import removed mock service selectors.
-- `npm test` now passes: 1 test file, 5 tests covering scoring, tie handling, publication gates, and schedule extensions. Vitest emits a non-failing future config-loader warning.
+- Full TypeScript validation still fails in remaining legacy organizer management and judge pages. Targeted typecheck filters for migrated public and participant pages and organizer dashboard reported no diagnostics.
+- Full-repository lint still has existing violations in unrelated legacy components/pages. Targeted ESLint passes for each migrated slice.
+- The full build remains blocked until the remaining organizer management and judge pages are migrated off removed mock selectors and event fields.
+- The unit suite passes: 2 test files, 8 tests covering scoring, tie handling, publication gates, schedule extensions, and submission API mapping. Vitest emits a non-failing future config-loader warning.
 - The Supabase and Vercel connectors are available in this environment, but no authenticated CLI is installed. Remote project/database access and deployment remain unverified.
 
 ## Remaining validation and manual actions
@@ -93,3 +93,13 @@ Last audited: 2026-12-23
 - Connected final submission to the verified-email API and atomic leader-only/schedule-gated submit_submission_atomic RPC. Locked submissions display a read-only state; the status page reads the real receipt code and SHA-256 digest instead of generating a local/demo receipt.
 - Added three submission-mapping unit tests. The full unit suite passes (2 files, 8 tests). Targeted ESLint passed for the wizard, preview, status, mapping helper, file uploader, event schedule API, and shared service.
 - The latest full TypeScript check continues to fail in other legacy workspace files but reported no diagnostics in the changed submission flow. No remote migration, database mutation, push, or deployment was performed.
+
+## Organizer command dashboard recovery (2026-12-23)
+
+- Replaced the organizer dashboard mock-state calculations with the organizer dashboard and judge-summary APIs. Registration, team, submission, assignment, evaluation completion/pending, and conflict figures now come from the server.
+- Removed client-side ranking/tie calculations and any pre-reveal tie/rank indicators. The screen shows only operational completion counts and judge workload; evaluation content stays behind the reveal-gated insights endpoint.
+- Removed the mock stage mutation control; event progression is displayed as server state, while schedule/configuration changes remain on audited API-backed management pages.
+- Connected announcement posting to the event announcements API and shows success only after the server accepts the announcement.
+- Sanitized the dashboard recent-audit payload to omit raw old/new values and entity identifiers. The full audit endpoint now withholds actor identity, entity identifiers, and old/new values during blind judging, exposing those fields only after official reveal.
+- Targeted ESLint passed for the dashboard and both organizer dashboard/audit API routes. The latest filtered typecheck reported no diagnostics for these files; unit tests remain green at 2 files, 8 tests.
+- No migration, remote database change, push, or deployment was performed.

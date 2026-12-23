@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   AlertTriangle,
@@ -21,41 +21,112 @@ import {
   Countdown,
   Input,
   ProgressBar,
-  Select,
   StatCard,
   StatusBadge,
   Textarea,
 } from "@/components/ui/Primitives";
 import { Modal } from "@/components/ui/Overlays";
-import { NoEventSelected } from "@/components/ui/DataDisplay";
+import { EmptyState, NoEventSelected } from "@/components/ui/DataDisplay";
 import { useVerdict } from "@/context/VerdictContext";
+import { eventsApi, organizerApi } from "@/services/verdictService";
 import { useToast } from "@/components/ui/Toast";
 import { formatRelativeTime } from "@/lib/formatters";
-import { rankEventResults } from "@/lib/scoring";
-import { getEventRubric } from "@/services/verdictService";
-import type { EventStage } from "@/types/verdict";
 
-const STAGES: EventStage[] = [
-  "Draft",
-  "Registration Open",
-  "Submission Open",
-  "Submission Locked",
-  "Judging",
-  "Review Insights",
-  "Results Ready",
-  "Published",
-  "Archived",
-];
+type DashboardResponse = Extract<
+  Awaited<ReturnType<typeof organizerApi.dashboard>>,
+  { ok: true }
+>["data"];
+
+interface JudgeWorkload {
+  id: string;
+  name: string;
+  assignedCount: number;
+  completedCount: number;
+}
+
+interface AuditEntry {
+  id: string;
+  action: string;
+  detail: string;
+  role: string;
+  timestamp: string;
+}
 
 export default function OrganizerDashboardPage() {
   const { pushToast } = useToast();
-  const { state, selectedEvent, updateEventStage, postAnnouncement } = useVerdict();
+  const { hydrated, currentUser, selectedEvent } = useVerdict();
+  const [dashboard, setDashboard] = useState<DashboardResponse | null>(null);
+  const [judges, setJudges] = useState<JudgeWorkload[]>([]);
+  const [loadedEventId, setLoadedEventId] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [annOpen, setAnnOpen] = useState(false);
   const [annTitle, setAnnTitle] = useState("");
   const [annBody, setAnnBody] = useState("");
   const [annPinned, setAnnPinned] = useState(true);
+  const [posting, setPosting] = useState(false);
 
-  if (!selectedEvent) {
+  const eventId = selectedEvent?.id;
+  const eventSlug = selectedEvent?.slug;
+  const loading = Boolean(eventId && loadedEventId !== eventId);
+
+  useEffect(() => {
+    if (!eventId || !eventSlug || !currentUser) return;
+    let active = true;
+
+    Promise.all([
+      organizerApi.dashboard(eventSlug),
+      organizerApi.judges(eventSlug),
+    ]).then(([dashboardResult, judgesResult]) => {
+      if (!active) return;
+      if (!dashboardResult.ok) {
+        setDashboard(null);
+        setJudges([]);
+        setLoadError(dashboardResult.error.message);
+        setLoadedEventId(eventId);
+        return;
+      }
+      if (!judgesResult.ok) {
+        setDashboard(dashboardResult.data);
+        setJudges([]);
+        setLoadError(judgesResult.error.message);
+        setLoadedEventId(eventId);
+        return;
+      }
+
+      setDashboard(dashboardResult.data);
+      setJudges(judgesResult.data.judges.map((raw) => {
+        const judge = raw as Record<string, unknown>;
+        return {
+          id: String(judge.id ?? ""),
+          name: String(judge.name ?? "Judge"),
+          assignedCount: Number(judge.assignedCount ?? 0),
+          completedCount: Number(judge.completedCount ?? 0),
+        };
+      }));
+      setLoadError(null);
+      setLoadedEventId(eventId);
+    }).catch((error: unknown) => {
+      if (!active) return;
+      setDashboard(null);
+      setJudges([]);
+      setLoadError(error instanceof Error ? error.message : "Unable to load organizer dashboard.");
+      setLoadedEventId(eventId);
+    });
+
+    return () => {
+      active = false;
+    };
+  }, [eventId, eventSlug, currentUser]);
+
+  if (!hydrated) {
+    return (
+      <WorkspaceShell requiredRole="organizer" pageTitle="Command Dashboard" breadcrumb="Command Hall">
+        <div className="py-16 text-center text-sm text-ash">Loading Command Hall…</div>
+      </WorkspaceShell>
+    );
+  }
+
+  if (!selectedEvent || !currentUser) {
     return (
       <WorkspaceShell requiredRole="organizer" pageTitle="Command Dashboard" breadcrumb="Command Hall">
         <NoEventSelected />
@@ -63,108 +134,120 @@ export default function OrganizerDashboardPage() {
     );
   }
 
-  const teams = state.teams.filter((t) => t.eventId === selectedEvent.id);
-  const submissions = state.submissions.filter((s) => s.eventId === selectedEvent.id);
-  const finalizedSubs = submissions.filter((s) => s.status !== "Draft" && s.status !== "Not Started");
-  const judges = state.judges.filter((j) => j.eventId === selectedEvent.id);
-  const assignments = state.assignments.filter(
-    (a) => a.eventId === selectedEvent.id && a.conflictState !== "Declared"
-  );
-  const completedEvals = assignments.filter((a) => a.status === "Submitted").length;
-  const pendingEvals = assignments.length - completedEvals;
-  const rubric = getEventRubric(state, selectedEvent.id);
-  const conflicts = judges.filter((j) => j.declaredConflictSubmissionIds.length > 0);
-  const ranked = rankEventResults(
-    submissions,
-    rubric,
-    state.evaluations.filter((e) => e.eventId === selectedEvent.id),
-    state.awards.filter((a) => a.eventId === selectedEvent.id),
-    selectedEvent.rules.judgesRequiredPerProject,
-    selectedEvent.rules.tieBreakOrder
-  );
-  const tieCount = ranked.filter((r) => r.isTied).length;
+  if (loading) {
+    return (
+      <WorkspaceShell requiredRole="organizer" pageTitle="Command Dashboard" breadcrumb={"Command Hall · " + selectedEvent.name}>
+        <div className="py-16 text-center text-sm text-ash">Loading operational counts and audit activity…</div>
+      </WorkspaceShell>
+    );
+  }
 
-  const recentLogs = state.auditLog
-    .filter((l) => l.eventId === selectedEvent.id)
-    .slice(0, 6);
+  if (!dashboard) {
+    return (
+      <WorkspaceShell requiredRole="organizer" pageTitle="Command Dashboard" breadcrumb={"Command Hall · " + selectedEvent.name}>
+        <EmptyState title="Organizer dashboard unavailable" description={loadError ?? "Unable to load this event's operational dashboard."} />
+      </WorkspaceShell>
+    );
+  }
+
+  const counts = dashboard.counts;
+  const revealed = dashboard.event.isRevealed;
+  const schedule = dashboard.schedule as Record<string, string | null> | null;
+  const recentLogs: AuditEntry[] = dashboard.recentAudit.map((raw) => {
+    const entry = raw as Record<string, unknown>;
+    const entityType = String(entry.entity_type ?? "event");
+    const reason = typeof entry.reason === "string" ? entry.reason : "";
+    return {
+      id: String(entry.id ?? ""),
+      action: String(entry.action ?? "recorded_action").replaceAll("_", " "),
+      detail: reason || entityType + " record updated",
+      role: String(entry.actor_role ?? "system"),
+      timestamp: String(entry.created_at ?? ""),
+    };
+  });
 
   const tasks: { label: string; detail: string; href: string }[] = [];
-  if (pendingEvals > 0) {
+  if (counts.evaluationsPending > 0) {
     tasks.push({
-      label: `${pendingEvals} pending evaluation(s)`,
-      detail: "Track completion counts across assigned dossiers.",
+      label: counts.evaluationsPending + " evaluation(s) pending",
+      detail: "Track operational completion across assigned dossiers. Individual scores remain concealed until reveal.",
       href: "/organizer/judging",
     });
   }
-  if (tieCount > 0) {
+  if (counts.conflictsDeclared > 0) {
     tasks.push({
-      label: `${tieCount} project(s) share an exact weighted tie`,
-      detail: "Inspect tie-break order and record a panel decision before publishing.",
-      href: "/organizer/results",
-    });
-  }
-  if (conflicts.length > 0) {
-    tasks.push({
-      label: `${conflicts.length} judge(s) declared a conflict`,
-      detail: "Verify replacement coverage inside Judge Assignments.",
+      label: counts.conflictsDeclared + " declared conflict(s)",
+      detail: "Review conflict coverage and arrange eligible replacement assignments.",
       href: "/organizer/assignments",
     });
   }
-  if (selectedEvent.status !== "Published") {
+  if (dashboard.event.status !== "Published") {
     tasks.push({
       label: "Public results remain unpublished",
-      detail: "Run readiness checklist and confirm approval when ready.",
+      detail: "Check the publication schedule and operational readiness when the judging process is complete.",
       href: "/organizer/results",
     });
   }
+
+  const handlePostAnnouncement = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!eventSlug || !annTitle.trim() || !annBody.trim() || posting) return;
+    setPosting(true);
+    const result = await eventsApi.postAnnouncement(eventSlug, {
+      title: annTitle.trim(),
+      body: annBody.trim(),
+      pinned: annPinned,
+    });
+    setPosting(false);
+    if (!result.ok) {
+      pushToast("Announcement not posted", result.error.message, "error");
+      return;
+    }
+    setAnnTitle("");
+    setAnnBody("");
+    setAnnPinned(true);
+    setAnnOpen(false);
+    pushToast("Announcement posted", "Visible to participants in this event.", "success");
+  };
 
   return (
     <WorkspaceShell
       requiredRole="organizer"
       pageTitle="Command Dashboard"
-      breadcrumb={`Command Hall · ${selectedEvent.name}`}
+      breadcrumb={"Command Hall · " + selectedEvent.name}
     >
       <PageTransition className="space-y-6">
-        {/* Control Room Header */}
         <Card className="p-6 border-t-[3px] border-t-vermilion bg-ivory">
           <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-5">
             <div className="space-y-2">
               <div className="flex flex-wrap items-center gap-2.5">
                 <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-vermilion font-semibold">
-                  {selectedEvent.docketCode}
+                  {dashboard.event.docketCode}
                 </span>
-                <StatusBadge status={selectedEvent.status} />
+                <StatusBadge status={dashboard.event.status} />
+                {revealed && <StatusBadge status="Review Revealed" />}
               </div>
               <h2 className="font-editorial text-3xl font-semibold text-ink tracking-[-0.02em]">
-                {selectedEvent.name}
+                {dashboard.event.name}
               </h2>
               <p className="text-xs text-umber">
-                Next milestone cutoff:{" "}
-                <Countdown
-                  targetIso={selectedEvent.dates.judgingDeadline}
-                  timezone={selectedEvent.timezone}
-                  compact
-                />
+                {schedule?.judging_closes_at ? (
+                  <>
+                    Judging cutoff:{" "}
+                    <Countdown targetIso={schedule.judging_closes_at} timezone={dashboard.event.ianaTimezone} compact />
+                  </>
+                ) : schedule?.results_announcement_at ? (
+                  <>
+                    Results announcement:{" "}
+                    <Countdown targetIso={schedule.results_announcement_at} timezone={dashboard.event.ianaTimezone} compact />
+                  </>
+                ) : "Event milestone schedule not configured"}
               </p>
             </div>
-
             <div className="flex flex-wrap items-end gap-3">
-              <div className="w-[200px]">
-                <Select
-                  label="Event Stage"
-                  value={selectedEvent.status}
-                  onChange={(e) => {
-                    const nextStage = e.target.value as EventStage;
-                    updateEventStage(selectedEvent.id, nextStage);
-                    pushToast("Event stage updated", `Moved to "${nextStage}".`, "success");
-                  }}
-                >
-                  {STAGES.map((st) => (
-                    <option key={st} value={st}>
-                      {st}
-                    </option>
-                  ))}
-                </Select>
+              <div className="flex flex-col gap-1">
+                <span className="font-mono text-[9px] uppercase tracking-[0.14em] text-ash">Event Stage</span>
+                <StatusBadge status={dashboard.event.status} />
               </div>
               <Button variant="secondary" size="md" onClick={() => setAnnOpen(true)}>
                 <Megaphone className="h-3.5 w-3.5" />
@@ -173,7 +256,6 @@ export default function OrganizerDashboardPage() {
             </div>
           </div>
 
-          {/* Quick Actions Bar */}
           <div className="mt-5 pt-4 border-t border-stone flex flex-wrap gap-2">
             <ButtonLink href="/organizer/event" variant="secondary" size="sm">
               <Settings2 className="h-3.5 w-3.5" /> Edit Event
@@ -193,33 +275,31 @@ export default function OrganizerDashboardPage() {
           </div>
         </Card>
 
-        {/* 6 Operational Stats */}
         <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-4">
-          <StatCard label="Registrations" value={selectedEvent.participantCount} />
-          <StatCard label="Teams" value={teams.length} href="/organizer/teams" />
+          <StatCard label="Registrations" value={counts.participants} />
+          <StatCard label="Teams" value={counts.teams} href="/organizer/teams" />
           <StatCard
             label="Submissions"
-            value={submissions.length}
-            sublabel={`${finalizedSubs.length} finalized`}
+            value={counts.submissionsTotal}
+            sublabel={counts.submissionsFinalized + " finalized"}
             href="/organizer/submissions"
           />
-          <StatCard label="Judges" value={judges.length} href="/organizer/judges" />
+          <StatCard label="Judges" value={counts.judges} href="/organizer/judges" />
           <StatCard
             label="Pending Evals"
-            value={pendingEvals}
-            accent={pendingEvals > 0 ? "vermilion" : "pine"}
+            value={counts.evaluationsPending}
+            accent={counts.evaluationsPending > 0 ? "vermilion" : "pine"}
             href="/organizer/judging"
           />
           <StatCard
             label="Completed Evals"
-            value={completedEvals}
+            value={counts.evaluationsCompleted}
             accent="pine"
             href="/organizer/judging"
           />
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          {/* Tasks Needing Attention + Progress */}
           <div className="lg:col-span-7 space-y-6">
             <Card className="p-6 space-y-4">
               <div className="flex items-center justify-between">
@@ -231,21 +311,25 @@ export default function OrganizerDashboardPage() {
                   {tasks.length} open
                 </span>
               </div>
-              <div className="divide-y divide-stone/75">
-                {tasks.map((task) => (
-                  <Link
-                    key={task.label}
-                    href={task.href}
-                    className="py-3.5 flex items-center justify-between gap-4 hover:text-vermilion transition-colors"
-                  >
-                    <div>
-                      <p className="text-sm font-semibold text-ink">{task.label}</p>
-                      <p className="text-xs text-umber mt-0.5">{task.detail}</p>
-                    </div>
-                    <ArrowRight className="h-4 w-4 text-ash shrink-0" />
-                  </Link>
-                ))}
-              </div>
+              {tasks.length === 0 ? (
+                <p className="text-sm text-ash py-3">No operational alerts for this event.</p>
+              ) : (
+                <div className="divide-y divide-stone/75">
+                  {tasks.map((task) => (
+                    <Link
+                      key={task.label}
+                      href={task.href}
+                      className="py-3.5 flex items-center justify-between gap-4 hover:text-vermilion transition-colors"
+                    >
+                      <div>
+                        <p className="text-sm font-semibold text-ink">{task.label}</p>
+                        <p className="text-xs text-umber mt-0.5">{task.detail}</p>
+                      </div>
+                      <ArrowRight className="h-4 w-4 text-ash shrink-0" />
+                    </Link>
+                  ))}
+                </div>
+              )}
             </Card>
 
             <Card className="p-6 space-y-5">
@@ -253,17 +337,17 @@ export default function OrganizerDashboardPage() {
                 Submission &amp; Judging Progress
               </h3>
               <ProgressBar
-                value={finalizedSubs.length}
-                max={Math.max(1, submissions.length)}
+                value={counts.submissionsFinalized}
+                max={Math.max(1, counts.submissionsTotal)}
                 tone="pine"
-                label={`Finalized Submissions: ${finalizedSubs.length} of ${submissions.length}`}
+                label={"Finalized Submissions: " + counts.submissionsFinalized + " of " + counts.submissionsTotal}
                 showPercent
               />
               <ProgressBar
-                value={completedEvals}
-                max={Math.max(1, assignments.length)}
+                value={counts.evaluationsCompleted}
+                max={Math.max(1, counts.assignmentsTotal)}
                 tone="vermilion"
-                label={`Completed Evaluations: ${completedEvals} of ${assignments.length}`}
+                label={"Completed Evaluations: " + counts.evaluationsCompleted + " of " + counts.assignmentsTotal}
                 showPercent
               />
 
@@ -271,63 +355,55 @@ export default function OrganizerDashboardPage() {
                 <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-ash">
                   Judge Workload
                 </p>
-                <div className="space-y-2.5">
-                  {judges.map((judge) => {
-                    const jAssigned = assignments.filter((a) => a.judgeId === judge.id);
-                    const jDone = jAssigned.filter((a) => a.status === "Submitted").length;
-                    return (
+                {judges.length === 0 ? (
+                  <p className="text-xs text-ash">No judges have been invited to this event yet.</p>
+                ) : (
+                  <div className="space-y-2.5">
+                    {judges.map((judge) => (
                       <div key={judge.id} className="grid grid-cols-12 items-center gap-3 text-xs">
-                        <span className="col-span-5 font-medium text-ink truncate">
-                          {judge.name}
-                        </span>
+                        <span className="col-span-5 font-medium text-ink truncate">{judge.name}</span>
                         <div className="col-span-5">
                           <ProgressBar
-                            value={jDone}
-                            max={Math.max(1, jAssigned.length)}
-                            tone={jDone === jAssigned.length && jAssigned.length > 0 ? "pine" : "ink"}
+                            value={judge.completedCount}
+                            max={Math.max(1, judge.assignedCount)}
+                            tone={judge.completedCount >= judge.assignedCount && judge.assignedCount > 0 ? "pine" : "ink"}
                           />
                         </div>
                         <span className="col-span-2 text-right font-mono text-ash font-tabular">
-                          {jDone}/{jAssigned.length}
+                          {judge.completedCount}/{judge.assignedCount}
                         </span>
                       </div>
-                    );
-                  })}
-                </div>
+                    ))}
+                  </div>
+                )}
               </div>
             </Card>
           </div>
 
-          {/* Audit Activity */}
           <Card className="lg:col-span-5 p-6 space-y-4">
             <div className="flex items-center justify-between">
-              <h3 className="font-editorial text-xl font-semibold text-ink">
-                Recent Audit Record
-              </h3>
-              <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-ash">
-                Recorded Actions
-              </span>
+              <h3 className="font-editorial text-xl font-semibold text-ink">Recent Audit Record</h3>
+              <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-ash">Recorded Actions</span>
             </div>
-            <div className="divide-y divide-stone/75">
-              {recentLogs.map((log) => (
-                <div key={log.id} className="py-3 space-y-1">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-semibold text-ink">{log.action}</span>
-                    <span className="font-mono text-[10px] text-ash">
-                      {formatRelativeTime(log.timestamp)}
-                    </span>
+            {recentLogs.length === 0 ? (
+              <p className="text-sm text-ash py-3">No audit actions have been recorded yet.</p>
+            ) : (
+              <div className="divide-y divide-stone/75">
+                {recentLogs.map((log) => (
+                  <div key={log.id} className="py-3 space-y-1">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-semibold text-ink">{log.action}</span>
+                      <span className="font-mono text-[10px] text-ash">{formatRelativeTime(log.timestamp)}</span>
+                    </div>
+                    <p className="text-xs text-umber leading-relaxed">{log.detail}</p>
+                    <p className="font-mono text-[9px] uppercase tracking-[0.1em] text-ash">Actor role: {log.role}</p>
                   </div>
-                  <p className="text-xs text-umber leading-relaxed">{log.detail}</p>
-                  <p className="font-mono text-[9px] uppercase tracking-[0.1em] text-ash">
-                    {log.actor} ({log.role})
-                  </p>
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
+            )}
           </Card>
         </div>
 
-        {/* Announcement Modal */}
         <Modal
           open={annOpen}
           onClose={() => setAnnOpen(false)}
@@ -335,46 +411,33 @@ export default function OrganizerDashboardPage() {
           description="Announcements appear on participant Mission Scrolls dashboards."
           size="sm"
         >
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              if (!annTitle.trim() || !annBody.trim()) return;
-              postAnnouncement(selectedEvent.id, annTitle, annBody, annPinned);
-              setAnnTitle("");
-              setAnnBody("");
-              setAnnOpen(false);
-              pushToast("Announcement posted", "Visible to participants in this event.", "success");
-            }}
-            className="space-y-4"
-          >
+          <form onSubmit={handlePostAnnouncement} className="space-y-4">
             <Input
               label="Headline"
               placeholder="e.g. Final submission reminder"
               value={annTitle}
-              onChange={(e) => setAnnTitle(e.target.value)}
+              onChange={(event) => setAnnTitle(event.target.value)}
               required
             />
             <Textarea
               label="Message"
               placeholder="Concise operational guidance for teams…"
               value={annBody}
-              onChange={(e) => setAnnBody(e.target.value)}
+              onChange={(event) => setAnnBody(event.target.value)}
               required
             />
             <label className="flex items-center gap-2 text-xs text-ink cursor-pointer">
               <input
                 type="checkbox"
                 checked={annPinned}
-                onChange={(e) => setAnnPinned(e.target.checked)}
+                onChange={(event) => setAnnPinned(event.target.checked)}
                 className="accent-ink"
               />
               Pin to top of participant dashboards
             </label>
             <div className="flex justify-end gap-2 pt-2 border-t border-stone">
-              <Button variant="secondary" onClick={() => setAnnOpen(false)}>
-                Cancel
-              </Button>
-              <Button type="submit">Publish Notice</Button>
+              <Button variant="secondary" onClick={() => setAnnOpen(false)}>Cancel</Button>
+              <Button type="submit" loading={posting} disabled={posting}>Publish Notice</Button>
             </div>
           </form>
         </Modal>

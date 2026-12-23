@@ -52,7 +52,7 @@ export async function GET(
       ctx.supabase.rpc("get_judging_progress_counts" as never, { p_event_id: event.id } as never),
       ctx.supabase
         .from("audit_logs")
-        .select("id, actor_role, action, entity_type, entity_id, reason, old_value, new_value, created_at")
+        .select("id, actor_role, action, entity_type, reason, created_at")
         .eq("event_id", event.id)
         .order("created_at", { ascending: false })
         .limit(10),

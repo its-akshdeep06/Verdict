@@ -12,15 +12,29 @@ export async function GET(
     const supabase = await createSupabaseServerClient();
     const event = await resolveEventByIdOrSlug(supabase, slug);
     const ctx = await requireEventRole(event.id, ["organizer"]);
+    const isRevealed = Boolean(
+      event.reveal_at && new Date(event.reveal_at).getTime() <= Date.now()
+    );
 
-    const { data: logs } = await ctx.supabase
+    // During blind judging, do not expose the judge identity or evaluation/entity
+    // identifiers that could be correlated with assignments to infer who submitted.
+    const columns = isRevealed
+      ? "id, actor_user_id, actor_role, action, entity_type, entity_id, reason, old_value, new_value, created_at"
+      : "id, actor_role, action, entity_type, reason, created_at";
+
+    const { data, error } = await ctx.supabase
       .from("audit_logs")
-      .select("id, actor_user_id, actor_role, action, entity_type, entity_id, reason, old_value, new_value, created_at")
+      .select(columns)
       .eq("event_id", event.id)
       .order("created_at", { ascending: false })
       .limit(200);
 
-    return apiOk({ logs: logs ?? [] });
+    if (error) throw new Error(error.message);
+
+    return apiOk({
+      revealed: isRevealed,
+      logs: data ?? [],
+    });
   } catch (err) {
     return handleApiError(err);
   }
