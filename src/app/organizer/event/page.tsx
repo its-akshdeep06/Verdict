@@ -222,7 +222,7 @@ export default function OrganizerEventSetupPage() {
 
   if (loading) {
     return (
-      <WorkspaceShell requiredRole="organizer" pageTitle="Event Setup" breadcrumb={"Organizer Workspace Â· " + selectedEvent.name}>
+      <WorkspaceShell requiredRole="organizer" pageTitle="Event Setup" breadcrumb={"Organizer Workspace · " + selectedEvent.name}>
         <div className="py-16 text-center text-sm text-ash">Loading event configuration from VERDICT…</div>
       </WorkspaceShell>
     );
@@ -230,7 +230,7 @@ export default function OrganizerEventSetupPage() {
 
   if (!setup) {
     return (
-      <WorkspaceShell requiredRole="organizer" pageTitle="Event Setup" breadcrumb={"Organizer Workspace Â· " + selectedEvent.name}>
+      <WorkspaceShell requiredRole="organizer" pageTitle="Event Setup" breadcrumb={"Organizer Workspace · " + selectedEvent.name}>
         <EmptyState title="Event configuration unavailable" description={loadError ?? "Unable to load this event's configuration."} />
       </WorkspaceShell>
     );
@@ -471,7 +471,7 @@ function OrganizerEventSetupForm({
     <WorkspaceShell
       requiredRole="organizer"
       pageTitle="Event Setup"
-      breadcrumb={"Organizer Workspace Â· " + event.name}
+      breadcrumb={"Organizer Workspace · " + event.name}
     >
       <PageTransition className="space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
