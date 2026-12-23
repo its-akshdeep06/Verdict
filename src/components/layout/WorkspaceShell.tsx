@@ -270,6 +270,31 @@ export function WorkspaceShell({
           </span>
           {selectedEvent && <StatusBadge status={selectedEvent.status} />}
         </div>
+        {events.length > 1 && (
+          <div className="mt-3 lg:hidden">
+            <label htmlFor="workspace-event-select-mobile" className="block font-mono text-[9px] uppercase tracking-[0.12em] text-ash mb-1.5">
+              Switch event
+            </label>
+            <select
+              id="workspace-event-select-mobile"
+              value={selectedEvent?.id ?? ""}
+              onChange={(e) => {
+                if (e.target.value) {
+                  selectEventByIdOrSlug(e.target.value);
+                  pushToast("Event context updated", "Workspace refreshed for selected event.", "info");
+                  onNavigate?.();
+                }
+              }}
+              className="w-full min-w-0 bg-ivory border border-stone-strong rounded-lg px-2.5 py-2 text-xs font-medium text-ink cursor-pointer focus:outline-none focus:border-ink"
+            >
+              {events.map((evt) => (
+                <option key={evt.id} value={evt.id}>
+                  {evt.name}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
       </div>
 
       <nav
