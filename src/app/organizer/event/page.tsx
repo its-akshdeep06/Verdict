@@ -487,7 +487,10 @@ function OrganizerEventSetupForm({
               key={item.id}
               type="button"
               role="tab"
+              id={`event-tab-${item.id}`}
+              aria-controls={`event-panel-${item.id}`}
               aria-selected={tab === item.id}
+              tabIndex={tab === item.id ? 0 : -1}
               aria-label={item.label}
               onClick={() => switchTab(item.id)}
               className={cn(
@@ -500,7 +503,7 @@ function OrganizerEventSetupForm({
           ))}
         </div>
 
-        <Card className="p-6 sm:p-8 max-w-4xl space-y-6">
+        <Card id={`event-panel-${tab}`} role="tabpanel" aria-labelledby={`event-tab-${tab}`} tabIndex={0} className="p-6 sm:p-8 max-w-4xl space-y-6">
           {tab === "general" && (
             <div className="space-y-5">
               <Input label="Event Title" value={name} onChange={(event) => { setName(event.target.value); markDirty(); }} />
