@@ -123,6 +123,8 @@ export default function LoginPage() {
               type={showPassword ? "text" : "password"}
               autoComplete="current-password"
               required
+              aria-invalid={Boolean(errors.password)}
+              aria-describedby={errors.password ? "login-password-error" : undefined}
               placeholder="Enter password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
@@ -142,7 +144,7 @@ export default function LoginPage() {
             </button>
           </div>
           {errors.password && (
-            <p role="alert" className="text-xs text-vermilion">
+            <p id="login-password-error" role="alert" className="text-xs text-vermilion">
               {errors.password}
             </p>
           )}
