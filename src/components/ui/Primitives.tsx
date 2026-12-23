@@ -94,7 +94,12 @@ interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
 }
 
 export function Input({ label, error, hint, id, className, ...rest }: InputProps) {
-  const inputId = id || (label ? label.toLowerCase().replace(/\s+/g, "-") : undefined);
+  const generatedId = React.useId().replace(/:/g, "");
+  const inputId =
+    id ||
+    (label
+      ? `${label.toLowerCase().replace(/\s+/g, "-")}-${generatedId}`
+      : generatedId);
   const describedBy = [rest["aria-describedby"], error && inputId ? `${inputId}-error` : undefined, !error && hint && inputId ? `${inputId}-hint` : undefined].filter(Boolean).join(" ") || undefined;
   return (
     <div className="w-full space-y-1.5">
@@ -133,7 +138,12 @@ interface TextareaProps extends React.TextareaHTMLAttributes<HTMLTextAreaElement
 }
 
 export function Textarea({ label, error, hint, id, className, ...rest }: TextareaProps) {
-  const inputId = id || (label ? label.toLowerCase().replace(/\s+/g, "-") : undefined);
+  const generatedId = React.useId().replace(/:/g, "");
+  const inputId =
+    id ||
+    (label
+      ? `${label.toLowerCase().replace(/\s+/g, "-")}-${generatedId}`
+      : generatedId);
   const describedBy = [rest["aria-describedby"], error && inputId ? `${inputId}-error` : undefined, !error && hint && inputId ? `${inputId}-hint` : undefined].filter(Boolean).join(" ") || undefined;
   return (
     <div className="w-full space-y-1.5">
@@ -173,7 +183,12 @@ interface SelectProps extends React.SelectHTMLAttributes<HTMLSelectElement> {
 }
 
 export function Select({ label, error, hint, id, className, children, ...rest }: SelectProps) {
-  const inputId = id || (label ? label.toLowerCase().replace(/\s+/g, "-") : undefined);
+  const generatedId = React.useId().replace(/:/g, "");
+  const inputId =
+    id ||
+    (label
+      ? `${label.toLowerCase().replace(/\s+/g, "-")}-${generatedId}`
+      : generatedId);
   const describedBy = [rest["aria-describedby"], error && inputId ? `${inputId}-error` : undefined, !error && hint && inputId ? `${inputId}-hint` : undefined].filter(Boolean).join(" ") || undefined;
   return (
     <div className="w-full space-y-1.5">
