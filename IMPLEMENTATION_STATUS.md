@@ -56,3 +56,10 @@ Last audited: 2026-12-23
 - Migrated the event detail page off removed mock selectors to eventsApi.getBySlug; it now handles loading, unavailable records, and missing schedule/rules without fabricating values.
 - Event entry now checks the signed-in user membership for this event, routes existing judges/organizers/participants to their workspaces, and uses the authenticated event join endpoint for new participant memberships.
 - Targeted ESLint passed for the public event API and detail page. Unit tests passed (1 file, 5 tests). Full TypeScript still fails elsewhere in the legacy frontend, but the public event detail page, its API route, and shared service showed no TypeScript diagnostics in the latest run.
+
+## Public Hall of Champions recovery (2026-12-23)
+
+- Replaced client-side mock ranking calculations with the public results API and its immutable published snapshot.
+- The page now renders only the sanitized snapshot payload; it does not query submissions, teams, evaluations, rubric data, or draft scores directly from the browser.
+- Removed the sample-results shortcut from unpublished events. Track filters, criteria averages, awards, scores, and links now come only from the approved snapshot, respecting server-side visibility settings.
+- Targeted ESLint passed for the migrated results page. The latest full TypeScript run still fails in other legacy files, but it reported no diagnostics in the results page or shared results API types.
