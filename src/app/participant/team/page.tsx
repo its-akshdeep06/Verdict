@@ -278,6 +278,16 @@ function ParticipantTeamPageContent() {
     }
   };
 
+  const handleCopyInviteLink = async () => {
+    if (!inviteLink) return;
+    try {
+      await navigator.clipboard.writeText(inviteLink);
+      pushToast("Invitation link copied", "Share it only with the intended teammate.", "success");
+    } catch {
+      pushToast("Copy unavailable", "Select and copy the invitation link manually.", "error");
+    }
+  };
+
   const handleRevokeCode = async () => {
     if (!team) return;
     setBusy(true);
@@ -551,7 +561,7 @@ function ParticipantTeamPageContent() {
                     {inviteLink && (
                       <div className="space-y-2 rounded-lg border border-brass-border bg-brass-soft p-3">
                         <p className="text-xs text-umber">Email could not be delivered. Share this private invitation link with the intended recipient:</p>
-                        <button type="button" onClick={() => navigator.clipboard?.writeText(inviteLink)} className="text-xs font-medium text-ink underline break-all text-left">{inviteLink}</button>
+                        <button type="button" onClick={() => void handleCopyInviteLink()} aria-label="Copy team invitation link" className="text-xs font-medium text-ink underline break-all text-left">{inviteLink}</button>
                       </div>
                     )}
                     {pendingInvitations.length > 0 && (
