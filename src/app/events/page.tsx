@@ -2,7 +2,7 @@
 
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Calendar, MapPin, Trophy, Users } from "lucide-react";
+import { ArrowRight, Calendar, MapPin, Trophy, Layers } from "lucide-react";
 import { PublicShell } from "@/components/layout/PublicShell";
 import { PageTransition } from "@/components/ui/Motion";
 import { ButtonLink, StatusBadge } from "@/components/ui/Primitives";
@@ -14,12 +14,12 @@ import { cn } from "@/lib/formatters";
 type EventFilter = "all" | "active" | "upcoming" | "published";
 
 export default function ExploreEventsPage() {
-  const { state } = useVerdict();
+  const { events, loadingEvents, backendError } = useVerdict();
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<EventFilter>("all");
 
   const filtered = useMemo(() => {
-    return state.events.filter((evt) => {
+    return events.filter((evt) => {
       if (filter === "active") {
         if (!["Registration Open", "Submission Open", "Judging", "Review Insights", "Results Ready"].includes(evt.status)) {
           return false;
@@ -41,7 +41,7 @@ export default function ExploreEventsPage() {
         evt.tracks.some((t) => t.name.toLowerCase().includes(q))
       );
     });
-  }, [state.events, query, filter]);
+  }, [events, query, filter]);
 
   const filterOptions: { id: EventFilter; label: string }[] = [
     { id: "all", label: "All Events" },
@@ -94,7 +94,11 @@ export default function ExploreEventsPage() {
             />
           </div>
 
-          {filtered.length === 0 ? (
+          {loadingEvents ? (
+            <div className="py-16 text-center text-sm text-ash">Loading public event listings…</div>
+          ) : backendError ? (
+            <EmptyState title="Event listings are unavailable" description={backendError} />
+          ) : filtered.length === 0 ? (
             <EmptyState
               title="No matching events"
               description="Try clearing your search or switching the event filter."
@@ -156,11 +160,11 @@ export default function ExploreEventsPage() {
                     <div className="grid grid-cols-2 gap-2 text-xs text-umber">
                       <span className="flex items-center gap-1.5">
                         <Calendar className="h-3.5 w-3.5 text-ash shrink-0" />
-                        {formatShortDate(evt.dates.eventStart)}
+                        {evt.eventStart ? formatShortDate(evt.eventStart) : "Dates to be announced"}
                       </span>
                       <span className="flex items-center gap-1.5">
-                        <Users className="h-3.5 w-3.5 text-ash shrink-0" />
-                        {evt.participantCount} builders
+                        <Layers className="h-3.5 w-3.5 text-ash shrink-0" />
+                        {evt.tracks.length} tracks
                       </span>
                       <span className="flex items-center gap-1.5 col-span-2">
                         <MapPin className="h-3.5 w-3.5 text-ash shrink-0" />

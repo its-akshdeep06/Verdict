@@ -76,10 +76,10 @@ const HERO_STAGES = [
 ] as const;
 
 export default function LandingPage() {
-  const { state } = useVerdict();
+  const { events, loadingEvents } = useVerdict();
   const [heroStageId, setHeroStageId] = useState<(typeof HERO_STAGES)[number]["id"]>("submit");
-  const featuredEvents = state.events.filter((e) => e.featured);
-  const publishedEvent = state.events.find((e) => e.status === "Published");
+  const featuredEvents = events.filter((e) => e.featured);
+  const publishedEvent = events.find((e) => e.status === "Published");
   const activeHeroStage =
     HERO_STAGES.find((s) => s.id === heroStageId) ?? HERO_STAGES[0];
 
@@ -466,7 +466,11 @@ export default function LandingPage() {
           </ScrollReveal>
 
           <div className="divide-y divide-stone border-b border-stone">
-            {featuredEvents.map((evt, idx) => (
+            {loadingEvents ? (
+              <p className="py-10 text-center text-sm text-ash">Loading featured events…</p>
+            ) : featuredEvents.length === 0 ? (
+              <p className="py-10 text-center text-sm text-ash">No featured events are currently listed.</p>
+            ) : featuredEvents.map((evt, idx) => (
               <ScrollReveal key={evt.id} delay={idx * 0.07}>
                 <article className="py-9 px-4 -mx-4 rounded-2xl grid grid-cols-1 lg:grid-cols-12 gap-6 items-center group transition-all duration-250 hover:bg-ivory hover:shadow-[0_14px_34px_-22px_rgba(20,18,16,0.25)]">
                   <div className="lg:col-span-2 space-y-2">
@@ -498,9 +502,9 @@ export default function LandingPage() {
                   </div>
                   <div className="lg:col-span-2 text-xs text-umber space-y-1">
                     <p className="font-medium text-ink">{evt.location}</p>
-                    <p>{formatShortDate(evt.dates.eventStart)}</p>
+                    <p>{evt.eventStart ? formatShortDate(evt.eventStart) : "Dates to be announced"}</p>
                     <p className="font-mono text-[11px] text-ash">
-                      {evt.participantCount} builders
+                      {evt.tracks.length} tracks
                     </p>
                   </div>
                   <div className="lg:col-span-2 flex flex-wrap lg:flex-col lg:items-end gap-2">

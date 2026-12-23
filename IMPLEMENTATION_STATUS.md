@@ -46,3 +46,6 @@ Last audited: 2026-12-23
 - Converted login and participant registration to await actual authentication API responses, removed the login page's mock demo entry, and preserve email-verification flow handling.
 - Added and passed five focused unit tests for critical business rules.
 - Ran typecheck, lint, test, build, and whitespace validation. Only the unit tests pass; compile/lint/build failures are recorded above.
+
+
+## Public event discovery recovery (2026-12-23)

@@ -123,6 +123,8 @@ export const eventsApi = {
         featured: boolean;
         iana_timezone: string;
         created_at: string;
+        event_start: string | null;
+        tracks: Array<{ id: string; name: string }>;
       }>;
     }>("/api/v1/events"),
   getBySlug: (slug: string) =>

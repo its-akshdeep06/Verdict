@@ -15,7 +15,34 @@ export async function GET() {
 
     if (error) throw new Error(error.message);
 
-    return apiOk({ events: events ?? [] });
+    const publicEvents = await Promise.all(
+      (events ?? []).map(async (event) => {
+        const [{ data: schedule, error: scheduleError }, { data: tracks, error: tracksError }] =
+          await Promise.all([
+            supabase
+              .from("event_schedules")
+              .select("event_starts_at")
+              .eq("event_id", event.id)
+              .maybeSingle(),
+            supabase
+              .from("event_tracks")
+              .select("id, name")
+              .eq("event_id", event.id)
+              .order("position", { ascending: true }),
+          ]);
+
+        if (scheduleError) throw new Error(scheduleError.message);
+        if (tracksError) throw new Error(tracksError.message);
+
+        return {
+          ...event,
+          event_start: schedule?.event_starts_at ?? null,
+          tracks: tracks ?? [],
+        };
+      })
+    );
+
+    return apiOk({ events: publicEvents });
   } catch (err) {
     return handleApiError(err);
   }

@@ -35,6 +35,8 @@ export interface EventSummary {
   status: string;
   featured: boolean;
   timezone: string;
+  eventStart: string | null;
+  tracks: { id: string; name: string }[];
 }
 
 export interface NotificationEntry {
@@ -124,6 +126,8 @@ export function VerdictProvider({ children }: { children: React.ReactNode }) {
       status: e.status,
       featured: e.featured,
       timezone: e.iana_timezone,
+      eventStart: e.event_start,
+      tracks: e.tracks,
     }));
     setEvents(mapped);
     setSelectedEventId((prev) => {
