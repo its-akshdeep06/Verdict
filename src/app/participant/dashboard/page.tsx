@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -22,14 +22,141 @@ import {
   ProgressBar,
   StatusBadge,
 } from "@/components/ui/Primitives";
-import { NoEventSelected } from "@/components/ui/DataDisplay";
+import { EmptyState, NoEventSelected } from "@/components/ui/DataDisplay";
 import { useVerdict } from "@/context/VerdictContext";
-import { getMyTeam, getTeamSubmission } from "@/services/verdictService";
+import { eventsApi, submissionsApi, teamsApi } from "@/services/verdictService";
 import { formatDateTime } from "@/lib/formatters";
 import { validateFullSubmission } from "@/lib/validators";
+import type { Submission } from "@/types/verdict";
+
+interface DashboardSubmission {
+  id: string;
+  docketId: string;
+  title: string;
+  tagline: string;
+  status: string;
+  updatedAt: string;
+  reopenedReason?: string;
+  validationFields: Partial<Submission>;
+}
+
+interface DashboardData {
+  team: null | {
+    id: string;
+    name: string;
+    members: Array<{ userId: string; name: string; email: string; roleLabel: string; isLeader: boolean; joinedAt: string }>;
+  };
+  submission: DashboardSubmission | null;
+  announcements: Array<{ id: string; title: string; body: string; pinned: boolean; author: string }>;
+  maxTeamSize: number | null;
+  submissionDeadline: string | null;
+  schedule: Array<{ id: string; phase: string; title: string; dateTime: string }>;
+}
 
 export default function ParticipantDashboardPage() {
-  const { state, currentUser, selectedEvent } = useVerdict();
+  const { hydrated, currentUser, selectedEvent } = useVerdict();
+  const eventId = selectedEvent?.id;
+  const eventSlug = selectedEvent?.slug;
+  const [dashboard, setDashboard] = useState<DashboardData | null>(null);
+  const [loadedEventId, setLoadedEventId] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const loading = Boolean(eventId && loadedEventId !== eventId);
+
+  useEffect(() => {
+    if (!eventId || !eventSlug || !currentUser) return;
+    let active = true;
+
+    Promise.all([
+      teamsApi.getMine(eventSlug),
+      submissionsApi.getMine(eventSlug),
+      eventsApi.announcements(eventSlug),
+      eventsApi.getBySlug(eventSlug),
+    ]).then(([teamResult, submissionResult, announcementResult, eventResult]) => {
+      if (!active) return;
+      const failure = [teamResult, submissionResult, announcementResult, eventResult].find((item) => !item.ok);
+      if (failure && !failure.ok) {
+        setDashboard(null);
+        setLoadError(failure.error.message);
+        setLoadedEventId(eventId);
+        return;
+      }
+
+      if (!teamResult.ok || !submissionResult.ok || !announcementResult.ok || !eventResult.ok) return;
+
+      const raw = submissionResult.data.submission as Record<string, unknown> | null;
+      const readText = (key: string) => typeof raw?.[key] === "string" ? raw[key] as string : "";
+      const readList = (key: string) => Array.isArray(raw?.[key]) ? (raw[key] as string[]) : [];
+      const validationFields: Partial<Submission> = raw ? {
+        title: readText("title"),
+        tagline: readText("tagline"),
+        trackId: readText("track_id"),
+        problem: readText("problem"),
+        targetUsers: readText("target_users"),
+        solution: readText("solution"),
+        valueProposition: readText("value_proposition"),
+        differentiator: readText("differentiator"),
+        features: readList("features"),
+        techStack: readList("tech_stack"),
+        githubUrl: readText("github_url"),
+        liveDemoUrl: readText("live_demo_url"),
+        videoUrl: readText("video_url"),
+        preExistingWorkDisclosure: readText("pre_existing_work_disclosure"),
+        aiToolsDisclosure: readText("ai_tools_disclosure"),
+      } : {};
+
+      const submission: DashboardSubmission | null = raw ? {
+        id: readText("id"),
+        docketId: readText("docket_id"),
+        title: readText("title"),
+        tagline: readText("tagline"),
+        status: readText("status"),
+        updatedAt: readText("updated_at"),
+        reopenedReason: readText("reopened_reason") || undefined,
+        validationFields,
+      } : null;
+
+      setDashboard({
+        team: teamResult.data.team
+          ? { ...teamResult.data.team, members: teamResult.data.members }
+          : null,
+        submission,
+        announcements: announcementResult.data.announcements.map((announcement) => ({
+          id: announcement.id,
+          title: announcement.title,
+          body: announcement.body,
+          pinned: announcement.pinned,
+          author: "Event organizer",
+        })),
+        maxTeamSize: eventResult.data.rules?.max_team_size ?? null,
+        submissionDeadline: eventResult.data.schedule?.submission_closes_at ?? null,
+        schedule: eventResult.data.scheduleItems.map((item) => ({
+          id: item.id,
+          phase: item.phase,
+          title: item.title,
+          dateTime: item.display_time,
+        })),
+      });
+      setLoadError(null);
+      setLoadedEventId(eventId);
+    }).catch((error: unknown) => {
+      if (!active) return;
+      setDashboard(null);
+      setLoadError(error instanceof Error ? error.message : "Unable to load your event workspace.");
+      setLoadedEventId(eventId);
+    });
+
+    return () => {
+      active = false;
+    };
+  }, [eventId, eventSlug, currentUser]);
+
+  if (!hydrated) {
+    return (
+      <WorkspaceShell requiredRole="participant" pageTitle="Mission Dashboard" breadcrumb="Mission Scrolls">
+        <div className="py-16 text-center text-sm text-ash">Loading Mission Scrolls…</div>
+      </WorkspaceShell>
+    );
+  }
 
   if (!selectedEvent || !currentUser) {
     return (
@@ -39,11 +166,25 @@ export default function ParticipantDashboardPage() {
     );
   }
 
-  const team = getMyTeam(state, selectedEvent.id, currentUser.id);
-  const submission = team ? getTeamSubmission(state, selectedEvent.id, team.id) : undefined;
-  const announcements = state.announcements.filter((a) => a.eventId === selectedEvent.id);
+  if (loading) {
+    return (
+      <WorkspaceShell requiredRole="participant" pageTitle="Mission Dashboard" breadcrumb={"Mission Scrolls · " + selectedEvent.name}>
+        <div className="py-16 text-center text-sm text-ash">Loading your team and submission…</div>
+      </WorkspaceShell>
+    );
+  }
+
+  if (!dashboard) {
+    return (
+      <WorkspaceShell requiredRole="participant" pageTitle="Mission Dashboard" breadcrumb={"Mission Scrolls · " + selectedEvent.name}>
+        <EmptyState title="Mission data unavailable" description={loadError ?? "Unable to load this event's participant data."} />
+      </WorkspaceShell>
+    );
+  }
+
+  const { team, submission, announcements } = dashboard;
   const isFinalized = submission?.status === "Submitted" || submission?.status === "Locked";
-  const validation = submission ? validateFullSubmission(submission) : { isValid: false };
+  const validation = submission ? validateFullSubmission(submission.validationFields) : { isValid: false };
 
   const checklist = [
     {
@@ -140,12 +281,10 @@ export default function ParticipantDashboardPage() {
                   <Trophy className="h-4 w-4 text-brass-bright" />
                   View Published Results
                 </ButtonLink>
+              ) : dashboard.submissionDeadline ? (
+                <Countdown targetIso={dashboard.submissionDeadline} timezone={selectedEvent.timezone} label="Submission Cutoff" />
               ) : (
-                <Countdown
-                  targetIso={selectedEvent.dates.submissionDeadline}
-                  timezone={selectedEvent.timezone}
-                  label="Submission Cutoff"
-                />
+                <p className="text-xs text-ash">Submission cutoff to be announced</p>
               )}
             </div>
           </div>
@@ -167,7 +306,7 @@ export default function ParticipantDashboardPage() {
                 </p>
                 <p className="text-xs text-umber">
                   {team
-                    ? `${team.members.length} of ${selectedEvent.rules.maxTeamSize} members · ${team.inviteCode}`
+                    ? `${team.members.length} members`
                     : "Create a team or join with an invite code."}
                 </p>
               </div>
@@ -334,7 +473,7 @@ export default function ParticipantDashboardPage() {
                 </Link>
               </div>
               <div className="divide-y divide-stone/75">
-                {selectedEvent.schedule.slice(0, 4).map((sch) => (
+                {dashboard.schedule.slice(0, 4).map((sch) => (
                   <div key={sch.id} className="py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-xs">
                     <span className="font-medium text-ink">
                       <span className="font-editorial italic text-vermilion mr-1.5">

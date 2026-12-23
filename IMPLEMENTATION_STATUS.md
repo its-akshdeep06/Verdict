@@ -63,3 +63,11 @@ Last audited: 2026-12-23
 - The page now renders only the sanitized snapshot payload; it does not query submissions, teams, evaluations, rubric data, or draft scores directly from the browser.
 - Removed the sample-results shortcut from unpublished events. Track filters, criteria averages, awards, scores, and links now come only from the approved snapshot, respecting server-side visibility settings.
 - Targeted ESLint passed for the migrated results page. The latest full TypeScript run still fails in other legacy files, but it reported no diagnostics in the results page or shared results API types.
+
+## Participant dashboard recovery (2026-12-23)
+
+- Replaced mock shared-state reads with real team, submission, announcement, and event-detail API requests.
+- Dashboard now derives progress from the user team and saved submission, handles unavailable/loading states, and uses actual schedule cutoffs and team membership data.
+- Removed references to the deleted mock selectors, demo invite code, participant-count/date/rules fields that are not part of the shared event summary.
+- Targeted ESLint passed; the full TypeScript command still exits non-zero due to remaining legacy pages, but reported no diagnostics for the participant dashboard or shared service types.
+- The unit test suite was previously verified 5/5 on this recovery branch; no production database or deployment changes were made.
