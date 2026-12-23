@@ -497,14 +497,15 @@ export function WorkspaceShell({
             {requiredRole === "participant" && (
               <button
                 type="button"
+                aria-label="Sign out"
                 onClick={async () => {
                   await logout();
                   router.push("/");
                 }}
-                className="hidden sm:flex items-center gap-2 h-9 px-3 border border-stone bg-ivory hover:border-ink rounded-lg text-xs font-medium text-umber hover:text-ink transition-colors cursor-pointer"
+                className="flex items-center gap-2 h-9 px-2 sm:px-3 border border-stone bg-ivory hover:border-ink rounded-lg text-xs font-medium text-umber hover:text-ink transition-colors cursor-pointer"
               >
                 <LogOut className="h-3.5 w-3.5" />
-                Sign Out
+                <span className="hidden sm:inline">Sign Out</span>
               </button>
             )}
 
