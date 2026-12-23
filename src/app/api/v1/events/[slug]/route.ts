@@ -1,6 +1,7 @@
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { apiOk, DomainError, handleApiError } from "@/lib/api/response";
 import { requireEventRole } from "@/server/auth/guards";
+import { getWindowState } from "@/lib/schedule";
 
 export async function GET(
   _request: Request,
@@ -78,6 +79,17 @@ export async function GET(
       faqsError;
     if (queryError) throw new Error(queryError.message);
 
+    const serverNow = new Date();
+    const scheduleWithWindow = schedule
+      ? {
+          ...schedule,
+          submission_window_state: schedule.submission_opens_at && schedule.submission_closes_at
+            ? getWindowState(serverNow, schedule.submission_opens_at, schedule.submission_closes_at)
+            : "before",
+          server_now: serverNow.toISOString(),
+        }
+      : null;
+
     return apiOk({
       event: {
         id: event.id,
@@ -93,7 +105,7 @@ export async function GET(
         featured: event.featured,
         iana_timezone: event.iana_timezone,
       },
-      schedule,
+      schedule: scheduleWithWindow,
       rules,
       tracks: tracks ?? [],
       scheduleItems: scheduleItems ?? [],

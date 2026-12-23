@@ -16,7 +16,6 @@ import { mapSubmissionRecord } from "@/lib/submissionMapping";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { useToast } from "@/components/ui/Toast";
 import { validateFullSubmission, validateSubmissionForStep } from "@/lib/validators";
-import { getWindowState } from "@/lib/schedule";
 import { cn } from "@/lib/formatters";
 
 const STEPS = [
@@ -341,10 +340,8 @@ function SubmissionWizardForm({
   const hasSubmissionWindow = Boolean(submissionOpensAt && submissionClosesAt);
   const reopenedDeadline = existing?.status === "Reopened" ? existing.reopenedDeadline : null;
   const submissionWindowState = reopenedDeadline
-    ? (Date.now() <= new Date(reopenedDeadline).getTime() ? "open" : "closed")
-    : hasSubmissionWindow
-      ? getWindowState(new Date(), submissionOpensAt!, submissionClosesAt!)
-      : "before";
+    ? (eventData.schedule?.server_now && new Date(eventData.schedule.server_now).getTime() <= new Date(reopenedDeadline).getTime() ? "open" : "closed")
+    : eventData.schedule?.submission_window_state ?? "before";
 
   if (submissionWindowState !== "open") {
     const formatScheduleDate = (value: string) =>
