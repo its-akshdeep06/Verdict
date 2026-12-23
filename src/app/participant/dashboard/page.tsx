@@ -269,6 +269,7 @@ export default function ParticipantDashboardPage() {
       requiredRole="participant"
       pageTitle="Mission Dashboard"
       breadcrumb={`Participant Workspace · ${selectedEvent.name}`}
+      mobileAction={{ href: nextAction.href, label: nextAction.cta }}
     >
       <PageTransition className="space-y-6">
         <Card className="p-6 sm:p-8 border-t-[3px] border-t-pine bg-ivory">

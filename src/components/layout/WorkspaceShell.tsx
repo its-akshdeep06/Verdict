@@ -80,11 +80,13 @@ export function WorkspaceShell({
   requiredRole,
   pageTitle,
   breadcrumb,
+  mobileAction,
   children,
 }: {
   requiredRole: UserRole;
   pageTitle: string;
   breadcrumb?: string;
+  mobileAction?: { href: string; label: string };
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
@@ -641,13 +643,13 @@ export function WorkspaceShell({
           {children}
         </main>
 
-        {requiredRole === "participant" && pathname === "/participant/dashboard" && (
+        {requiredRole === "participant" && pathname === "/participant/dashboard" && mobileAction && (
           <div className="sm:hidden sticky bottom-0 z-30 border-t border-stone bg-ivory/96 backdrop-blur px-4 py-3">
             <Link
-              href="/participant/submission"
+              href={mobileAction.href}
               className="w-full flex items-center justify-center bg-ink text-paper py-2.5 text-sm font-medium rounded-lg"
             >
-              Open Project Submission
+              {mobileAction.label}
             </Link>
           </div>
         )}
