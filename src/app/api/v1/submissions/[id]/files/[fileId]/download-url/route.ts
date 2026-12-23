@@ -26,12 +26,15 @@ export async function GET(
       throw new DomainError(404, "NOT_FOUND", "File not found or not accessible.");
     }
 
-    const { data: judgeAssignment } = await supabase
+    const { data: judgeAssignment, error: judgeAssignmentError } = await supabase
       .from("judge_assignments")
       .select("id")
       .eq("submission_id", id)
       .eq("judge_id", user.id)
       .maybeSingle();
+    if (judgeAssignmentError) {
+      throw new DomainError(500, "INTERNAL_ERROR", "Unable to verify file access.");
+    }
     const dotIndex = fileRow.original_filename.lastIndexOf(".");
     const extension = dotIndex > 0 ? fileRow.original_filename.slice(dotIndex) : "";
     const filename = judgeAssignment ? "supporting-file" + extension : fileRow.original_filename;
