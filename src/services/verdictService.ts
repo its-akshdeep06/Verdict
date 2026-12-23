@@ -129,11 +129,54 @@ export const eventsApi = {
     }>("/api/v1/events"),
   getBySlug: (slug: string) =>
     apiFetch<{
-      event: Record<string, unknown>;
-      schedule: Record<string, string> | null;
-      rules: Record<string, unknown> | null;
+      event: {
+        id: string;
+        slug: string;
+        docket_code: string;
+        name: string;
+        tagline: string;
+        description: string;
+        organizer_org: string;
+        location: string;
+        format: "Online" | "Hybrid" | "In-Person";
+        status: string;
+        featured: boolean;
+        iana_timezone: string;
+        contact_email: string;
+        published_snapshot_id: string | null;
+        reveal_at: string | null;
+      };
+      schedule: {
+        registration_opens_at: string;
+        registration_closes_at: string;
+        team_formation_closes_at: string;
+        event_starts_at: string;
+        event_ends_at: string;
+        submission_opens_at: string;
+        submission_closes_at: string;
+        judging_starts_at: string;
+        judging_closes_at: string;
+        results_announcement_at: string;
+      } | null;
+      rules: {
+        eligibility: string;
+        solo_allowed: boolean;
+        min_team_size: number;
+        max_team_size: number;
+        accepted_mime_types: string[];
+        max_upload_size_mb: number;
+        late_policy: string;
+        judges_required_per_project: number;
+        score_scale_max: number;
+        public_show_criterion_averages: boolean;
+        public_show_approved_feedback: boolean;
+        public_show_links: boolean;
+      } | null;
       tracks: Array<{ id: string; name: string; description: string; instructions: string | null; position: number }>;
-    }>(`/api/v1/events/${encodeURIComponent(slug)}`),
+      scheduleItems: Array<{ id: string; phase: string; title: string; display_time: string; description: string; position: number }>;
+      prizes: Array<{ id: string; rank_label: string; title: string; amount: string; notes: string | null; position: number }>;
+      faqs: Array<{ id: string; question: string; answer: string; position: number }>;
+    }>("/api/v1/events/" + encodeURIComponent(slug)),
   getPublishedResults: (slug: string) =>
     apiFetch<{
       published: boolean;

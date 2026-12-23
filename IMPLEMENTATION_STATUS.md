@@ -49,3 +49,10 @@ Last audited: 2026-12-23
 
 
 ## Public event discovery recovery (2026-12-23)
+
+## Public event detail recovery (2026-12-23)
+
+- Expanded the public event detail API to return schedule items, prizes, FAQs, rules, and tracks from their event-scoped tables.
+- Migrated the event detail page off removed mock selectors to eventsApi.getBySlug; it now handles loading, unavailable records, and missing schedule/rules without fabricating values.
+- Event entry now checks the signed-in user membership for this event, routes existing judges/organizers/participants to their workspaces, and uses the authenticated event join endpoint for new participant memberships.
+- Targeted ESLint passed for the public event API and detail page. Unit tests passed (1 file, 5 tests). Full TypeScript still fails elsewhere in the legacy frontend, but the public event detail page, its API route, and shared service showed no TypeScript diagnostics in the latest run.

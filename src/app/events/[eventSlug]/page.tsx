@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import {
@@ -11,7 +11,7 @@ import {
   MapPin,
   ShieldCheck,
   Trophy,
-  Users,
+  Layers,
 } from "lucide-react";
 import { PublicShell } from "@/components/layout/PublicShell";
 import { PageTransition } from "@/components/ui/Motion";
@@ -24,26 +24,151 @@ import {
 } from "@/components/ui/Primitives";
 import { EmptyState } from "@/components/ui/DataDisplay";
 import { useVerdict } from "@/context/VerdictContext";
-import { getEventBySlug } from "@/services/verdictService";
+import { eventsApi } from "@/services/verdictService";
 import { formatDateTime } from "@/lib/formatters";
 import { useToast } from "@/components/ui/Toast";
 
+interface EventDetailsView {
+  id: string;
+  slug: string;
+  docketCode: string;
+  name: string;
+  tagline: string;
+  description: string;
+  organizerOrg: string;
+  location: string;
+  format: "Online" | "Hybrid" | "In-Person";
+  status: string;
+  timezone: string;
+  contactEmail: string;
+  dates: { eventStart: string | null; submissionDeadline: string | null };
+  tracks: Array<{ id: string; name: string; description: string; instructions: string | null }>;
+  schedule: Array<{ id: string; phase: string; title: string; dateTime: string; description: string }>;
+  prizes: Array<{ id: string; rank: string; title: string; amount: string; notes: string | null }>;
+  faqs: Array<{ id: string; question: string; answer: string }>;
+  rules: null | {
+    eligibility: string;
+    soloAllowed: boolean;
+    minTeamSize: number;
+    maxTeamSize: number;
+    judgesRequiredPerProject: number;
+    scoreScaleMax: number;
+    latePolicy: string;
+    acceptedFileTypes: string[];
+    maxUploadSizeMb: number;
+  };
+}
+
 export default function EventDetailsPage() {
   const params = useParams<{ eventSlug: string }>();
+  const slug = params?.eventSlug ?? "";
   const router = useRouter();
   const { pushToast } = useToast();
-  const { state, currentUser, currentRole, selectEvent, joinEventAsParticipant } = useVerdict();
+  const { currentUser, selectEventByIdOrSlug, refreshSession } = useVerdict();
   const [openFaqId, setOpenFaqId] = useState<string | null>(null);
+  const [event, setEvent] = useState<EventDetailsView | null>(null);
+  const [loadedSlug, setLoadedSlug] = useState<string | null>(null);
+  const loading = loadedSlug !== slug;
+  const [loadError, setLoadError] = useState<string | null>(null);
 
-  const event = getEventBySlug(state, params?.eventSlug ?? "");
+  useEffect(() => {
+    let active = true;
+    eventsApi.getBySlug(slug).then((res) => {
+      if (!active) return;
+      if (!res.ok) {
+        setEvent(null);
+        setLoadError(res.error.message);
+        setLoadedSlug(slug);
+        return;
+      }
+
+      const { event: source, schedule, rules } = res.data;
+      setEvent({
+        id: source.id,
+        slug: source.slug,
+        docketCode: source.docket_code,
+        name: source.name,
+        tagline: source.tagline,
+        description: source.description,
+        organizerOrg: source.organizer_org,
+        location: source.location,
+        format: source.format,
+        status: source.status,
+        timezone: source.iana_timezone,
+        contactEmail: source.contact_email,
+        dates: {
+          eventStart: schedule?.event_starts_at ?? null,
+          submissionDeadline: schedule?.submission_closes_at ?? null,
+        },
+        tracks: res.data.tracks.map((track) => ({
+          id: track.id,
+          name: track.name,
+          description: track.description,
+          instructions: track.instructions,
+        })),
+        schedule: res.data.scheduleItems.map((item) => ({
+          id: item.id,
+          phase: item.phase,
+          title: item.title,
+          dateTime: item.display_time,
+          description: item.description,
+        })),
+        prizes: res.data.prizes.map((prize) => ({
+          id: prize.id,
+          rank: prize.rank_label,
+          title: prize.title,
+          amount: prize.amount,
+          notes: prize.notes,
+        })),
+        faqs: res.data.faqs.map((faq) => ({
+          id: faq.id,
+          question: faq.question,
+          answer: faq.answer,
+        })),
+        rules: rules
+          ? {
+              eligibility: rules.eligibility,
+              soloAllowed: rules.solo_allowed,
+              minTeamSize: rules.min_team_size,
+              maxTeamSize: rules.max_team_size,
+              judgesRequiredPerProject: rules.judges_required_per_project,
+              scoreScaleMax: rules.score_scale_max,
+              latePolicy: rules.late_policy,
+              acceptedFileTypes: rules.accepted_mime_types,
+              maxUploadSizeMb: rules.max_upload_size_mb,
+            }
+          : null,
+      });
+      setLoadError(null);
+      setLoadedSlug(slug);
+    }).catch((error: unknown) => {
+      if (!active) return;
+      setEvent(null);
+      setLoadError(error instanceof Error ? error.message : "Unable to load event details.");
+      setLoadedSlug(slug);
+    });
+    return () => {
+      active = false;
+    };
+  }, [slug]);
+
+  if (loading) {
+    return (
+      <PublicShell>
+        <div className="max-w-3xl mx-auto px-5 py-20 text-center text-sm text-ash">
+          Loading event details…
+        </div>
+      </PublicShell>
+    );
+  }
 
   if (!event) {
     return (
       <PublicShell>
         <div className="max-w-3xl mx-auto px-5 py-20">
           <EmptyState
-            title="Event not found"
-            description="No hackathon matches this address. Explore all listed events to continue."
+            title="Event details unavailable"
+            description={loadError ?? "No hackathon matches this address. Explore all listed events to continue."}
             action={<ButtonLink href="/events">Explore Events</ButtonLink>}
           />
         </div>
@@ -54,22 +179,29 @@ export default function EventDetailsPage() {
   const registrationOpen =
     event.status === "Registration Open" || event.status === "Submission Open";
 
-  const handleJoinAction = () => {
-    selectEvent(event.id);
+  const handleJoinAction = async () => {
+    selectEventByIdOrSlug(event.id);
+    const membership = currentUser?.memberships.find((item) => item.eventId === event.id);
     if (!currentUser) {
       router.push("/register");
       return;
     }
-    if (currentRole === "organizer") {
+    if (membership?.role === "organizer") {
       router.push("/organizer/dashboard");
       return;
     }
-    if (currentRole === "judge") {
+    if (membership?.role === "judge") {
       router.push("/judge/dashboard");
       return;
     }
-    joinEventAsParticipant(event.id);
-    pushToast(`Entered ${event.name}`, "Opening your Mission Scrolls dashboard.", "success");
+
+    const result = await eventsApi.join(event.slug);
+    if (!result.ok) {
+      pushToast("Unable to enter event", result.error.message, "error");
+      return;
+    }
+    await refreshSession();
+    pushToast("Event joined", "Opening " + event.name + " in Mission Scrolls.", "success");
     router.push("/participant/dashboard");
   };
 
@@ -95,7 +227,7 @@ export default function EventDetailsPage() {
         </p>
       </div>
 
-      {event.status !== "Published" && event.status !== "Archived" && (
+      {event.status !== "Published" && event.status !== "Archived" && event.dates.submissionDeadline && (
         <Countdown
           targetIso={event.dates.submissionDeadline}
           timezone={event.timezone}
@@ -103,6 +235,7 @@ export default function EventDetailsPage() {
         />
       )}
 
+      {event.rules ? (
       <dl className="space-y-2.5 pt-3 border-t border-stone text-xs">
         <div className="flex justify-between gap-2">
           <dt className="text-ash">Team size</dt>
@@ -120,6 +253,9 @@ export default function EventDetailsPage() {
           <dd className="font-mono text-ink">1–{event.rules.scoreScaleMax} weighted</dd>
         </div>
       </dl>
+      ) : (
+        <p className="pt-3 border-t border-stone text-xs text-ash">Team and judging rules are being finalized.</p>
+      )}
 
       <div className="space-y-2 pt-2">
         {registrationOpen ? (
@@ -183,15 +319,15 @@ export default function EventDetailsPage() {
             <div className="flex flex-wrap items-center gap-6 mt-7 text-xs text-umber">
               <span className="flex items-center gap-2">
                 <Calendar className="h-4 w-4 text-vermilion" />
-                {formatDateTime(event.dates.eventStart, event.timezone)}
+                {event.dates.eventStart ? formatDateTime(event.dates.eventStart, event.timezone) : "Dates to be announced"}
               </span>
               <span className="flex items-center gap-2">
                 <MapPin className="h-4 w-4 text-vermilion" />
                 {event.location} ({event.format})
               </span>
               <span className="flex items-center gap-2">
-                <Users className="h-4 w-4 text-vermilion" />
-                {event.participantCount} registered participants
+                <Layers className="h-4 w-4 text-vermilion" />
+                {event.tracks.length} competition tracks
               </span>
             </div>
 
@@ -239,7 +375,7 @@ export default function EventDetailsPage() {
                   <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-ash mb-1.5">
                     Eligibility
                   </p>
-                  <p className="text-sm text-ink leading-relaxed">{event.rules.eligibility}</p>
+                  <p className="text-sm text-ink leading-relaxed">{event.rules?.eligibility ?? "Eligibility details will be published by the organizer."}</p>
                 </Card>
                 <Card className="p-5">
                   <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-ash mb-1.5">
@@ -247,8 +383,7 @@ export default function EventDetailsPage() {
                   </p>
                   <p className="text-sm text-ink leading-relaxed flex items-start gap-2">
                     <ShieldCheck className="h-4 w-4 text-pine mt-0.5 shrink-0" />
-                    Independent blind review by {event.rules.judgesRequiredPerProject} assigned
-                    judges with transparent post-reveal comparisons.
+                    {event.rules ? "Independent blind review by " + event.rules.judgesRequiredPerProject + " assigned judges with transparent post-reveal comparisons." : "Judging configuration will be published by the organizer."}
                   </p>
                 </Card>
               </div>
@@ -363,6 +498,7 @@ export default function EventDetailsPage() {
                 </h2>
               </div>
 
+              {event.rules ? (
               <Card className="p-6 space-y-3 text-sm text-umber">
                 <p>
                   <strong className="text-ink">Late submission policy:</strong>{" "}
@@ -372,11 +508,11 @@ export default function EventDetailsPage() {
                   <strong className="text-ink">Accepted attachments:</strong>{" "}
                   {event.rules.acceptedFileTypes.join(", ")} (up to {event.rules.maxUploadSizeMb} MB each).
                 </p>
-                <p>
-                  <strong className="text-ink">Tie-break order:</strong>{" "}
-                  {event.rules.tieBreakOrder.join(" → ")}.
-                </p>
+                <p><strong className="text-ink">Tie-break process:</strong> If a tie affects final ranking, an organizer may initiate a separate, audited tie-break round.</p>
               </Card>
+              ) : (
+                <p className="text-sm text-ash">Submission rules will be published by the organizer.</p>
+              )}
 
               <div className="divide-y divide-stone border border-stone bg-ivory rounded-lg">
                 {event.faqs.map((faq) => {
