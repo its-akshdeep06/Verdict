@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useRef, useState } from "react";
-import { Upload, FileText, Image as ImageIcon, Trash2, CheckCircle2, AlertCircle, Download, Loader2 } from "lucide-react";
+import { Upload, FileText, Image as ImageIcon, Trash2, CheckCircle2, AlertCircle, Download, Loader2, Clock } from "lucide-react";
 import { formatFileSize } from "@/lib/formatters";
 import { Button } from "./Primitives";
 
@@ -14,12 +14,12 @@ export interface ManagedSubmissionFile {
   uploadStatus?: string;
 }
 
-const ALLOWED_EXTENSIONS = ["PDF", "PNG", "JPG", "JPEG", "WEBP"];
 const ALLOWED_MIME_TYPES = ["application/pdf", "image/png", "image/jpeg", "image/webp"];
 
 export function FileUploader({
   files,
   maxSizeMb = 25,
+  acceptedMimeTypes = ["application/pdf", "image/png", "image/jpeg", "image/webp"],
   disabled = false,
   uploading = false,
   onUploadFile,
@@ -28,6 +28,7 @@ export function FileUploader({
 }: {
   files: ManagedSubmissionFile[];
   maxSizeMb?: number;
+  acceptedMimeTypes?: string[];
   disabled?: boolean;
   uploading?: boolean;
   onUploadFile: (file: File, category: "presentation" | "screenshot" | "diagram" | "other") => Promise<void>;
@@ -35,6 +36,14 @@ export function FileUploader({
   onDownloadFile?: (fileId: string) => Promise<void> | void;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
+  const allowedMimeTypes = acceptedMimeTypes.filter((mime) => ALLOWED_MIME_TYPES.includes(mime));
+  const extensionMap: Record<string, string[]> = {
+    "application/pdf": ["PDF"],
+    "image/png": ["PNG"],
+    "image/jpeg": ["JPG", "JPEG"],
+    "image/webp": ["WEBP"],
+  };
+  const allowedExtensions = allowedMimeTypes.flatMap((mime) => extensionMap[mime] ?? []);
   const [error, setError] = useState<string | null>(null);
   const [dragging, setDragging] = useState(false);
 
@@ -45,8 +54,8 @@ export function FileUploader({
 
     for (const f of Array.from(list)) {
       const ext = f.name.split(".").pop()?.toUpperCase() ?? "";
-      if (!ALLOWED_EXTENSIONS.includes(ext) || (f.type && !ALLOWED_MIME_TYPES.includes(f.type))) {
-        setError(`"${f.name}" rejected. Allowed formats: PDF, PNG, JPG, WEBP (no SVG, HTML, or executables).`);
+      if (!allowedExtensions.includes(ext) || !allowedMimeTypes.includes(f.type)) {
+        setError(`"${f.name}" rejected. Allowed formats: ${allowedExtensions.join(", ")} (no SVG, HTML, or executables).`);
         continue;
       }
       if (f.size > maxSizeMb * 1024 * 1024) {
@@ -87,7 +96,7 @@ export function FileUploader({
         <input
           ref={inputRef}
           type="file"
-          accept=".pdf,.png,.jpg,.jpeg,.webp"
+          accept={allowedExtensions.map((ext) => "." + ext.toLowerCase()).join(",")}
           multiple
           disabled={disabled || uploading}
           className="hidden"
@@ -109,7 +118,7 @@ export function FileUploader({
             : "Drop presentation deck or screenshots"}
         </p>
         <p className="font-mono text-[11px] text-ash mt-1">
-          PDF · PNG · JPG · WEBP · Max {maxSizeMb} MB per file (private bucket with signed URLs)
+          {allowedExtensions.join(" · ")} · Max {maxSizeMb} MB per file (private bucket with signed URLs)
         </p>
         {!disabled && (
           <Button
@@ -152,11 +161,11 @@ export function FileUploader({
                 </div>
               </div>
               <div className="flex items-center gap-2 shrink-0">
-                <span className="hidden sm:inline-flex items-center gap-1 font-mono text-[10px] text-pine uppercase">
-                  <CheckCircle2 className="h-3 w-3" />
-                  Stored
+                <span className={file.uploadStatus === "confirmed" ? "hidden sm:inline-flex items-center gap-1 font-mono text-[10px] text-pine uppercase" : "hidden sm:inline-flex items-center gap-1 font-mono text-[10px] text-brass uppercase"}>
+                  {file.uploadStatus === "confirmed" ? <CheckCircle2 className="h-3 w-3" /> : <Clock className="h-3 w-3" /> }
+                  {file.uploadStatus === "confirmed" ? "Stored" : "Pending"}
                 </span>
-                {onDownloadFile && (
+                {onDownloadFile && file.uploadStatus === "confirmed" && (
                   <button
                     type="button"
                     onClick={() => void onDownloadFile(file.id)}

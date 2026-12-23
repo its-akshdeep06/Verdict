@@ -50,6 +50,8 @@ Last audited: 2026-12-23
 
 ## Public event discovery recovery (2026-12-23)
 
+- Extended the public event list API with event start dates and track metadata. Homepage featured events and the event directory now use the real API-backed provider with loading/error/empty states; fabricated participant counts were removed.
+
 ## Public event detail recovery (2026-12-23)
 
 - Expanded the public event detail API to return schedule items, prizes, FAQs, rules, and tracks from their event-scoped tables.
@@ -82,3 +84,12 @@ Last audited: 2026-12-23
 - Hardened the public event detail API to serve public events only and select only public fields needed by the UI; private contact email, publication identifiers, reveal fields, and unrelated schedule/rule columns are no longer exposed.
 - Targeted ESLint passed across all team, invitation, auth redirect, and event-detail files. Unit tests passed (1 file, 5 tests). Full TypeScript still exits non-zero due to unresolved legacy pages elsewhere; no diagnostics were reported in the changed team/invitation/auth/event-detail files in the latest run.
 - No Supabase migration was applied, no database state was changed, and no deployment or push occurred.
+
+## Participant submission recovery (2026-12-23)
+
+- Replaced the five-step Mission Scrolls wizard mock-state dependencies with the real event-scoped submission GET/PUT endpoints. Drafts persist to PostgreSQL, and only the team leader sees edit/save/upload/submit controls.
+- Added a shared mapper for database submission rows, private file metadata, and receipts. The preview validates only editable submission content and displays the current saved record to all team members.
+- Connected supporting files to the server-issued signed upload URL, direct browser upload to the private submission-files bucket, authenticated confirmation, signed downloads, and leader-only deletion. The uploader now respects the event MIME allowlist and configured file-size limit; pending uploads are not presented as judge-visible attachments.
+- Connected final submission to the verified-email API and atomic leader-only/schedule-gated submit_submission_atomic RPC. Locked submissions display a read-only state; the status page reads the real receipt code and SHA-256 digest instead of generating a local/demo receipt.
+- Added three submission-mapping unit tests. The full unit suite passes (2 files, 8 tests). Targeted ESLint passed for the wizard, preview, status, mapping helper, file uploader, event schedule API, and shared service.
+- The latest full TypeScript check continues to fail in other legacy workspace files but reported no diagnostics in the changed submission flow. No remote migration, database mutation, push, or deployment was performed.

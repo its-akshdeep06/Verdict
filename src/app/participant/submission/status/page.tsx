@@ -1,17 +1,84 @@
 "use client";
 
-import React from "react";
-import { CheckCircle2, Clock, FileText, Lock, ShieldAlert, Trophy } from "lucide-react";
+import React, { useEffect, useState } from "react";
+import { CheckCircle2, Clock, FileText, Lock, ShieldAlert, Trophy, Fingerprint } from "lucide-react";
 import { WorkspaceShell } from "@/components/layout/WorkspaceShell";
 import { PageTransition } from "@/components/ui/Motion";
 import { ButtonLink, Card, Countdown, StatusBadge } from "@/components/ui/Primitives";
 import { EmptyState, NoEventSelected } from "@/components/ui/DataDisplay";
 import { useVerdict } from "@/context/VerdictContext";
-import { getMyTeam, getTeamSubmission } from "@/services/verdictService";
+import { eventsApi, submissionsApi } from "@/services/verdictService";
+import type { SubmissionApiFile, SubmissionView } from "@/lib/submissionMapping";
+import { mapSubmissionRecord } from "@/lib/submissionMapping";
 import { formatDateTime } from "@/lib/formatters";
 
+type EventDetailsData = Extract<
+  Awaited<ReturnType<typeof eventsApi.getBySlug>>,
+  { ok: true }
+>["data"];
+
 export default function SubmissionStatusPage() {
-  const { state, currentUser, selectedEvent } = useVerdict();
+  const { hydrated, currentUser, selectedEvent } = useVerdict();
+  const eventId = selectedEvent?.id;
+  const eventSlug = selectedEvent?.slug;
+  const [submission, setSubmission] = useState<SubmissionView | null>(null);
+  const [eventData, setEventData] = useState<EventDetailsData | null>(null);
+  const [isLeader, setIsLeader] = useState(false);
+  const [teamName, setTeamName] = useState("");
+  const [loadedEventId, setLoadedEventId] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const loading = Boolean(eventId && loadedEventId !== eventId);
+
+  useEffect(() => {
+    if (!eventId || !eventSlug || !currentUser) return;
+    let active = true;
+    Promise.all([
+      submissionsApi.getMine(eventSlug),
+      eventsApi.getBySlug(eventSlug),
+    ]).then(([submissionResult, eventResult]) => {
+      if (!active) return;
+      if (!submissionResult.ok) {
+        setSubmission(null);
+        setEventData(null);
+        setLoadError(submissionResult.error.message);
+        setLoadedEventId(eventId);
+        return;
+      }
+      if (!eventResult.ok) {
+        setSubmission(null);
+        setEventData(null);
+        setLoadError(eventResult.error.message);
+        setLoadedEventId(eventId);
+        return;
+      }
+
+      setSubmission(mapSubmissionRecord(
+        submissionResult.data.submission,
+        submissionResult.data.files as SubmissionApiFile[],
+        submissionResult.data.receipt
+      ));
+      setIsLeader(submissionResult.data.isLeader);
+      setTeamName(submissionResult.data.teamName ?? "Your team");
+      setEventData(eventResult.data);
+      setLoadError(null);
+      setLoadedEventId(eventId);
+    }).catch((error: unknown) => {
+      if (!active) return;
+      setSubmission(null);
+      setEventData(null);
+      setLoadError(error instanceof Error ? error.message : "Unable to load the submission receipt.");
+      setLoadedEventId(eventId);
+    });
+    return () => { active = false; };
+  }, [eventId, eventSlug, currentUser]);
+
+  if (!hydrated) {
+    return (
+      <WorkspaceShell requiredRole="participant" pageTitle="Submission Status" breadcrumb="Mission Scrolls">
+        <div className="py-16 text-center text-sm text-ash">Checking your participant session…</div>
+      </WorkspaceShell>
+    );
+  }
 
   if (!selectedEvent || !currentUser) {
     return (
@@ -21,17 +88,30 @@ export default function SubmissionStatusPage() {
     );
   }
 
-  const team = getMyTeam(state, selectedEvent.id, currentUser.id);
-  const submission = team ? getTeamSubmission(state, selectedEvent.id, team.id) : undefined;
-
-  if (!team || !submission) {
+  if (loading) {
     return (
-      <WorkspaceShell requiredRole="participant" pageTitle="Submission Status" breadcrumb="Mission Scrolls">
+      <WorkspaceShell requiredRole="participant" pageTitle="Submission Status" breadcrumb={"Mission Scrolls · " + selectedEvent.name}>
+        <div className="py-16 text-center text-sm text-ash">Loading your official submission record…</div>
+      </WorkspaceShell>
+    );
+  }
+
+  if (!eventData) {
+    return (
+      <WorkspaceShell requiredRole="participant" pageTitle="Submission Status" breadcrumb={"Mission Scrolls · " + selectedEvent.name}>
+        <EmptyState title="Submission status unavailable" description={loadError ?? "Unable to load your submission status."} />
+      </WorkspaceShell>
+    );
+  }
+
+  if (!submission) {
+    return (
+      <WorkspaceShell requiredRole="participant" pageTitle="Submission Status" breadcrumb={"Mission Scrolls · " + selectedEvent.name}>
         <EmptyState
           icon={FileText}
           title="No submission on record"
-          description="Once your team saves a draft or locks a final submission, your docket receipt and status history will appear here."
-          action={<ButtonLink href="/participant/submission">Start Submission</ButtonLink>}
+          description="Once your team saves a draft or locks a final submission, its status and docket receipt will appear here."
+          action={<ButtonLink href="/participant/submission">Open Submission Wizard</ButtonLink>}
         />
       </WorkspaceShell>
     );
@@ -39,24 +119,31 @@ export default function SubmissionStatusPage() {
 
   const isLocked = submission.status === "Submitted" || submission.status === "Locked";
   const isReopened = submission.status === "Reopened";
+  const receipt = submission.receipt;
+  const milestoneTarget = isLocked
+    ? eventData.schedule?.judging_closes_at ?? null
+    : eventData.schedule?.submission_closes_at ?? null;
+  const timestamp = isLocked
+    ? receipt?.submitted_at ?? submission.submittedAt
+    : submission.updatedAt;
 
   return (
     <WorkspaceShell
       requiredRole="participant"
       pageTitle="Submission Status"
-      breadcrumb={`Mission Scrolls · ${team.name}`}
+      breadcrumb={"Mission Scrolls · " + teamName}
     >
       <PageTransition className="max-w-3xl mx-auto space-y-6">
         <Card className="overflow-hidden border-t-[3px] border-t-ink">
-          {/* Receipt Header */}
           <div className="px-6 sm:px-8 py-6 bg-paper-soft border-b border-stone flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="space-y-1.5">
               <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-ash">
-                Official Submission Receipt
+                {isLocked ? "Official Submission Receipt" : "Submission Record"}
               </p>
               <h2 className="font-editorial text-3xl font-semibold text-ink">
                 {submission.title || "Untitled Draft"}
               </h2>
+              <p className="text-xs text-ash">{submission.docketId} · {teamName}</p>
             </div>
             <StatusBadge status={submission.status} />
           </div>
@@ -67,12 +154,10 @@ export default function SubmissionStatusPage() {
                 <ShieldAlert className="h-5 w-5 text-vermilion shrink-0 mt-0.5" />
                 <div className="space-y-1 text-xs">
                   <p className="font-semibold text-ink">Reopened with organizer authorization</p>
-                  <p className="text-umber">
-                    <strong>Reason:</strong> {submission.reopenedReason}
-                  </p>
+                  <p className="text-umber"><strong>Reason:</strong> {submission.reopenedReason || "An update was authorized."}</p>
                   <p className="text-umber">
                     <strong>New permitted deadline:</strong>{" "}
-                    <span className="font-mono text-ink">{submission.reopenedDeadline}</span>
+                    <span className="font-mono text-ink">{submission.reopenedDeadline ? formatDateTime(submission.reopenedDeadline, selectedEvent.timezone) : "Not specified"}</span>
                   </p>
                 </div>
               </div>
@@ -80,21 +165,15 @@ export default function SubmissionStatusPage() {
 
             <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-5 text-sm border-b border-stone pb-6">
               <div>
-                <dt className="font-mono text-[10px] uppercase tracking-[0.14em] text-ash">
-                  Submission ID
-                </dt>
+                <dt className="font-mono text-[10px] uppercase tracking-[0.14em] text-ash">Docket ID</dt>
                 <dd className="font-mono font-semibold text-ink mt-1">{submission.docketId}</dd>
               </div>
               <div>
-                <dt className="font-mono text-[10px] uppercase tracking-[0.14em] text-ash">
-                  Team Name
-                </dt>
-                <dd className="font-medium text-ink mt-1">{team.name}</dd>
+                <dt className="font-mono text-[10px] uppercase tracking-[0.14em] text-ash">Team Name</dt>
+                <dd className="font-medium text-ink mt-1">{teamName}</dd>
               </div>
               <div>
-                <dt className="font-mono text-[10px] uppercase tracking-[0.14em] text-ash">
-                  Event
-                </dt>
+                <dt className="font-mono text-[10px] uppercase tracking-[0.14em] text-ash">Event</dt>
                 <dd className="font-medium text-ink mt-1">{selectedEvent.name}</dd>
               </div>
               <div>
@@ -102,75 +181,74 @@ export default function SubmissionStatusPage() {
                   {isLocked ? "Submitted Timestamp" : "Last Draft Saved"}
                 </dt>
                 <dd className="font-mono text-xs text-ink mt-1">
-                  {formatDateTime(
-                    isLocked ? submission.submittedAt : submission.updatedAt,
-                    selectedEvent.timezone
-                  )}
+                  {timestamp ? formatDateTime(timestamp, selectedEvent.timezone) : "Not recorded"}
                 </dd>
               </div>
             </dl>
 
-            {/* Next Milestone */}
+            {isLocked && receipt && (
+              <Card className="p-5 bg-paper-soft border border-pine-border shadow-none space-y-4">
+                <div className="flex items-center gap-2 text-pine">
+                  <Fingerprint className="h-4 w-4" />
+                  <p className="font-mono text-[10px] uppercase tracking-[0.14em] font-semibold">Integrity Receipt</p>
+                </div>
+                <div>
+                  <p className="text-[10px] uppercase tracking-[0.12em] text-ash font-mono">Receipt Code</p>
+                  <p className="font-mono text-lg font-semibold text-ink mt-1 break-all">{receipt.receipt_code}</p>
+                </div>
+                <div>
+                  <p className="text-[10px] uppercase tracking-[0.12em] text-ash font-mono">SHA-256 Content Digest</p>
+                  <p className="font-mono text-xs text-umber mt-1 break-all">{receipt.content_sha256}</p>
+                </div>
+                <p className="text-[11px] text-ash">This receipt and digest were returned by the submission finalization endpoint.</p>
+              </Card>
+            )}
+
+            {isLocked && !receipt && (
+              <div className="border border-brass-border bg-brass-soft/50 p-4 rounded-lg text-xs text-umber">
+                The submission is locked, but the receipt record could not be loaded. Refresh this page or contact the event organizer with docket ID {submission.docketId}.
+              </div>
+            )}
+
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-paper-soft border border-stone p-5 rounded-lg">
               <div className="space-y-1">
                 <p className="text-xs font-semibold text-ink flex items-center gap-2">
-                  {isLocked ? (
-                    <Lock className="h-4 w-4 text-pine" />
-                  ) : (
-                    <Clock className="h-4 w-4 text-brass" />
-                  )}
+                  {isLocked ? <Lock className="h-4 w-4 text-pine" /> : <Clock className="h-4 w-4 text-brass" />}
                   {selectedEvent.status === "Published"
                     ? "Results Approved & Published"
                     : isLocked
-                    ? "Locked — Next Milestone: Independent Judging"
+                    ? "Locked — Awaiting Independent Judging"
                     : "Draft Only — Not Yet in Judging Pool"}
                 </p>
                 <p className="text-xs text-umber leading-relaxed">
                   {selectedEvent.status === "Published"
                     ? "Visit the Hall of Champions to inspect the approved leaderboard."
                     : isLocked
-                    ? "Assigned judges evaluate independently. Your dossier cannot be altered while locked."
-                    : "Complete validation and submit before the cutoff to enter the judging round."}
+                    ? "Your team dossier is locked. Assigned judges evaluate independently."
+                    : "The saved draft does not enter the judging pool until the team leader submits it."}
                 </p>
               </div>
-              {selectedEvent.status !== "Published" && (
+              {selectedEvent.status !== "Published" && milestoneTarget && (
                 <div className="shrink-0">
-                  <Countdown
-                    targetIso={
-                      isLocked
-                        ? selectedEvent.dates.judgingDeadline
-                        : selectedEvent.dates.submissionDeadline
-                    }
-                    timezone={selectedEvent.timezone}
-                    compact
-                  />
+                  <Countdown targetIso={milestoneTarget} timezone={selectedEvent.timezone} compact />
                 </div>
               )}
             </div>
 
-            {isLocked && (
-              <div className="flex items-center gap-2 text-xs text-pine">
-                <CheckCircle2 className="h-4 w-4 shrink-0" />
-                <span>
-                  {submission.files.length} attached file(s) and disclosures preserved in this
-                  docket receipt.
-                </span>
-              </div>
-            )}
+            <div className="flex items-center gap-2 text-xs text-pine">
+              <CheckCircle2 className="h-4 w-4 shrink-0" />
+              <span>{submission.managedFiles.filter((file) => file.uploadStatus === "confirmed").length} confirmed supporting file(s) recorded for this dossier.</span>
+            </div>
 
             <div className="flex flex-wrap gap-3 pt-2">
-              {!isLocked && (
-                <ButtonLink href="/participant/submission">
-                  Continue Editing
-                </ButtonLink>
+              {!isLocked && isLeader && <ButtonLink href="/participant/submission">Continue Editing</ButtonLink>}
+              {!isLocked && !isLeader && (
+                <p className="text-xs text-ash self-center">Only the team leader can continue editing this draft.</p>
               )}
-              <ButtonLink href="/participant/submission/preview" variant="secondary">
-                Inspect Judge Preview
-              </ButtonLink>
+              <ButtonLink href="/participant/submission/preview" variant="secondary">Inspect Judge Preview</ButtonLink>
               {selectedEvent.status === "Published" && (
-                <ButtonLink href={`/events/${selectedEvent.slug}/results`}>
-                  <Trophy className="h-4 w-4 text-brass-bright" />
-                  View Published Results
+                <ButtonLink href={"/events/" + selectedEvent.slug + "/results"}>
+                  <Trophy className="h-4 w-4 text-brass-bright" /> View Published Results
                 </ButtonLink>
               )}
             </div>

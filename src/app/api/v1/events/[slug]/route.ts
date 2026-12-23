@@ -31,7 +31,7 @@ export async function GET(
     ] = await Promise.all([
       supabase
         .from("event_schedules")
-        .select("event_starts_at, submission_closes_at, team_formation_closes_at")
+        .select("event_starts_at, submission_closes_at, team_formation_closes_at, judging_closes_at")
         .eq("event_id", event.id)
         .maybeSingle(),
       supabase

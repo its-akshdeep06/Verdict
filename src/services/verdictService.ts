@@ -144,7 +144,7 @@ export const eventsApi = {
         iana_timezone: string;
 
       };
-      schedule: { event_starts_at: string; submission_closes_at: string; team_formation_closes_at: string } | null;
+      schedule: { event_starts_at: string | null; submission_closes_at: string | null; team_formation_closes_at: string | null; judging_closes_at: string | null } | null;
       rules: {
         eligibility: string;
         solo_allowed: boolean;
