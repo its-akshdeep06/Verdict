@@ -70,6 +70,7 @@ interface VerdictContextValue {
   refreshEvents: () => Promise<void>;
   refreshNotifications: () => Promise<void>;
   selectEventByIdOrSlug: (idOrSlug: string) => void;
+  loadEventByIdOrSlug: (idOrSlug: string) => Promise<boolean>;
 
   login: (email: string, password: string) => Promise<AuthResponse>;
   registerParticipant: (name: string, email: string, password: string) => Promise<AuthResponse>;
@@ -208,6 +209,45 @@ export function VerdictProvider({ children }: { children: React.ReactNode }) {
     (idOrSlug: string) => {
       const found = events.find((e) => e.id === idOrSlug || e.slug === idOrSlug);
       if (found) setSelectedEventId(found.id);
+    },
+    [events]
+  );
+  const loadEventByIdOrSlug = useCallback(
+    async (idOrSlug: string): Promise<boolean> => {
+      const found = events.find((event) => event.id === idOrSlug || event.slug === idOrSlug);
+      if (found) {
+        setSelectedEventId(found.id);
+        return true;
+      }
+
+      const result = await eventsApi.getBySlug(idOrSlug);
+      if (!result.ok) return false;
+
+      const source = result.data.event;
+      const mapped: EventSummary = {
+        id: source.id,
+        slug: source.slug,
+        docketCode: source.docket_code,
+        name: source.name,
+        tagline: source.tagline,
+        description: source.description,
+        organizerOrg: source.organizer_org,
+        location: source.location,
+        format: source.format,
+        status: source.status,
+        featured: source.featured,
+        timezone: source.iana_timezone,
+        eventStart: result.data.schedule?.event_starts_at ?? null,
+        tracks: result.data.tracks.map((track) => ({ id: track.id, name: track.name })),
+      };
+
+      setEvents((previous) =>
+        previous.some((event) => event.id === mapped.id)
+          ? previous.map((event) => event.id === mapped.id ? mapped : event)
+          : [...previous, mapped]
+      );
+      setSelectedEventId(mapped.id);
+      return true;
     },
     [events]
   );

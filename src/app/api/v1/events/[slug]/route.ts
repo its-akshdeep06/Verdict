@@ -1,5 +1,6 @@
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { apiOk, DomainError, handleApiError } from "@/lib/api/response";
+import { requireEventRole } from "@/server/auth/guards";
 
 export async function GET(
   _request: Request,
@@ -12,14 +13,21 @@ export async function GET(
     const { data: event, error: eventError } = await supabase
       .from("events")
       .select(
-        "id, slug, docket_code, name, tagline, description, organizer_org, location, format, status, featured, iana_timezone"
+        "id, slug, docket_code, name, tagline, description, organizer_org, location, format, status, featured, iana_timezone, is_public"
       )
       .eq("slug", slug)
-      .eq("is_public", true)
       .maybeSingle();
 
     if (eventError) throw new Error(eventError.message);
-    if (!event) throw new DomainError(404, "NOT_FOUND", "Public event not found.");
+    if (!event) throw new DomainError(404, "NOT_FOUND", "Event not found.");
+
+    if (!event.is_public) {
+      try {
+        await requireEventRole(event.id, ["participant", "judge", "organizer"]);
+      } catch {
+        throw new DomainError(404, "NOT_FOUND", "Event not found.");
+      }
+    }
 
     const [
       { data: schedule, error: scheduleError },
@@ -71,7 +79,20 @@ export async function GET(
     if (queryError) throw new Error(queryError.message);
 
     return apiOk({
-      event,
+      event: {
+        id: event.id,
+        slug: event.slug,
+        docket_code: event.docket_code,
+        name: event.name,
+        tagline: event.tagline,
+        description: event.description,
+        organizer_org: event.organizer_org,
+        location: event.location,
+        format: event.format,
+        status: event.status,
+        featured: event.featured,
+        iana_timezone: event.iana_timezone,
+      },
       schedule,
       rules,
       tracks: tracks ?? [],

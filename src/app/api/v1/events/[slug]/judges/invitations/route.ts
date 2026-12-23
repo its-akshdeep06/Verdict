@@ -47,7 +47,7 @@ export async function POST(
       throw new DomainError(500, "INTERNAL_ERROR", "Unable to create event invitation.");
     }
 
-    const inviteUrl = `${getAppBaseUrl()}/login?invite=${encodeURIComponent(rawToken)}`;
+    const inviteUrl = getAppBaseUrl() + "/event-invitations/" + encodeURIComponent(rawToken);
     const emailDelivery = await sendTransactionalEmail({
       to: cleanEmail,
       subject: `Invitation: ${body.role} for ${event.name} on VERDICT`,
