@@ -25,6 +25,8 @@ export default function RegisterPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    const requestedRedirect = new URLSearchParams(window.location.search).get("redirect");
+    const postAuthRedirect = requestedRedirect?.startsWith("/") && !requestedRedirect.startsWith("//") ? requestedRedirect : null;
     const next: Record<string, string> = {};
     if (name.trim().length < 2) next.name = "Enter your full name.";
     if (!isValidEmail(email)) next.email = "Enter a valid email address.";
@@ -48,11 +50,11 @@ export default function RegisterPage() {
     }
     if (res.emailVerificationRequired) {
       pushToast("Confirm your email", "Check your inbox before signing in.", "success");
-      router.push("/login");
+      router.push("/login" + (postAuthRedirect ? "?redirect=" + encodeURIComponent(postAuthRedirect) : ""));
       return;
     }
     pushToast("Participant account created", "Welcome to Mission Scrolls.", "success");
-    router.push("/participant/dashboard");
+    router.push(postAuthRedirect ?? "/participant/dashboard");
   };
 
   return (

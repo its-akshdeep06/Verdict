@@ -142,22 +142,9 @@ export const eventsApi = {
         status: string;
         featured: boolean;
         iana_timezone: string;
-        contact_email: string;
-        published_snapshot_id: string | null;
-        reveal_at: string | null;
+
       };
-      schedule: {
-        registration_opens_at: string;
-        registration_closes_at: string;
-        team_formation_closes_at: string;
-        event_starts_at: string;
-        event_ends_at: string;
-        submission_opens_at: string;
-        submission_closes_at: string;
-        judging_starts_at: string;
-        judging_closes_at: string;
-        results_announcement_at: string;
-      } | null;
+      schedule: { event_starts_at: string; submission_closes_at: string; team_formation_closes_at: string } | null;
       rules: {
         eligibility: string;
         solo_allowed: boolean;
@@ -168,9 +155,6 @@ export const eventsApi = {
         late_policy: string;
         judges_required_per_project: number;
         score_scale_max: number;
-        public_show_criterion_averages: boolean;
-        public_show_approved_feedback: boolean;
-        public_show_links: boolean;
       } | null;
       tracks: Array<{ id: string; name: string; description: string; instructions: string | null; position: number }>;
       scheduleItems: Array<{ id: string; phase: string; title: string; display_time: string; description: string; position: number }>;

@@ -16,6 +16,16 @@ export async function POST(
     const ctx = await requireTeamLeader(teamId);
     const body = await parseJsonBody(request, teamInviteSchema);
 
+    const { data: event, error: eventError } = await ctx.supabase
+      .from("events")
+      .select("slug, name")
+      .eq("id", ctx.eventId)
+      .single();
+
+    if (eventError || !event) {
+      throw new DomainError(404, "NOT_FOUND", "Team event not found.");
+    }
+
     const cleanEmail = body.email.toLowerCase();
     const rawToken = generateInviteToken();
     const tokenHash = hashToken(rawToken);
@@ -38,12 +48,12 @@ export async function POST(
       throw new DomainError(500, "INTERNAL_ERROR", "Unable to create team invitation.");
     }
 
-    const inviteUrl = `${getAppBaseUrl()}/participant/team?invite=${encodeURIComponent(rawToken)}`;
+    const inviteUrl = `${getAppBaseUrl()}/team-invitations/${encodeURIComponent(event.slug)}/${encodeURIComponent(rawToken)}`;
     const emailResult = await sendTransactionalEmail({
       to: cleanEmail,
-      subject: "You have been invited to join a team on VERDICT",
-      text: `You were invited to join a team on VERDICT. Open this link to accept (expires ${expiresAt}): ${inviteUrl}`,
-      html: `<p>You were invited to join a team on <strong>VERDICT</strong>.</p><p><a href="${inviteUrl}">Accept Team Invitation</a></p><p>Expires: ${expiresAt}</p>`,
+      subject: `You have been invited to join a team for ${event.name} on VERDICT`,
+      text: `You were invited to join a team for ${event.name} on VERDICT. Sign in with this email address and open this link to accept (expires ${expiresAt}): ${inviteUrl}`,
+      html: `<p>You were invited to join a team for <strong>${event.name}</strong> on VERDICT.</p><p>Sign in with this email address, then <a href="${inviteUrl}">accept the team invitation</a>.</p><p>Expires: ${expiresAt}</p>`,
     });
 
     await writeAuditLog(ctx.supabase, {

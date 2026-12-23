@@ -24,6 +24,8 @@ export default function LoginPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    const requestedRedirect = new URLSearchParams(window.location.search).get("redirect");
+    const postAuthRedirect = requestedRedirect?.startsWith("/") && !requestedRedirect.startsWith("//") ? requestedRedirect : null;
     const nextErrors: { email?: string; password?: string } = {};
     if (!isValidEmail(email)) {
       nextErrors.email = "Enter a valid email address.";
@@ -45,7 +47,7 @@ export default function LoginPage() {
       return;
     }
     pushToast("Signed in", `Entering ${getWorkspaceName(res.role)}`, "success");
-    router.push(getHomeRouteForRole(res.role));
+    router.push(postAuthRedirect ?? getHomeRouteForRole(res.role));
   };
 
   return (

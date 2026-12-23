@@ -12,13 +12,14 @@ export async function GET(
     const { data: event, error: eventError } = await supabase
       .from("events")
       .select(
-        "id, slug, docket_code, name, tagline, description, organizer_org, location, format, status, featured, iana_timezone, contact_email, published_snapshot_id, reveal_at"
+        "id, slug, docket_code, name, tagline, description, organizer_org, location, format, status, featured, iana_timezone"
       )
       .eq("slug", slug)
+      .eq("is_public", true)
       .maybeSingle();
 
     if (eventError) throw new Error(eventError.message);
-    if (!event) throw new DomainError(404, "NOT_FOUND", "Event not found.");
+    if (!event) throw new DomainError(404, "NOT_FOUND", "Public event not found.");
 
     const [
       { data: schedule, error: scheduleError },
@@ -28,8 +29,16 @@ export async function GET(
       { data: prizes, error: prizesError },
       { data: faqs, error: faqsError },
     ] = await Promise.all([
-      supabase.from("event_schedules").select("*").eq("event_id", event.id).maybeSingle(),
-      supabase.from("event_rules").select("*").eq("event_id", event.id).maybeSingle(),
+      supabase
+        .from("event_schedules")
+        .select("event_starts_at, submission_closes_at, team_formation_closes_at")
+        .eq("event_id", event.id)
+        .maybeSingle(),
+      supabase
+        .from("event_rules")
+        .select("eligibility, solo_allowed, min_team_size, max_team_size, accepted_mime_types, max_upload_size_mb, late_policy, judges_required_per_project, score_scale_max")
+        .eq("event_id", event.id)
+        .maybeSingle(),
       supabase
         .from("event_tracks")
         .select("id, name, description, instructions, position")

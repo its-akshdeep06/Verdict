@@ -40,7 +40,6 @@ interface EventDetailsView {
   format: "Online" | "Hybrid" | "In-Person";
   status: string;
   timezone: string;
-  contactEmail: string;
   dates: { eventStart: string | null; submissionDeadline: string | null };
   tracks: Array<{ id: string; name: string; description: string; instructions: string | null }>;
   schedule: Array<{ id: string; phase: string; title: string; dateTime: string; description: string }>;
@@ -95,7 +94,6 @@ export default function EventDetailsPage() {
         format: source.format,
         status: source.status,
         timezone: source.iana_timezone,
-        contactEmail: source.contact_email,
         dates: {
           eventStart: schedule?.event_starts_at ?? null,
           submissionDeadline: schedule?.submission_closes_at ?? null,

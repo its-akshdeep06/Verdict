@@ -88,7 +88,7 @@ export async function GET(
         return {
           userId: m.user_id,
           name: p?.full_name ?? "Team Member",
-          email: p?.email ?? "",
+          email: isLeader ? p?.email ?? "" : "",
           roleLabel: m.role_label,
           isLeader: team?.leader_id === m.user_id,
           joinedAt: m.joined_at,

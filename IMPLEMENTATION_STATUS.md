@@ -71,3 +71,14 @@ Last audited: 2026-12-23
 - Removed references to the deleted mock selectors, demo invite code, participant-count/date/rules fields that are not part of the shared event summary.
 - Targeted ESLint passed; the full TypeScript command still exits non-zero due to remaining legacy pages, but reported no diagnostics for the participant dashboard or shared service types.
 - The unit test suite was previously verified 5/5 on this recovery branch; no production database or deployment changes were made.
+
+## Participant team management recovery (2026-12-23)
+
+- Migrated the participant team workspace off the removed mock context. It now loads the signed-in participant's own team, roster, active join-code metadata, and pending invitations through the event-scoped team API.
+- Added real create-team and join-by-code actions, leader-only join-code rotation/revocation, leader-only email invitations, and member leave actions. Leaving as leader uses the existing atomic longest-standing-member succession rule.
+- The plaintext join code is returned only when created/rotated and is not recoverable from stored code hashes. The UI explains this rather than attempting to read a secret code back.
+- Added a dedicated email-invitation acceptance page. Invitation links now include the event slug, preserve their return path through login/registration, and accept only for the verified invited email. The invitee must hold or join the event as a participant before the invitation is accepted.
+- Restricted roster email display to the team leader at the API response layer; non-leader members receive names/roles without other members email addresses. Organizer roster access remains on its separate organizer-only endpoint.
+- Hardened the public event detail API to serve public events only and select only public fields needed by the UI; private contact email, publication identifiers, reveal fields, and unrelated schedule/rule columns are no longer exposed.
+- Targeted ESLint passed across all team, invitation, auth redirect, and event-detail files. Unit tests passed (1 file, 5 tests). Full TypeScript still exits non-zero due to unresolved legacy pages elsewhere; no diagnostics were reported in the changed team/invitation/auth/event-detail files in the latest run.
+- No Supabase migration was applied, no database state was changed, and no deployment or push occurred.
