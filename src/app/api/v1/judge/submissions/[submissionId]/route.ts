@@ -14,7 +14,7 @@ export async function GET(
       await Promise.all([
         supabase
           .from("submissions")
-          .select("*")
+          .select("id, docket_id, title, tagline, problem, solution, tech_stack")
           .eq("id", submissionId)
           .single(),
         supabase
