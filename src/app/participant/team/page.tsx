@@ -67,9 +67,11 @@ function ParticipantTeamPageContent() {
 
   const eventId = selectedEvent?.id;
   const eventSlug = selectedEvent?.slug;
+  const eventIdRef = useRef<string | undefined>(eventId);
   const loading = Boolean(eventId && loadedEventId !== eventId);
 
   useEffect(() => {
+    eventIdRef.current = eventId;
     // Clear event-scoped team forms, invite links, and confirmations on event changes.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setNewTeamName("");
@@ -239,8 +241,10 @@ function ParticipantTeamPageContent() {
     }
 
     setBusy(true);
+    const requestEventId = eventId;
     setCreateError(undefined);
     const result = await teamsApi.create(selectedEvent.slug, { name: newTeamName.trim(), trackId });
+    if (eventIdRef.current !== requestEventId) return;
     setBusy(false);
     if (!result.ok) {
       setCreateError(result.error.message);
@@ -258,8 +262,10 @@ function ParticipantTeamPageContent() {
     }
 
     setBusy(true);
+    const requestEventId = eventId;
     setJoinError(undefined);
     const result = await teamsApi.joinByCode(selectedEvent.slug, inviteInput.trim());
+    if (eventIdRef.current !== requestEventId) return;
     setBusy(false);
     if (!result.ok) {
       setJoinError(result.error.message);
@@ -272,7 +278,9 @@ function ParticipantTeamPageContent() {
   const handleRotateCode = async () => {
     if (!team) return;
     setBusy(true);
+    const requestEventId = eventId;
     const result = await teamsApi.rotateJoinCode(team.id, 72);
+    if (eventIdRef.current !== requestEventId) return;
     setBusy(false);
     if (!result.ok) {
       pushToast("Unable to generate code", result.error.message, "error");
@@ -309,7 +317,9 @@ function ParticipantTeamPageContent() {
   const handleRevokeCode = async () => {
     if (!team) return;
     setBusy(true);
+    const requestEventId = eventId;
     const result = await teamsApi.revokeJoinCode(team.id);
+    if (eventIdRef.current !== requestEventId) return;
     setBusy(false);
     if (!result.ok) {
       pushToast("Unable to revoke code", result.error.message, "error");
@@ -327,8 +337,10 @@ function ParticipantTeamPageContent() {
       return;
     }
     setBusy(true);
+    const requestEventId = eventId;
     setEmailError(undefined);
     const result = await teamsApi.inviteByEmail(team.id, emailInput.trim());
+    if (eventIdRef.current !== requestEventId) return;
     setBusy(false);
     if (!result.ok) {
       setEmailError(result.error.message);
@@ -347,7 +359,9 @@ function ParticipantTeamPageContent() {
   const handleLeave = async () => {
     if (!team) return;
     setBusy(true);
+    const requestEventId = eventId;
     const result = await teamsApi.leave(team.id);
+    if (eventIdRef.current !== requestEventId) return;
     setBusy(false);
     if (!result.ok) {
       pushToast("Unable to leave team", result.error.message, "error");
