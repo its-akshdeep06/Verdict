@@ -82,7 +82,9 @@ export async function PATCH(
       throw new DomainError(422, "VALIDATION_ERROR", "Schedule timestamps violate chronological order.");
     }
 
-    if (body.ianaTimezone && body.ianaTimezone !== event.iana_timezone) {
+    const timezoneChanged = Boolean(body.ianaTimezone && body.ianaTimezone !== event.iana_timezone);
+
+    if (timezoneChanged) {
       await ctx.supabase
         .from("events")
         .update({ iana_timezone: body.ianaTimezone, updated_at: new Date().toISOString() })
@@ -113,14 +115,17 @@ export async function PATCH(
       });
     }
 
-    if (diffs.length > 0) {
+    if (diffs.length > 0 || timezoneChanged) {
       const { data: members } = await ctx.supabase
         .from("event_memberships")
         .select("user_id")
         .eq("event_id", event.id)
         .eq("status", "active");
 
-      const summary = diffs.map((d) => `${d.field}: ${d.newValue}`).join(", ");
+      const summary = [
+        ...diffs.map((d) => `${d.field}: ${d.newValue}`),
+        ...(timezoneChanged ? [`timezone: ${body.ianaTimezone}`] : []),
+      ].join(", ");
 
       if (members && members.length > 0) {
         await ctx.supabase.from("notifications").insert(
@@ -153,7 +158,7 @@ export async function PATCH(
       }
     }
 
-    return apiOk({ updated: true, changesRecorded: diffs.length, diffs });
+    return apiOk({ updated: true, changesRecorded: diffs.length + (timezoneChanged ? 1 : 0), timezoneChanged, diffs });
   } catch (err) {
     return handleApiError(err);
   }
