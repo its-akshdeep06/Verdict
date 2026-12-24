@@ -105,6 +105,11 @@
 }
 
 @layer components {
+  .site-container {
+    width: 100%;
+    padding-inline: clamp(1.25rem, 4.5vw, 5.5rem);
+  }
+
   .font-display {
     font-family: var(--font-display);
   }

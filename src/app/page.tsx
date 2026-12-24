@@ -286,8 +286,8 @@ export default function LandingPage() {
 
       <div ref={pageRef}>
         {/* Hero + Live Event Directory Frame */}
-        <section className="max-w-[1360px] mx-auto px-5 sm:px-8 pt-14 sm:pt-20 lg:pt-24 pb-24 sm:pb-32 lg:pb-36">
-          <div className="max-w-5xl space-y-6 sm:space-y-7">
+        <section className="site-container pt-14 sm:pt-20 lg:pt-24 pb-24 sm:pb-32 lg:pb-36">
+          <div className="w-full space-y-6 sm:space-y-8">
             <SplitReveal
               text="Every perspective, before the verdict"
               as="h1"
@@ -296,7 +296,7 @@ export default function LandingPage() {
               delay={0.05}
               stagger={0.032}
               duration={0.56}
-              className="font-display font-semibold text-ink tracking-[-0.04em] leading-[0.94] text-[clamp(2.8rem,6.4vw,5.8rem)]"
+              className="font-display font-semibold text-ink tracking-[-0.04em] leading-[0.94] text-[clamp(2.9rem,6.4vw,8.5rem)] max-w-[18ch]"
             />
 
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pt-1">
@@ -435,7 +435,7 @@ export default function LandingPage() {
           id="how-it-works"
           className="border-t border-stone bg-paper-soft scroll-mt-16"
         >
-          <div className="max-w-[1360px] mx-auto px-5 sm:px-8 py-24 sm:py-32 lg:py-36">
+          <div className="site-container py-24 sm:py-32 lg:py-36">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-start">
               <div className="lg:col-span-5 lg:sticky lg:top-24 space-y-8">
                 <div className="space-y-3.5">
@@ -535,7 +535,7 @@ export default function LandingPage() {
 
         {/* Workspaces — clean 3-column typographic strip */}
         <section className="border-t border-stone bg-paper">
-          <div className="max-w-[1360px] mx-auto px-5 sm:px-8 py-24 sm:py-32 lg:py-36">
+          <div className="site-container py-24 sm:py-32 lg:py-36">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-10 lg:gap-14">
               {WORKSPACES.map((ws) => (
                 <div

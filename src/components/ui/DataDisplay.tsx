@@ -242,14 +242,14 @@ export function PublicPageSkeleton({ type }: { type: "event" | "results" }) {
   return (
     <div role="status" aria-label={label} aria-busy="true" className="space-y-0">
       <div className="bg-paper-soft border-b border-stone">
-        <div className="max-w-[1280px] mx-auto px-5 sm:px-8 py-12 sm:py-16 space-y-4">
+        <div className="site-container py-12 sm:py-16 space-y-4">
           <Skeleton className="h-4 w-28" />
           <Skeleton className="h-10 sm:h-12 w-3/4 max-w-3xl" />
           <Skeleton className="h-4 w-full max-w-2xl" />
         </div>
       </div>
       {type === "event" ? (
-        <div className="max-w-[1280px] mx-auto px-5 sm:px-8 py-10 sm:py-14">
+        <div className="site-container py-10 sm:py-14">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
             <div className="lg:col-span-8 space-y-8">
               <Skeleton className="h-48 w-full rounded-[16px]" />
@@ -261,7 +261,7 @@ export function PublicPageSkeleton({ type }: { type: "event" | "results" }) {
           </div>
         </div>
       ) : (
-        <div className="max-w-[1280px] mx-auto px-5 sm:px-8 py-10 sm:py-14 space-y-10">
+        <div className="site-container py-10 sm:py-14 space-y-10">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
             <Skeleton className="h-44 rounded-[14px]" />
             <Skeleton className="h-44 rounded-[14px]" />

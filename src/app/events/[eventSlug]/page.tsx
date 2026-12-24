@@ -305,7 +305,7 @@ export default function EventDetailsPage() {
     <PublicShell>
       <PageTransition>
         <section className="bg-paper">
-          <div className="max-w-[1360px] mx-auto px-5 sm:px-8 pt-12 sm:pt-16 pb-6 sm:pb-8">
+          <div className="site-container pt-12 sm:pt-16 pb-6 sm:pb-8">
             <Link
               href="/events"
               className="inline-flex items-center gap-1.5 text-sm text-umber hover:text-ink mb-6 transition-colors"
@@ -366,7 +366,7 @@ export default function EventDetailsPage() {
           </div>
         </section>
 
-        <div className="max-w-[1280px] mx-auto px-5 sm:px-8 py-12 sm:py-16 grid grid-cols-1 lg:grid-cols-12 gap-10">
+        <div className="site-container py-12 sm:py-16 grid grid-cols-1 lg:grid-cols-12 gap-10">
           <div className="lg:hidden">{RegistrationPanel}</div>
 
           <div className="lg:col-span-8 space-y-16">

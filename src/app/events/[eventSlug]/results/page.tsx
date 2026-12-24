@@ -126,7 +126,7 @@ export default function PublicResultsPage() {
     <PublicShell>
       <PageTransition>
         <section className="bg-paper">
-          <div className="max-w-[1360px] mx-auto px-5 sm:px-8 pt-12 sm:pt-16 pb-6 sm:pb-8">
+          <div className="site-container pt-12 sm:pt-16 pb-6 sm:pb-8">
             <Link
               href={`/events/${event.slug}`}
               className="inline-flex items-center gap-1.5 text-sm text-umber hover:text-ink mb-6 transition-colors"
@@ -159,7 +159,7 @@ export default function PublicResultsPage() {
           </div>
         </section>
 
-        <div className="max-w-[1280px] mx-auto px-5 sm:px-8 py-10 sm:py-14 space-y-16">
+        <div className="site-container py-10 sm:py-14 space-y-16">
           {!published ? (
             <Card className="p-10 sm:p-14 text-center max-w-2xl mx-auto space-y-4">
               <div className="h-12 w-12 mx-auto bg-bone flex items-center justify-center rounded-[12px]">

@@ -76,7 +76,7 @@ export default function ExploreEventsPage() {
     <PublicShell>
       <PageTransition>
         <section className="bg-paper">
-          <div className="max-w-[1360px] mx-auto px-5 sm:px-8 pt-12 sm:pt-16 pb-4 sm:pb-6">
+          <div className="site-container pt-12 sm:pt-16 pb-4 sm:pb-6">
             <h1 className="font-display text-4xl sm:text-6xl font-semibold text-ink tracking-[-0.035em] leading-[0.98]">
               Hackathons
             </h1>
@@ -87,7 +87,7 @@ export default function ExploreEventsPage() {
           </div>
         </section>
 
-        <div className="max-w-[1360px] mx-auto px-5 sm:px-8 py-10 sm:py-14 space-y-8">
+        <div className="site-container py-10 sm:py-14 space-y-8">
           {accessNotice && (
             <div
               role="status"

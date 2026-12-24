@@ -43,7 +43,7 @@ function PublicHeader() {
 
   return (
     <header className="sticky top-0 z-50 bg-paper/85 backdrop-blur-xl">
-      <div className="max-w-[1360px] mx-auto px-5 sm:px-8 h-[64px] flex items-center justify-between gap-4">
+      <div className="site-container h-[64px] flex items-center justify-between gap-4">
         <Link href="/" className="shrink-0 focus-visible:outline-offset-4">
           <BrandMark tone="dark" />
         </Link>
@@ -225,11 +225,11 @@ function PublicFooter() {
       ref={footerRef}
       className="bg-chamber text-chamber-ink pt-16 sm:pt-24 pb-10 sm:pb-12 overflow-hidden"
     >
-      <div className="max-w-[1360px] mx-auto px-5 sm:px-8">
+      <div className="site-container">
         <div className="overflow-hidden pb-6 sm:pb-10">
           <h2
             data-footer-wordmark
-            className="font-display font-semibold text-chamber-ink text-[clamp(3.8rem,16vw,14rem)] leading-[0.84] tracking-[-0.045em] select-none"
+            className="font-display font-semibold text-chamber-ink text-[clamp(3.8rem,15.5vw,22rem)] leading-[0.84] tracking-[-0.045em] select-none"
           >
             VERDICT
           </h2>

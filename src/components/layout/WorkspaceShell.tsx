@@ -600,7 +600,7 @@ export function WorkspaceShell({
         </header>
 
         <main
-          className="flex-1 px-4 sm:px-7 py-6 sm:py-8 max-w-[1280px] w-full mx-auto"
+          className="flex-1 w-full px-[clamp(1rem,2.5vw,2.5rem)] py-6 sm:py-8"
           onClick={() => {
             if (notifOpen) setNotifOpen(false);
             if (profileOpen) setProfileOpen(false);
