@@ -14,7 +14,7 @@ import { cn } from "@/lib/formatters";
 type EventFilter = "all" | "active" | "upcoming" | "published";
 
 export default function ExploreEventsPage() {
-  const { events, loadingEvents, backendError, currentUser, refreshEvents } = useVerdict();
+  const { publicEvents: events, loadingEvents, backendError, currentUser, refreshEvents } = useVerdict();
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<EventFilter>("all");
   const accessNotice = Boolean(currentUser && currentUser.memberships.length === 0);

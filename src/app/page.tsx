@@ -74,7 +74,7 @@ const HERO_STAGES = [
 ] as const;
 
 export default function LandingPage() {
-  const { events, loadingEvents } = useVerdict();
+  const { publicEvents: events, loadingEvents } = useVerdict();
   const [heroStageId, setHeroStageId] = useState<(typeof HERO_STAGES)[number]["id"]>("submit");
   const featuredEvents = events.filter((e) => e.featured);
   const publishedEvent = events.find((e) => e.status === "Published");

@@ -101,6 +101,12 @@ export const authApi = {
       title: string | null;
       organization: string | null;
       memberships: { eventId: string; role: "participant" | "judge" | "organizer"; joinedAt: string }[];
+      memberEvents: Array<{
+        id: string; slug: string; docket_code: string; name: string; tagline: string;
+        description: string; organizer_org: string; location: string;
+        format: "Online" | "Hybrid" | "In-Person"; status: string; featured: boolean;
+        iana_timezone: string; event_start: string | null; tracks: Array<{ id: string; name: string }>;
+      }>;
     }>("/api/v1/me"),
 };
 
@@ -148,7 +154,7 @@ export const eventsApi = {
         status: string;
         featured: boolean;
         iana_timezone: string;
-
+        is_public: boolean;
       };
       schedule: { event_starts_at: string | null; submission_opens_at: string | null; submission_closes_at: string | null; team_formation_closes_at: string | null; judging_closes_at: string | null; submission_window_state: "before" | "open" | "closed"; server_now: string } | null;
       rules: {

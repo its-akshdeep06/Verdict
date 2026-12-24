@@ -14,7 +14,7 @@ import { cn } from "@/lib/formatters";
 
 function PublicHeader() {
   const pathname = usePathname();
-  const { currentUser, currentRole, events } = useVerdict();
+  const { currentUser, currentRole, publicEvents: events } = useVerdict();
   const [mobileOpen, setMobileOpen] = useState(false);
 
   useEffect(() => {
@@ -163,7 +163,7 @@ function PublicHeader() {
 }
 
 function PublicFooter() {
-  const { events, currentUser } = useVerdict();
+  const { publicEvents: events, currentUser } = useVerdict();
   const featured = events.filter((event) => event.featured).slice(0, 3);
   const publishedEvent = events.find((event) => event.status === "Published");
 

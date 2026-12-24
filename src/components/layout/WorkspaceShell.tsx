@@ -80,13 +80,11 @@ export function WorkspaceShell({
   requiredRole,
   pageTitle,
   breadcrumb,
-  mobileAction,
   children,
 }: {
   requiredRole: UserRole;
   pageTitle: string;
   breadcrumb?: string;
-  mobileAction?: { href: string; label: string };
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
@@ -260,7 +258,7 @@ export function WorkspaceShell({
         <p className="font-mono text-[9px] uppercase tracking-[0.14em] text-ash">
           Active Event Role
         </p>
-        <div className="mt-1.5 flex items-center justify-between gap-2">
+        <div className="mt-1.5 flex flex-wrap items-center gap-2">
           <span
             className={cn(
               "inline-flex items-center gap-1.5 border rounded-full px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.08em]",
@@ -643,16 +641,6 @@ export function WorkspaceShell({
           {children}
         </main>
 
-        {requiredRole === "participant" && pathname === "/participant/dashboard" && mobileAction && (
-          <div className="sm:hidden sticky bottom-0 z-30 border-t border-stone bg-ivory/96 backdrop-blur px-4 py-3">
-            <Link
-              href={mobileAction.href}
-              className="w-full flex items-center justify-center bg-ink text-paper py-2.5 text-sm font-medium rounded-lg"
-            >
-              {mobileAction.label}
-            </Link>
-          </div>
-        )}
       </div>
     </div>
   );

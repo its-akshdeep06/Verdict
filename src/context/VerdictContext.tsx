@@ -62,6 +62,7 @@ interface VerdictContextValue {
   backendError: string | null;
   currentUser: SessionUser | null;
   events: EventSummary[];
+  publicEvents: EventSummary[];
   selectedEvent: EventSummary | null;
   currentRole: UserRole | null;
   notifications: NotificationEntry[];
@@ -100,7 +101,8 @@ export function VerdictProvider({ children }: { children: React.ReactNode }) {
   const [loadingEvents, setLoadingEvents] = useState(true);
   const [backendError, setBackendError] = useState<string | null>(null);
   const [currentUser, setCurrentUser] = useState<SessionUser | null>(null);
-  const [events, setEvents] = useState<EventSummary[]>([]);
+  const [publicEvents, setPublicEvents] = useState<EventSummary[]>([]);
+  const [memberEvents, setMemberEvents] = useState<EventSummary[]>([]);
   const [selectedEventId, setSelectedEventId] = useState<string | null>(null);
   const [notifications, setNotifications] = useState<NotificationEntry[]>([]);
 
@@ -110,7 +112,7 @@ export function VerdictProvider({ children }: { children: React.ReactNode }) {
     setLoadingEvents(false);
     if (!res.ok) {
       setBackendError(res.error.message);
-      setEvents([]);
+      setPublicEvents([]);
       return;
     }
     setBackendError(null);
@@ -130,11 +132,8 @@ export function VerdictProvider({ children }: { children: React.ReactNode }) {
       eventStart: e.event_start,
       tracks: e.tracks,
     }));
-    setEvents(mapped);
-    setSelectedEventId((prev) => {
-      if (prev && mapped.some((ev) => ev.id === prev)) return prev;
-      return mapped[0]?.id ?? null;
-    });
+    setPublicEvents(mapped);
+    setSelectedEventId((prev) => prev ?? mapped[0]?.id ?? null);
   }, []);
 
   const refreshNotifications = useCallback(async () => {
@@ -160,6 +159,7 @@ export function VerdictProvider({ children }: { children: React.ReactNode }) {
     const res = await authApi.me();
     if (!res.ok) {
       setCurrentUser(null);
+      setMemberEvents([]);
       setNotifications([]);
       return false;
     }
@@ -177,7 +177,28 @@ export function VerdictProvider({ children }: { children: React.ReactNode }) {
         role: m.role,
       })),
     });
-    await refreshNotifications();
+    setMemberEvents(res.data.memberEvents.map((event) => ({
+      id: event.id,
+      slug: event.slug,
+      docketCode: event.docket_code,
+      name: event.name,
+      tagline: event.tagline,
+      description: event.description,
+      organizerOrg: event.organizer_org,
+      location: event.location,
+      format: event.format,
+      status: event.status,
+      featured: event.featured,
+      timezone: event.iana_timezone,
+      eventStart: event.event_start,
+      tracks: event.tracks,
+    })));
+    setSelectedEventId((previous) => {
+      const activeMemberships = new Set(res.data.memberships.map((membership) => membership.eventId));
+      if (previous && activeMemberships.has(previous)) return previous;
+      return res.data.memberships[0]?.eventId ?? previous;
+    });
+    void refreshNotifications();
     return true;
   }, [refreshNotifications]);
 
@@ -191,6 +212,13 @@ export function VerdictProvider({ children }: { children: React.ReactNode }) {
       active = false;
     };
   }, [refreshEvents, refreshSession]);
+
+  const events = useMemo(() => {
+    const byId = new Map<string, EventSummary>();
+    for (const event of publicEvents) byId.set(event.id, event);
+    for (const event of memberEvents) byId.set(event.id, event);
+    return [...byId.values()];
+  }, [publicEvents, memberEvents]);
 
   const selectedEvent = useMemo(() => {
     if (!selectedEventId) return events[0] ?? null;
@@ -242,7 +270,8 @@ export function VerdictProvider({ children }: { children: React.ReactNode }) {
         tracks: result.data.tracks.map((track) => ({ id: track.id, name: track.name })),
       };
 
-      setEvents((previous) =>
+      const updateEventList = source.is_public ? setPublicEvents : setMemberEvents;
+      updateEventList((previous) =>
         previous.some((event) => event.id === mapped.id)
           ? previous.map((event) => event.id === mapped.id ? mapped : event)
           : [...previous, mapped]
@@ -266,11 +295,12 @@ export function VerdictProvider({ children }: { children: React.ReactNode }) {
       if (res.data.memberships.length === 0) {
         return { ok: true };
       }
-      const firstRole =
+      const preferredMembership =
         (selectedEvent &&
-          res.data.memberships.find((m) => m.eventId === selectedEvent.id)?.role) ||
-        res.data.memberships[0]?.role;
-      return { ok: true, role: firstRole };
+          res.data.memberships.find((m) => m.eventId === selectedEvent.id)) ||
+        res.data.memberships[0];
+      if (preferredMembership) setSelectedEventId(preferredMembership.eventId);
+      return { ok: true, role: preferredMembership?.role };
     },
     [refreshSession, selectedEvent]
   );
@@ -301,6 +331,7 @@ export function VerdictProvider({ children }: { children: React.ReactNode }) {
   const logout = useCallback(async () => {
     await authApi.logout();
     setCurrentUser(null);
+    setMemberEvents([]);
     setNotifications([]);
   }, []);
 
@@ -322,6 +353,7 @@ export function VerdictProvider({ children }: { children: React.ReactNode }) {
     backendError,
     currentUser,
     events,
+    publicEvents,
     selectedEvent,
     currentRole,
     notifications,
