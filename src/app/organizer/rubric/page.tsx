@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Plus, Save, ShieldCheck, Trash2, Copy, RefreshCw } from "lucide-react";
+import { Plus, Save, Trash2, Copy, RefreshCw } from "lucide-react";
 import { WorkspaceShell } from "@/components/layout/WorkspaceShell";
 import { PageTransition } from "@/components/ui/Motion";
 import { Button, Card, Input, StatusBadge, Textarea, ProgressBar } from "@/components/ui/Primitives";
@@ -201,8 +201,8 @@ export default function OrganizerRubricPage() {
   return (
     <WorkspaceShell requiredRole="organizer" pageTitle="Rubric Builder" breadcrumb={"Organizer Workspace · " + selectedEvent.name}>
       <PageTransition className="space-y-6">
-        <Card className="p-5 border-l-[3px] border-l-pine space-y-2">
-          <div className="flex items-center gap-2 text-pine"><ShieldCheck className="h-4 w-4" /><p className="font-mono text-[10px] uppercase tracking-[0.14em] font-semibold">Immutable Rubric Versions</p></div>
+        <Card className="p-5 space-y-2">
+          <p className="text-sm font-semibold text-ink">Immutable rubric versions</p>
           <p className="text-sm text-umber">The first submitted evaluation locks its rubric version. Later changes create a new version; existing evaluations keep their original rubric association.</p>
         </Card>
 

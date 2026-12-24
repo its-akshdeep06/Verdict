@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Clock, FileCheck2, ShieldCheck } from "lucide-react";
+import { Clock, FileCheck2 } from "lucide-react";
 import { WorkspaceShell } from "@/components/layout/WorkspaceShell";
 import { PageTransition } from "@/components/ui/Motion";
 import { Button, Card, StatusBadge } from "@/components/ui/Primitives";
@@ -64,8 +64,8 @@ export default function JudgeInsightsPage() {
   return (
     <WorkspaceShell requiredRole="judge" pageTitle="My Evaluation Receipt" breadcrumb={"Judge Workspace · " + data.event.name}>
       <PageTransition className="max-w-4xl mx-auto space-y-6">
-        <Card className="p-6 border-t-[3px] border-t-pine bg-ivory space-y-2">
-          <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-pine font-semibold">Private Judge Receipt</p>
+        <Card className="p-6 bg-ivory space-y-2">
+          <p className="text-xs font-medium text-umber">Private judge receipt</p>
           <h2 className="font-editorial text-3xl font-semibold text-ink">{data.event.name}</h2>
           <p className="text-sm text-umber">This page contains only your own saved and submitted evaluations. It never displays another judge’s scores, comments, or status.</p>
           <StatusBadge status={data.event.status} />
@@ -91,8 +91,7 @@ export default function JudgeInsightsPage() {
               </div>
 
               {evaluation.status === "Submitted" && (
-                <div className="border border-pine-border bg-pine-soft/50 p-3 rounded-lg flex gap-2.5 text-xs text-umber">
-                  <ShieldCheck className="h-4 w-4 text-pine shrink-0" />
+                <div className="border border-stone bg-paper-soft p-3.5 rounded-[10px] text-xs text-umber">
                   Your final evaluation is locked. Any organizer-authorized correction is preserved as a separate revision; the original receipt remains part of the audit history.
                 </div>
               )}

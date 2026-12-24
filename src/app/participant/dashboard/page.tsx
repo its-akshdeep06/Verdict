@@ -10,7 +10,6 @@ import {
   ClipboardCheck,
   FileText,
   Pin,
-  Trophy,
   Users,
 } from "lucide-react";
 import { WorkspaceShell } from "@/components/layout/WorkspaceShell";
@@ -289,7 +288,7 @@ export default function ParticipantDashboardPage() {
       breadcrumb={`Participant Workspace · ${selectedEvent.name}`}
     >
       <PageTransition className="space-y-6">
-        <Card className="p-6 sm:p-8 border-t-[3px] border-t-pine bg-ivory">
+        <Card className="p-6 sm:p-8 bg-ivory">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
             <div className="space-y-2.5 max-w-2xl">
               <div className="flex flex-wrap items-center gap-2.5">
@@ -314,7 +313,6 @@ export default function ParticipantDashboardPage() {
             <div className="shrink-0">
               {selectedEvent.status === "Published" ? (
                 <ButtonLink href={`/events/${selectedEvent.slug}/results`} size="lg">
-                  <Trophy className="h-4 w-4 text-brass-bright" />
                   View Published Results
                 </ButtonLink>
               ) : dashboard.submissionDeadline ? (

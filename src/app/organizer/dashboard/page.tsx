@@ -9,7 +9,6 @@ import {
   ListChecks,
   Megaphone,
   Settings2,
-  Trophy,
   Users,
 } from "lucide-react";
 import { WorkspaceShell } from "@/components/layout/WorkspaceShell";
@@ -232,7 +231,7 @@ export default function OrganizerDashboardPage() {
       breadcrumb={"Organizer Workspace · " + selectedEvent.name}
     >
       <PageTransition className="space-y-6">
-        <Card className="p-6 border-t-[3px] border-t-vermilion bg-ivory">
+        <Card className="p-6 bg-ivory">
           <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-5">
             <div className="space-y-2">
               <div className="flex flex-wrap items-center gap-2.5">
@@ -285,7 +284,7 @@ export default function OrganizerDashboardPage() {
               <ListChecks className="h-3.5 w-3.5" /> Configure Rubric
             </ButtonLink>
             <ButtonLink href="/organizer/results" size="sm">
-              <Trophy className="h-3.5 w-3.5 text-brass-bright" /> Review Results
+              Review Results
             </ButtonLink>
           </div>
         </Card>

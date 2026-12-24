@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Plus, Save, Trash2, Clock, ShieldCheck } from "lucide-react";
+import { Plus, Save, Trash2, Clock } from "lucide-react";
 import { WorkspaceShell } from "@/components/layout/WorkspaceShell";
 import { PageTransition } from "@/components/ui/Motion";
 import {
@@ -623,8 +623,7 @@ function OrganizerEventSetupForm({
                 <Input label="Judges Required per Project" type="number" min={1} max={10} value={judgesRequired} onChange={(event) => { setJudgesRequired(Number(event.target.value)); markDirty(); }} />
                 <Input label="Maximum Score Scale" type="number" min={5} max={100} value={scoreScaleMax} onChange={(event) => { setScoreScaleMax(Number(event.target.value)); markDirty(); }} />
               </div>
-              <div className="border border-pine-border bg-pine-soft/50 p-4 rounded-lg flex items-start gap-2.5 text-xs text-umber">
-                <ShieldCheck className="h-4 w-4 text-pine shrink-0 mt-0.5" />
+              <div className="border border-stone bg-paper-soft p-4 rounded-[10px] text-xs text-umber">
                 The blind review remains sealed during judging. Official reveal is a separate, audited action and is not configurable from this settings form.
               </div>
               <ButtonLink href="/organizer/rubric" variant="secondary" size="sm">Open Full Rubric Builder <span aria-hidden="true">→</span></ButtonLink>

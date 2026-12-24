@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Copy, Check, RefreshCw, ShieldCheck, Users, ArrowRight, Mail, LogOut } from "lucide-react";
+import { Copy, Check, RefreshCw, Users, ArrowRight, Mail, LogOut } from "lucide-react";
 import { WorkspaceShell } from "@/components/layout/WorkspaceShell";
 import { PageTransition } from "@/components/ui/Motion";
 import {
@@ -385,7 +385,7 @@ function ParticipantTeamPageContent() {
     >
       <PageTransition className="space-y-6">
         {inviteStatus && (
-          <Card className="p-4 border-l-[3px] border-l-pine">
+          <Card className="p-4">
             <p className="text-sm text-ink">{inviteStatus}</p>
           </Card>
         )}
@@ -408,9 +408,9 @@ function ParticipantTeamPageContent() {
               </Card>
             ) : (
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <Card className="p-6 sm:p-8 space-y-5 border-t-[3px] border-t-pine">
+                <Card className="p-6 sm:p-8 space-y-5">
                   <div className="space-y-1.5">
-                    <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-pine font-semibold">Option A · Lead a Team</p>
+                    <p className="text-xs font-medium text-accent">Option A · Lead a team</p>
                     <h2 className="font-editorial text-2xl font-semibold text-ink">Create a New Team</h2>
                     <p className="text-sm text-umber">
                       Solo entries are {rules?.solo_allowed ? "allowed" : "not allowed"}.{" "}
@@ -439,9 +439,9 @@ function ParticipantTeamPageContent() {
                   </form>
                 </Card>
 
-                <Card className="p-6 sm:p-8 space-y-5 border-t-[3px] border-t-ink">
+                <Card className="p-6 sm:p-8 space-y-5">
                   <div className="space-y-1.5">
-                    <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-ash font-semibold">Option B · Use Join Code</p>
+                    <p className="text-xs font-medium text-ash">Option B · Use join code</p>
                     <h2 className="font-editorial text-2xl font-semibold text-ink">Join an Existing Team</h2>
                     <p className="text-sm text-umber">
                       Ask the team leader for the current event-specific join code. Codes are hashed on the server and can be revoked or rotated by the leader.
@@ -470,13 +470,13 @@ function ParticipantTeamPageContent() {
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
             <div className="lg:col-span-8 space-y-6">
-              <Card className="p-6 sm:p-7 border-t-[3px] border-t-pine space-y-5">
+              <Card className="p-6 sm:p-7 space-y-5">
                 <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
                   <div className="space-y-1.5">
-                    <div className="flex flex-wrap items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-3">
                       <StatusBadge status={team.status} />
                       {selectedTrack && (
-                        <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-umber bg-bone px-2 py-0.5 rounded-lg">
+                        <span className="text-xs text-umber">
                           {selectedTrack.name}
                         </span>
                       )}
@@ -501,7 +501,7 @@ function ParticipantTeamPageContent() {
                 )}
 
                 {isFull && (
-                  <p className="text-xs text-brass bg-brass-soft border border-brass-border px-3.5 py-2.5 rounded-lg">
+                  <p className="text-xs text-umber bg-paper-soft border border-stone px-3.5 py-2.5 rounded-[10px]">
                     This team is at maximum capacity. Additional participants cannot join unless a spot opens.
                   </p>
                 )}
@@ -521,7 +521,7 @@ function ParticipantTeamPageContent() {
                         <p className="text-sm font-semibold text-ink flex items-center gap-2">
                           {member.name}
                           {member.isLeader && (
-                            <span className="font-mono text-[9px] uppercase tracking-[0.1em] bg-pine-soft text-pine border border-pine-border px-1.5 py-0.5 rounded-lg">Leader</span>
+                            <span className="text-xs font-medium text-accent">Leader</span>
                           )}
                         </p>
                         {isLeader && <p className="text-xs text-ash">{member.email}</p>}
@@ -591,7 +591,7 @@ function ParticipantTeamPageContent() {
                       </Button>
                     </form>
                     {inviteLink && (
-                      <div className="space-y-2 rounded-lg border border-brass-border bg-brass-soft p-3">
+                      <div className="space-y-2 rounded-[10px] border border-stone bg-paper-soft p-3">
                         <p className="text-xs text-umber">Email could not be delivered. Share this private invitation link with the intended recipient:</p>
                         <button type="button" onClick={() => void handleCopyInviteLink()} aria-label="Copy team invitation link" className="text-xs font-medium text-ink underline break-all text-left">{inviteLink}</button>
                       </div>
@@ -612,8 +612,8 @@ function ParticipantTeamPageContent() {
               )}
 
               <Card className="p-6 space-y-2.5 bg-paper-soft">
-                <p className="text-xs font-semibold text-ink flex items-center gap-2">
-                  <ShieldCheck className="h-4 w-4 text-pine" /> Submission Ownership
+                <p className="text-xs font-semibold text-ink">
+                  Submission ownership
                 </p>
                 <p className="text-xs text-umber leading-relaxed">
                   All team members can view their team&apos;s project submission. Only the team leader can edit and submit it for {selectedEvent.name}.

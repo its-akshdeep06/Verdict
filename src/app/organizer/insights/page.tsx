@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
-import { Lock, MessageSquare, RefreshCw, ShieldCheck, RotateCcw } from "lucide-react";
+import { Lock, MessageSquare, RefreshCw, RotateCcw } from "lucide-react";
 import { WorkspaceShell } from "@/components/layout/WorkspaceShell";
 import { PageTransition } from "@/components/ui/Motion";
 import { Button, Card, StatusBadge, Textarea } from "@/components/ui/Primitives";
@@ -244,8 +244,8 @@ export default function OrganizerInsightsPage() {
   return (
     <WorkspaceShell requiredRole="organizer" pageTitle="Evaluation Insights" breadcrumb={"Organizer Workspace · " + data.eventName}>
       <PageTransition className="space-y-6">
-        <Card className="p-5 border-l-[3px] border-l-pine space-y-2">
-          <div className="flex items-center gap-2 text-pine"><ShieldCheck className="h-4 w-4" /><p className="font-mono text-[10px] uppercase tracking-[0.14em] font-semibold">Official Reveal Completed</p></div>
+        <Card className="p-5 space-y-2">
+          <p className="text-sm font-semibold text-ink">Official reveal completed</p>
           <p className="text-sm text-umber">These evaluation comparisons are available only after the server-authorized reveal. The panel presents recorded scores and written context neutrally; it does not flag bias, force consensus, or select a winner.</p>
           <div className="flex flex-wrap gap-3 text-xs text-ash"><span>{data.submissions.length} submissions</span><span>{allEvaluationCount} submitted evaluations</span></div>
         </Card>

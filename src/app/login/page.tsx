@@ -26,7 +26,10 @@ export default function LoginPage() {
     e.preventDefault();
     const searchParams = new URLSearchParams(window.location.search);
     const requestedRedirect = searchParams.get("redirect") ?? searchParams.get("next");
-    const postAuthRedirect = requestedRedirect?.startsWith("/") && !requestedRedirect.startsWith("//") ? requestedRedirect : null;
+    const postAuthRedirect =
+      requestedRedirect?.startsWith("/") && !requestedRedirect.startsWith("//")
+        ? requestedRedirect
+        : null;
     const nextErrors: { email?: string; password?: string } = {};
     if (!isValidEmail(email)) {
       nextErrors.email = "Enter a valid email address.";
@@ -46,9 +49,10 @@ export default function LoginPage() {
       res = await login(email, password);
     } catch (error) {
       setErrors({
-        form: error instanceof Error
-          ? error.message
-          : "Sign-in failed unexpectedly. Please try again.",
+        form:
+          error instanceof Error
+            ? error.message
+            : "Sign-in failed unexpectedly. Please try again.",
       });
       return;
     } finally {
@@ -76,15 +80,14 @@ export default function LoginPage() {
 
   return (
     <AuthShell
-      eyebrow="Authentication · A01"
-      title="Sign in to VERDICT"
-      subtitle="Enter your email and password. You will be routed automatically to your event workspace."
+      title="Sign in to Verdict"
+      subtitle="Enter your email and password to open your event workspace."
     >
       <form onSubmit={handleSubmit} noValidate className="space-y-4">
         {errors.form && (
           <div
             role="alert"
-            className="flex items-start gap-2.5 border border-vermilion-border bg-vermilion-soft px-3.5 py-3 rounded-lg text-xs text-vermilion"
+            className="flex items-start gap-2.5 border border-vermilion-border bg-vermilion-soft px-3.5 py-3 rounded-[9px] text-xs text-vermilion"
           >
             <ShieldAlert className="h-4 w-4 shrink-0 mt-0.5" />
             <span>{errors.form}</span>
@@ -92,7 +95,7 @@ export default function LoginPage() {
         )}
 
         <Input
-          label="Email Address"
+          label="Email address"
           type="email"
           autoComplete="email"
           placeholder="you@organization.org"
@@ -106,13 +109,13 @@ export default function LoginPage() {
           <div className="flex items-center justify-between">
             <label
               htmlFor="login-password"
-              className="block text-xs font-semibold uppercase tracking-[0.08em] text-umber"
+              className="block text-[13px] font-medium text-ink"
             >
               Password <span className="text-vermilion">*</span>
             </label>
             <Link
               href="/forgot-password"
-              className="text-xs text-umber hover:text-vermilion underline underline-offset-2"
+              className="text-xs text-umber hover:text-accent underline underline-offset-2"
             >
               Forgot password?
             </Link>
@@ -128,10 +131,10 @@ export default function LoginPage() {
               placeholder="Enter password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className={`w-full bg-ivory border rounded-lg px-3.5 py-2.5 pr-10 text-sm text-ink placeholder:text-ash/70 focus:outline-none focus:ring-1 ${
+              className={`w-full bg-ivory border rounded-[9px] px-3.5 py-2.5 pr-10 text-sm text-ink placeholder:text-ash/80 focus:outline-none focus:ring-2 transition-[border-color,box-shadow] duration-150 ${
                 errors.password
-                  ? "border-vermilion focus:border-vermilion focus:ring-vermilion"
-                  : "border-stone-strong focus:border-ink focus:ring-ink"
+                  ? "border-vermilion focus:border-vermilion focus:ring-vermilion/15"
+                  : "border-stone-strong focus:border-accent focus:ring-accent/15"
               }`}
             />
             <button
@@ -151,7 +154,7 @@ export default function LoginPage() {
         </div>
 
         <Button type="submit" size="lg" loading={loading} className="w-full mt-2">
-          Sign In
+          Sign in
           <ArrowRight className="h-4 w-4" />
         </Button>
       </form>
@@ -160,12 +163,11 @@ export default function LoginPage() {
         New participant?{" "}
         <Link
           href="/register"
-          className="font-semibold text-ink hover:text-vermilion underline underline-offset-4"
+          className="text-accent font-medium hover:underline underline-offset-2"
         >
-          Create a participant account
+          Create an account
         </Link>
       </p>
-
     </AuthShell>
   );
 }

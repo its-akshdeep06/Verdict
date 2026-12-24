@@ -9,8 +9,6 @@ import {
   Calendar,
   ChevronDown,
   MapPin,
-  ShieldCheck,
-  Trophy,
   Layers,
 } from "lucide-react";
 import { PublicShell } from "@/components/layout/PublicShell";
@@ -25,6 +23,7 @@ import {
 import { EmptyState, PublicPageSkeleton } from "@/components/ui/DataDisplay";
 import { useVerdict } from "@/context/VerdictContext";
 import { eventsApi } from "@/services/verdictService";
+import { getShowcaseEventDetail } from "@/lib/showcaseEvents";
 import { formatDateTime, formatEventLocation } from "@/lib/formatters";
 import { useToast } from "@/components/ui/Toast";
 
@@ -76,6 +75,13 @@ export default function EventDetailsPage() {
     eventsApi.getBySlug(slug).then((res) => {
       if (!active) return;
       if (!res.ok) {
+        const fallback = getShowcaseEventDetail(slug);
+        if (fallback) {
+          setEvent(fallback);
+          setLoadError(null);
+          setLoadedSlug(slug);
+          return;
+        }
         setEvent(null);
         setLoadError(res.error.message);
         setLoadedSlug(slug);
@@ -142,6 +148,13 @@ export default function EventDetailsPage() {
       setLoadedSlug(slug);
     }).catch((error: unknown) => {
       if (!active) return;
+      const fallback = getShowcaseEventDetail(slug);
+      if (fallback) {
+        setEvent(fallback);
+        setLoadError(null);
+        setLoadedSlug(slug);
+        return;
+      }
       setEvent(null);
       setLoadError(error instanceof Error ? error.message : "Unable to load event details.");
       setLoadedSlug(slug);
@@ -208,17 +221,17 @@ export default function EventDetailsPage() {
   };
 
   const RegistrationPanel = (
-    <Card className="p-6 space-y-5 border-t-[3px] border-t-vermilion">
+    <Card className="p-6 space-y-5">
       <div className="flex items-center justify-between gap-2">
-        <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-ash">
+        <span className="font-mono text-xs text-ash tabular-nums">
           {event.docketCode}
         </span>
         <StatusBadge status={event.status} />
       </div>
 
       <div className="space-y-1.5">
-        <p className="font-editorial text-xl font-semibold text-ink">
-          {registrationOpen ? "Join This Hackathon" : `Stage: ${event.status}`}
+        <p className="font-display text-xl font-semibold text-ink tracking-[-0.02em]">
+          {registrationOpen ? "Join this hackathon" : `Stage: ${event.status}`}
         </p>
         <p className="text-xs text-umber leading-relaxed">
           {registrationOpen
@@ -282,7 +295,6 @@ export default function EventDetailsPage() {
           className="w-full"
           size="md"
         >
-          <Trophy className="h-3.5 w-3.5 text-brass" />
           {event.status === "Published" ? "View Published Results" : "Check Results Status"}
         </ButtonLink>
       </div>
@@ -292,25 +304,24 @@ export default function EventDetailsPage() {
   return (
     <PublicShell>
       <PageTransition>
-        <section className="bg-paper-soft border-b border-stone">
-          <div className="max-w-[1360px] mx-auto px-5 sm:px-8 py-12 sm:py-16">
+        <section className="bg-paper">
+          <div className="max-w-[1360px] mx-auto px-5 sm:px-8 pt-12 sm:pt-16 pb-6 sm:pb-8">
             <Link
               href="/events"
-              className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.12em] text-ash hover:text-ink mb-6 transition-colors"
+              className="inline-flex items-center gap-1.5 text-sm text-umber hover:text-ink mb-6 transition-colors"
             >
-              <ArrowLeft className="h-3.5 w-3.5" />
-              All Events
+              <ArrowLeft className="h-4 w-4" />
+              All hackathons
             </Link>
 
-            <div className="flex flex-wrap items-center gap-2.5 mb-4">
-              <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-vermilion font-semibold">
+            <div className="flex flex-wrap items-center gap-3 mb-4">
+              <span className="font-mono text-xs text-accent font-medium tabular-nums">
                 {event.docketCode}
               </span>
-              <span className="text-stone-strong">·</span>
               <StatusBadge status={event.status} />
             </div>
 
-            <h1 className="font-editorial text-4xl sm:text-6xl font-semibold text-ink tracking-[-0.03em] leading-[1.03] max-w-4xl">
+            <h1 className="font-display text-4xl sm:text-5xl font-semibold text-ink tracking-[-0.035em] leading-[1.03] max-w-4xl">
               {event.name}
             </h1>
             <p className="text-base sm:text-lg text-umber mt-4 max-w-2xl leading-relaxed">
@@ -319,34 +330,34 @@ export default function EventDetailsPage() {
 
             <div className="flex flex-wrap items-center gap-6 mt-7 text-xs text-umber">
               <span className="flex items-center gap-2">
-                <Calendar className="h-4 w-4 text-vermilion" />
+                <Calendar className="h-4 w-4 text-accent" />
                 {event.dates.eventStart ? formatDateTime(event.dates.eventStart, event.timezone) : "Dates to be announced"}
               </span>
               <span className="flex items-center gap-2">
-                <MapPin className="h-4 w-4 text-vermilion" />
+                <MapPin className="h-4 w-4 text-accent" />
                 {formatEventLocation(event.location, event.format)}
               </span>
               <span className="flex items-center gap-2">
-                <Layers className="h-4 w-4 text-vermilion" />
+                <Layers className="h-4 w-4 text-accent" />
                 {event.tracks.length} competition {event.tracks.length === 1 ? "track" : "tracks"}
               </span>
             </div>
 
             <nav
               aria-label="Event sections"
-              className="flex flex-wrap gap-5 mt-8 pt-5 border-t border-stone text-xs font-mono uppercase tracking-[0.1em] text-umber"
+              className="flex flex-wrap gap-6 mt-8 pt-5 border-t border-stone text-sm text-umber"
             >
               {[
                 { href: "#overview", label: "Overview" },
                 { href: "#tracks", label: "Tracks" },
                 { href: "#schedule", label: "Schedule" },
                 { href: "#prizes", label: "Prizes" },
-                { href: "#rules", label: "Rules & FAQ" },
+                { href: "#rules", label: "Rules and FAQ" },
               ].map((anchor) => (
                 <a
                   key={anchor.href}
                   href={anchor.href}
-                  className="hover:text-vermilion transition-colors"
+                  className="hover:text-accent transition-colors"
                 >
                   {anchor.label}
                 </a>
@@ -355,31 +366,27 @@ export default function EventDetailsPage() {
           </div>
         </section>
 
-        <div className="max-w-[1360px] mx-auto px-5 sm:px-8 py-12 sm:py-16 grid grid-cols-1 lg:grid-cols-12 gap-10">
+        <div className="max-w-[1280px] mx-auto px-5 sm:px-8 py-12 sm:py-16 grid grid-cols-1 lg:grid-cols-12 gap-10">
           <div className="lg:hidden">{RegistrationPanel}</div>
 
-          <div className="lg:col-span-8 space-y-14">
+          <div className="lg:col-span-8 space-y-16">
             <section id="overview" className="scroll-mt-24 space-y-4">
-              <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-vermilion">
-                01 · Overview
-              </p>
-              <h2 className="font-editorial text-3xl font-semibold text-ink tracking-[-0.02em]">
+              <h2 className="font-display text-3xl font-semibold text-ink tracking-[-0.025em]">
                 About {event.name}
               </h2>
               <p className="text-base text-umber leading-[1.7]">{event.description}</p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-3">
                 <Card className="p-5">
-                  <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-ash mb-1.5">
+                  <p className="text-xs font-medium text-ash mb-1.5">
                     Eligibility
                   </p>
                   <p className="text-sm text-ink leading-relaxed">{event.rules?.eligibility?.trim() || "Eligibility details will be published by the organizer."}</p>
                 </Card>
                 <Card className="p-5">
-                  <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-ash mb-1.5">
-                    Judging Guarantee
+                  <p className="text-xs font-medium text-ash mb-1.5">
+                    Judging guarantee
                   </p>
-                  <p className="text-sm text-ink leading-relaxed flex items-start gap-2">
-                    <ShieldCheck className="h-4 w-4 text-pine mt-0.5 shrink-0" />
+                  <p className="text-sm text-ink leading-relaxed">
                     {event.rules ? "Independent blind review by " + event.rules.judgesRequiredPerProject + " assigned judges with transparent post-reveal comparisons." : "Judging configuration will be published by the organizer."}
                   </p>
                 </Card>
@@ -388,21 +395,18 @@ export default function EventDetailsPage() {
 
             <section id="tracks" className="scroll-mt-24 space-y-5">
               <div className="border-b border-stone pb-3">
-                <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-vermilion">
-                  02 · Tracks
-                </p>
-                <h2 className="font-editorial text-3xl font-semibold text-ink tracking-[-0.02em] mt-1">
-                  Competition Tracks
+                <h2 className="font-display text-3xl font-semibold text-ink tracking-[-0.025em]">
+                  Competition tracks
                 </h2>
               </div>
               {event.tracks.length > 0 ? (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {event.tracks.map((track, idx) => (
                     <Card key={track.id} className="p-6 space-y-2.5">
-                      <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-ash">
+                      <span className="font-mono text-xs text-ash tabular-nums">
                         Track {String(idx + 1).padStart(2, "0")}
                       </span>
-                      <h3 className="font-editorial text-xl font-semibold text-ink">
+                      <h3 className="font-display text-xl font-semibold text-ink tracking-[-0.02em]">
                         {track.name}
                       </h3>
                       <p className="text-sm text-umber leading-relaxed">{track.description}</p>
@@ -421,25 +425,22 @@ export default function EventDetailsPage() {
 
             <section id="schedule" className="scroll-mt-24 space-y-5">
               <div className="border-b border-stone pb-3">
-                <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-vermilion">
-                  03 · Schedule
-                </p>
-                <h2 className="font-editorial text-3xl font-semibold text-ink tracking-[-0.02em] mt-1">
-                  Key Dates &amp; Cutoffs ({event.timezone})
+                <h2 className="font-display text-3xl font-semibold text-ink tracking-[-0.025em]">
+                  Key dates and cutoffs ({event.timezone})
                 </h2>
               </div>
               {event.schedule.length > 0 ? (
-                <div className="divide-y divide-stone border border-stone bg-ivory rounded-lg">
+                <div className="divide-y divide-stone bg-ivory rounded-[16px] apple-shadow">
                   {event.schedule.map((item) => (
                     <div
                       key={item.id}
                       className="p-5 grid grid-cols-1 sm:grid-cols-12 gap-3 items-start"
                     >
-                      <div className="sm:col-span-4">
-                        <span className="font-editorial italic text-vermilion mr-2">
-                          {item.phase}.
+                      <div className="sm:col-span-4 flex flex-wrap items-baseline gap-2">
+                        <span className="font-display font-semibold text-accent">
+                          {item.phase}
                         </span>
-                        <span className="font-mono text-[11px] text-ink">
+                        <span className="font-mono text-xs text-ink tabular-nums">
                           {item.dateTime}
                         </span>
                       </div>
@@ -457,32 +458,29 @@ export default function EventDetailsPage() {
 
             <section id="prizes" className="scroll-mt-24 space-y-5">
               <div className="border-b border-stone pb-3">
-                <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-vermilion">
-                  04 · Recognition
-                </p>
-                <h2 className="font-editorial text-3xl font-semibold text-ink tracking-[-0.02em] mt-1">
-                  Prizes &amp; Distinctions
+                <h2 className="font-display text-3xl font-semibold text-ink tracking-[-0.025em]">
+                  Prizes and distinctions
                 </h2>
               </div>
               {event.prizes.length > 0 ? (
-                <div className="divide-y divide-stone border border-stone bg-ivory rounded-lg">
+                <div className="divide-y divide-stone bg-ivory rounded-[16px] apple-shadow">
                   {event.prizes.map((pz) => (
                     <div
                       key={pz.id}
                       className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
                     >
                       <div className="flex items-baseline gap-3">
-                        <span className="font-editorial italic text-lg text-brass w-6">
-                          {pz.rank}.
+                        <span className="font-mono text-sm font-medium text-brass w-7 tabular-nums">
+                          {pz.rank}
                         </span>
                         <div>
-                          <p className="font-editorial text-xl font-semibold text-ink">
+                          <p className="font-display text-xl font-semibold text-ink tracking-[-0.02em]">
                             {pz.title}
                           </p>
                           {pz.notes && <p className="text-xs text-ash mt-0.5">{pz.notes}</p>}
                         </div>
                       </div>
-                      <span className="font-mono text-base font-semibold text-ink font-tabular">
+                      <span className="font-mono text-base font-medium text-ink tabular-nums">
                         {pz.amount}
                       </span>
                     </div>
@@ -495,11 +493,8 @@ export default function EventDetailsPage() {
 
             <section id="rules" className="scroll-mt-24 space-y-5">
               <div className="border-b border-stone pb-3">
-                <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-vermilion">
-                  05 · Rules &amp; FAQ
-                </p>
-                <h2 className="font-editorial text-3xl font-semibold text-ink tracking-[-0.02em] mt-1">
-                  Submission Policy &amp; Questions
+                <h2 className="font-display text-3xl font-semibold text-ink tracking-[-0.025em]">
+                  Submission policy and questions
                 </h2>
               </div>
 
@@ -520,7 +515,7 @@ export default function EventDetailsPage() {
               )}
 
               {event.faqs.length > 0 ? (
-              <div className="divide-y divide-stone border border-stone bg-ivory rounded-lg">
+              <div className="divide-y divide-stone bg-ivory rounded-[16px] apple-shadow">
                 {event.faqs.map((faq) => {
                   const open = openFaqId === faq.id;
                   return (

@@ -223,7 +223,7 @@ export default function OrganizerJudgesPage() {
         </div>
 
         {inviteUrl && (
-          <Card className="p-4 border-l-[3px] border-l-brass space-y-2">
+          <Card className="p-4 space-y-2">
             <p className="text-xs font-semibold text-ink flex items-center gap-2"><Mail className="h-4 w-4 text-brass" /> Secure judge invitation link</p>
             <p className="text-xs text-umber">The email provider did not send this invitation. Share this link directly with the intended judge.</p>
             <div className="flex flex-col sm:flex-row gap-2">
@@ -314,9 +314,7 @@ export default function OrganizerJudgesPage() {
               <div>
                 <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-ash mb-2">Expertise Domains</p>
                 {selectedJudge.expertise.length > 0 ? (
-                  <div className="flex flex-wrap gap-1.5">
-                    {selectedJudge.expertise.map((item) => <span key={item} className="font-mono text-[10px] uppercase bg-bone px-2 py-0.5 text-ink rounded-lg">{item}</span>)}
-                  </div>
+                  <p className="text-xs text-ink">{selectedJudge.expertise.join(" · ")}</p>
                 ) : <p className="text-xs text-ash">No expertise domains supplied.</p>}
               </div>
               {selectedJudge.conflicts.length > 0 && (

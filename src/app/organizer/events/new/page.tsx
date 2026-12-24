@@ -7,6 +7,7 @@ import { WorkspaceShell } from "@/components/layout/WorkspaceShell";
 import { PageTransition } from "@/components/ui/Motion";
 import { useVerdict } from "@/context/VerdictContext";
 import { useToast } from "@/components/ui/Toast";
+import { StatusBadge } from "@/components/ui/Primitives";
 import { eventsApi } from "@/services/verdictService";
 
 type Format = "Online" | "Hybrid" | "In-Person";
@@ -181,14 +182,14 @@ export default function CreateEventPage() {
 
           {step === 4 && <div className="space-y-5">
             <div className="rounded-xl border border-stone bg-paper-soft p-5">
-              <div className="flex flex-wrap justify-between gap-4"><div className="min-w-0 flex-1"><h3 className="font-editorial text-xl font-semibold text-ink break-words">{name || "Untitled hackathon"}</h3><p className="text-sm text-umber mt-1">{tagline}</p></div><span className="rounded-full bg-stone px-3 py-1 text-[10px] font-mono uppercase text-umber h-fit">Private draft</span></div>
+              <div className="flex flex-wrap justify-between gap-4"><div className="min-w-0 flex-1"><h3 className="font-editorial text-xl font-semibold text-ink break-words">{name || "Untitled hackathon"}</h3><p className="text-sm text-umber mt-1">{tagline}</p></div><StatusBadge status="Private draft" /></div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-5 text-sm">
                 <div><p className="text-[10px] uppercase text-ash">Organizer</p><p>{organizerOrg || "Not specified"}</p></div><div><p className="text-[10px] uppercase text-ash">Format</p><p>{format}</p></div>
                 <div><p className="text-[10px] uppercase text-ash">Location</p><p>{location || "Not specified"}</p></div><div><p className="text-[10px] uppercase text-ash">Timezone</p><p>{timezone}</p></div>
                 <div><p className="text-[10px] uppercase text-ash">Tracks</p><p>{tracks.length}</p></div><div><p className="text-[10px] uppercase text-ash">Team size</p><p>{minTeamSize}–{maxTeamSize}</p></div>
                 <div><p className="text-[10px] uppercase text-ash">Judges / project</p><p>{judgesRequired}</p></div><div><p className="text-[10px] uppercase text-ash">Scoring scale</p><p>1–{scoreScaleMax}</p></div>
               </div>
-              <div className="mt-5 border-t border-stone pt-4"><p className="text-[10px] uppercase text-ash mb-2">Tracks</p><div className="flex flex-wrap gap-2">{tracks.map((t, i) => <span key={i} className="rounded-full border border-stone-strong px-3 py-1 text-xs">{t.name}</span>)}</div></div>
+              <div className="mt-5 border-t border-stone pt-4"><p className="text-[11px] font-medium text-ash mb-1.5">Tracks</p><p className="text-xs text-umber">{tracks.map((t) => t.name).join(" · ")}</p></div>
             </div>
             <div className="rounded-xl border border-stone p-4 text-sm text-umber space-y-2"><p className="font-semibold text-ink flex items-center gap-2"><Check size={15} className="text-vermilion" /> After creation</p><p>• Event stays private and in Draft status.</p><p>• Registration is not opened automatically.</p><p>• You become its organizer and a starter rubric is created.</p><p>• Continue configuration, invite judges and co-organizers, then open registration deliberately.</p></div>
           </div>}

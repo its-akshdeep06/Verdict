@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { CheckCircle2, Clock, FileText, Lock, ShieldAlert, Trophy, Fingerprint } from "lucide-react";
+import { CheckCircle2, Clock, FileText, Lock, ShieldAlert, Fingerprint } from "lucide-react";
 import { WorkspaceShell } from "@/components/layout/WorkspaceShell";
 import { PageTransition } from "@/components/ui/Motion";
 import { Button, ButtonLink, Card, Countdown, StatusBadge } from "@/components/ui/Primitives";
@@ -135,7 +135,7 @@ export default function SubmissionStatusPage() {
       breadcrumb={"Participant Workspace · " + teamName}
     >
       <PageTransition className="max-w-3xl mx-auto space-y-6">
-        <Card className="overflow-hidden border-t-[3px] border-t-ink">
+        <Card className="overflow-hidden">
           <div className="px-6 sm:px-8 py-6 bg-paper-soft border-b border-stone flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="space-y-1.5">
               <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-ash">
@@ -206,7 +206,7 @@ export default function SubmissionStatusPage() {
             )}
 
             {isLocked && !receipt && (
-              <div className="border border-brass-border bg-brass-soft/50 p-4 rounded-lg text-xs text-umber">
+              <div className="border border-stone bg-paper-soft p-4 rounded-[10px] text-xs text-umber">
                 The submission is locked, but the receipt record could not be loaded. Refresh this page or contact the event organizer with docket ID {submission.docketId}.
               </div>
             )}
@@ -249,7 +249,7 @@ export default function SubmissionStatusPage() {
               <ButtonLink href="/participant/submission/preview" variant="secondary">Inspect Judge Preview</ButtonLink>
               {selectedEvent.status === "Published" && (
                 <ButtonLink href={"/events/" + selectedEvent.slug + "/results"}>
-                  <Trophy className="h-4 w-4 text-brass-bright" /> View Published Results
+                  View Published Results
                 </ButtonLink>
               )}
             </div>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { RefreshCw, ShieldCheck, Users, ClipboardCheck } from "lucide-react";
+import { RefreshCw, Users, ClipboardCheck } from "lucide-react";
 import { WorkspaceShell } from "@/components/layout/WorkspaceShell";
 import { PageTransition } from "@/components/ui/Motion";
 import { Button, ButtonLink, Card, ProgressBar, StatusBadge } from "@/components/ui/Primitives";
@@ -183,8 +183,7 @@ export default function OrganizerJudgingProgressPage() {
           </Card>
         )}
 
-        <div className="border border-pine-border bg-pine-soft/40 p-4 rounded-lg flex gap-2.5 text-xs text-umber">
-          <ShieldCheck className="h-4 w-4 text-pine shrink-0" />
+        <div className="border border-stone bg-paper-soft p-4 rounded-[10px] text-xs text-umber">
           Judge evaluations remain sealed. This page does not read or calculate any score-derived result before reveal.
         </div>
       </PageTransition>

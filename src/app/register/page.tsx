@@ -68,16 +68,15 @@ export default function RegisterPage() {
 
   return (
     <AuthShell
-      eyebrow="Participant Registration · A02"
       title="Create your account"
       subtitle="Public registration creates a participant account for entering hackathons and submitting projects."
     >
       {/* Explicitly reinforces spec: NO role selector for elevated roles */}
-      <div className="flex items-start gap-2.5 border border-stone bg-paper-soft px-3.5 py-3 rounded-lg text-xs text-umber">
+      <div className="flex items-start gap-2.5 border border-stone bg-paper-soft px-3.5 py-3 rounded-[10px] text-xs text-umber">
         <Info className="h-4 w-4 text-verdigris shrink-0 mt-0.5" />
         <span>
-          Judge and Organizer access is strictly invitation-controlled by event hosts.
-          No elevated role selection is offered during self-registration.
+          Judge and organizer access is invitation-controlled by event hosts. No
+          elevated role selection is offered during self-registration.
         </span>
       </div>
 
@@ -93,7 +92,7 @@ export default function RegisterPage() {
         )}
 
         <Input
-          label="Full Name"
+          label="Full name"
           autoComplete="name"
           placeholder="Jordan Patel"
           value={name}
@@ -106,7 +105,7 @@ export default function RegisterPage() {
         />
 
         <Input
-          label="Email Address"
+          label="Email address"
           type="email"
           autoComplete="email"
           placeholder="you@domain.com"
@@ -123,7 +122,7 @@ export default function RegisterPage() {
           label="Password"
           type="password"
           autoComplete="new-password"
-          placeholder="At least 8 characters with letters & numbers"
+          placeholder="At least 8 characters with letters and numbers"
           value={password}
           onChange={(e) => {
             setPassword(e.target.value);
@@ -134,7 +133,7 @@ export default function RegisterPage() {
         />
 
         <Input
-          label="Confirm Password"
+          label="Confirm password"
           type="password"
           autoComplete="new-password"
           placeholder="Re-enter your password"
@@ -174,7 +173,7 @@ export default function RegisterPage() {
         </div>
 
         <Button type="submit" size="lg" loading={loading} className="w-full">
-          Register as Participant
+          Create participant account
           <ArrowRight className="h-4 w-4" />
         </Button>
       </form>
@@ -183,7 +182,7 @@ export default function RegisterPage() {
         Already registered?{" "}
         <Link
           href="/login"
-          className="font-semibold text-ink hover:text-vermilion underline underline-offset-4"
+          className="font-medium text-accent hover:underline underline-offset-4"
         >
           Sign in
         </Link>

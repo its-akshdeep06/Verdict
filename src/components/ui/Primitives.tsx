@@ -9,27 +9,27 @@ type ButtonVariant = "primary" | "secondary" | "accent" | "ghost" | "danger" | "
 type ButtonSize = "sm" | "md" | "lg";
 
 const buttonBase =
-  "group btn-sheen inline-flex items-center justify-center gap-2 font-medium tracking-[-0.01em] transition-all duration-200 ease-out select-none cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed hover:-translate-y-[1px] active:translate-y-[1px] active:scale-[0.985] rounded-lg";
+  "group inline-flex items-center justify-center gap-2 font-medium tracking-[-0.01em] transition-[background-color,border-color,color,box-shadow,transform] duration-150 ease-out select-none cursor-pointer disabled:opacity-55 disabled:cursor-not-allowed active:scale-[0.985] rounded-[9px] whitespace-nowrap";
 
 const buttonVariants: Record<ButtonVariant, string> = {
   primary:
-    "bg-ink text-paper hover:bg-ink-soft border border-ink shadow-[0_2px_0_rgba(20,18,16,0.22)] hover:shadow-[0_6px_16px_-6px_rgba(20,18,16,0.4)]",
+    "bg-ink text-ivory hover:bg-ink-soft border border-ink apple-shadow-sm",
   secondary:
-    "bg-ivory text-ink hover:bg-bone border border-stone-strong hover:border-ink hover:shadow-[0_4px_12px_-6px_rgba(20,18,16,0.18)]",
+    "bg-ivory text-ink hover:bg-paper-soft border border-stone-strong hover:border-ink/40 apple-shadow-sm",
   accent:
-    "bg-vermilion text-paper hover:bg-vermilion-hover border border-vermilion shadow-[0_2px_0_rgba(124,29,22,0.28)] hover:shadow-[0_8px_18px_-6px_rgba(181,50,36,0.45)]",
+    "bg-accent text-accent-ink hover:bg-accent-hover border border-accent apple-shadow-sm",
   ghost:
-    "bg-transparent text-umber hover:text-ink hover:bg-bone/80 border border-transparent hover:translate-y-0",
+    "bg-transparent text-umber hover:text-ink hover:bg-bone border border-transparent",
   danger:
-    "bg-vermilion-soft text-vermilion hover:bg-vermilion hover:text-paper border border-vermilion-border",
+    "bg-vermilion-soft text-vermilion hover:bg-vermilion hover:text-ivory border border-vermilion-border",
   outlineLight:
-    "bg-transparent text-paper hover:bg-paper/10 border border-paper/30 hover:border-paper/60",
+    "bg-transparent text-chamber-ink hover:bg-chamber-ink/10 border border-chamber-ink/30 hover:border-chamber-ink/60",
 };
 
 const buttonSizes: Record<ButtonSize, string> = {
-  sm: "text-xs px-3 py-1.5 min-h-[32px]",
+  sm: "text-[13px] px-3.5 py-1.5 min-h-[34px]",
   md: "text-sm px-4 py-2 min-h-[40px]",
-  lg: "text-sm px-6 py-3 min-h-[48px]",
+  lg: "text-[15px] px-5 py-2.5 min-h-[44px]",
 };
 
 interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
@@ -85,7 +85,7 @@ export function ButtonLink({
 }
 
 const fieldBase =
-  "w-full bg-ivory border border-stone-strong text-ink placeholder:text-ash/70 rounded-lg px-3.5 py-2.5 text-sm transition-all duration-150 hover:border-umber/60 focus:outline-none focus:border-ink focus:ring-2 focus:ring-ink/10 disabled:bg-bone disabled:text-ash";
+  "w-full bg-ivory border border-stone-strong text-ink placeholder:text-ash/80 rounded-[9px] px-3.5 py-2.5 text-sm transition-[border-color,box-shadow] duration-150 hover:border-umber/50 focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/15 disabled:bg-bone disabled:text-ash disabled:cursor-not-allowed";
 
 interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
   label?: string;
@@ -100,11 +100,19 @@ export function Input({ label, error, hint, id, className, ...rest }: InputProps
     (label
       ? `${label.toLowerCase().replace(/\s+/g, "-")}-${generatedId}`
       : generatedId);
-  const describedBy = [rest["aria-describedby"], error && inputId ? `${inputId}-error` : undefined, !error && hint && inputId ? `${inputId}-hint` : undefined].filter(Boolean).join(" ") || undefined;
+  const describedBy =
+    [
+      rest["aria-describedby"],
+      error && inputId ? `${inputId}-error` : undefined,
+      !error && hint && inputId ? `${inputId}-hint` : undefined,
+    ]
+      .filter(Boolean)
+      .join(" ") || undefined;
+
   return (
     <div className="w-full space-y-1.5">
       {label && (
-        <label htmlFor={inputId} className="block text-xs font-semibold uppercase tracking-[0.08em] text-umber">
+        <label htmlFor={inputId} className="block text-[13px] font-medium text-ink">
           {label}
           {rest.required && <span className="text-vermilion ml-1">*</span>}
         </label>
@@ -113,7 +121,7 @@ export function Input({ label, error, hint, id, className, ...rest }: InputProps
         id={inputId}
         className={cn(
           fieldBase,
-          error && "border-vermilion focus:border-vermilion focus:ring-vermilion",
+          error && "border-vermilion focus:border-vermilion focus:ring-vermilion/15",
           className
         )}
         {...rest}
@@ -144,11 +152,19 @@ export function Textarea({ label, error, hint, id, className, ...rest }: Textare
     (label
       ? `${label.toLowerCase().replace(/\s+/g, "-")}-${generatedId}`
       : generatedId);
-  const describedBy = [rest["aria-describedby"], error && inputId ? `${inputId}-error` : undefined, !error && hint && inputId ? `${inputId}-hint` : undefined].filter(Boolean).join(" ") || undefined;
+  const describedBy =
+    [
+      rest["aria-describedby"],
+      error && inputId ? `${inputId}-error` : undefined,
+      !error && hint && inputId ? `${inputId}-hint` : undefined,
+    ]
+      .filter(Boolean)
+      .join(" ") || undefined;
+
   return (
     <div className="w-full space-y-1.5">
       {label && (
-        <label htmlFor={inputId} className="block text-xs font-semibold uppercase tracking-[0.08em] text-umber">
+        <label htmlFor={inputId} className="block text-[13px] font-medium text-ink">
           {label}
           {rest.required && <span className="text-vermilion ml-1">*</span>}
         </label>
@@ -158,7 +174,7 @@ export function Textarea({ label, error, hint, id, className, ...rest }: Textare
         className={cn(
           fieldBase,
           "min-h-[104px] leading-relaxed resize-y",
-          error && "border-vermilion focus:border-vermilion focus:ring-vermilion",
+          error && "border-vermilion focus:border-vermilion focus:ring-vermilion/15",
           className
         )}
         {...rest}
@@ -189,11 +205,19 @@ export function Select({ label, error, hint, id, className, children, ...rest }:
     (label
       ? `${label.toLowerCase().replace(/\s+/g, "-")}-${generatedId}`
       : generatedId);
-  const describedBy = [rest["aria-describedby"], error && inputId ? `${inputId}-error` : undefined, !error && hint && inputId ? `${inputId}-hint` : undefined].filter(Boolean).join(" ") || undefined;
+  const describedBy =
+    [
+      rest["aria-describedby"],
+      error && inputId ? `${inputId}-error` : undefined,
+      !error && hint && inputId ? `${inputId}-hint` : undefined,
+    ]
+      .filter(Boolean)
+      .join(" ") || undefined;
+
   return (
     <div className="w-full space-y-1.5">
       {label && (
-        <label htmlFor={inputId} className="block text-xs font-semibold uppercase tracking-[0.08em] text-umber">
+        <label htmlFor={inputId} className="block text-[13px] font-medium text-ink">
           {label}
           {rest.required && <span className="text-vermilion ml-1">*</span>}
         </label>
@@ -203,7 +227,7 @@ export function Select({ label, error, hint, id, className, children, ...rest }:
         className={cn(
           fieldBase,
           "cursor-pointer",
-          error && "border-vermilion focus:border-vermilion focus:ring-vermilion",
+          error && "border-vermilion focus:border-vermilion focus:ring-vermilion/15",
           className
         )}
         {...rest}
@@ -228,7 +252,7 @@ export function Card({
   return (
     <div
       className={cn(
-        "bg-ivory border border-stone rounded-xl transition-colors duration-200",
+        "bg-ivory rounded-[14px] apple-shadow transition-shadow duration-200",
         className
       )}
       {...rest}
@@ -251,39 +275,30 @@ export function StatCard({
   accent?: "default" | "vermilion" | "pine" | "brass" | "verdigris";
   href?: string;
 }) {
-  const barColor =
+  const valueTone =
     accent === "vermilion"
-      ? "bg-vermilion"
+      ? "text-vermilion"
       : accent === "pine"
-      ? "bg-pine"
+      ? "text-pine"
       : accent === "brass"
-      ? "bg-brass"
+      ? "text-brass"
       : accent === "verdigris"
-      ? "bg-verdigris"
-      : "bg-ink";
+      ? "text-verdigris"
+      : "text-ink";
 
   const inner = (
     <div
       className={cn(
-        "group relative bg-ivory border border-stone rounded-xl p-5 transition-all duration-200",
-        href && "lift-card-subtle hover:bg-paper-soft cursor-pointer"
+        "bg-ivory rounded-[14px] p-5 apple-shadow",
+        href && "apple-shadow-hover cursor-pointer"
       )}
     >
-      <span
-        className={cn(
-          "block h-[2px] w-7 mb-4 transition-all duration-300 ease-out",
-          href && "group-hover:w-12",
-          barColor
-        )}
-      />
-      <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-ash">
-        {label}
-      </p>
-      <p className="font-editorial text-3xl sm:text-[34px] font-semibold leading-none tracking-[-0.02em] text-ink mt-2 font-tabular">
+      <p className="text-xs font-medium text-ash">{label}</p>
+      <p className={cn("font-display text-3xl font-semibold leading-none tracking-[-0.03em] mt-2 tabular-nums", valueTone)}>
         {value}
       </p>
       {sublabel && (
-        <p className="text-xs text-umber mt-2.5 leading-snug">{sublabel}</p>
+        <p className="text-xs text-umber mt-2 leading-snug">{sublabel}</p>
       )}
     </div>
   );
@@ -300,12 +315,12 @@ export function StatusBadge({
   className?: string;
 }) {
   const s = status.toLowerCase();
-  let styles = "bg-bone text-umber border-stone-strong";
-  let dot = "bg-ash";
+  let dotColor = "bg-ash";
+  let textColor = "text-umber";
 
   if (s.includes("unpublished") || s.includes("inactive")) {
-    styles = "bg-bone text-umber border-stone-strong";
-    dot = "bg-ash";
+    dotColor = "bg-ash";
+    textColor = "text-umber";
   } else if (
     s.includes("reopen") ||
     s.includes("revision") ||
@@ -315,8 +330,8 @@ export function StatusBadge({
     s.includes("failed") ||
     s.includes("incomplete")
   ) {
-    styles = "bg-vermilion-soft text-vermilion border-vermilion-border";
-    dot = "bg-vermilion";
+    dotColor = "bg-vermilion";
+    textColor = "text-ink";
   } else if (
     s.includes("published") ||
     s.includes("submitted") ||
@@ -327,8 +342,8 @@ export function StatusBadge({
     s.includes("revealed") ||
     s.includes("open")
   ) {
-    styles = "bg-pine-soft text-pine border-pine-border";
-    dot = "bg-pine";
+    dotColor = "bg-accent";
+    textColor = "text-ink";
   } else if (
     s.includes("progress") ||
     s.includes("draft") ||
@@ -338,38 +353,26 @@ export function StatusBadge({
     s.includes("invited") ||
     s.includes("judging")
   ) {
-    styles = "bg-brass-soft text-brass border-brass-border";
-    dot = "bg-brass";
+    dotColor = "bg-brass-bright";
+    textColor = "text-ink";
   } else if (s.includes("locked") || s.includes("archived") || s.includes("closed")) {
-    styles = "bg-ink text-paper border-ink";
-    dot = "bg-brass-bright";
+    dotColor = "bg-ink";
+    textColor = "text-ink";
   } else if (s.includes("aligned") || s.includes("moderate") || s.includes("wide range")) {
-    styles = "bg-verdigris-soft text-verdigris border-verdigris-border";
-    dot = "bg-verdigris";
+    dotColor = "bg-verdigris";
+    textColor = "text-ink";
   }
-
-  const isLive =
-    s.includes("submission open") ||
-    s.includes("registration open") ||
-    s.includes("review insights") ||
-    s === "judging";
 
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 border rounded-full px-2.5 py-0.5 font-mono text-[10px] font-medium uppercase tracking-[0.08em] whitespace-nowrap transition-all duration-200",
-        styles,
+        "inline-flex items-center gap-2 text-[13px] font-medium whitespace-nowrap",
+        textColor,
         className
       )}
     >
-      <span
-        className={cn(
-          "h-1.5 w-1.5 rounded-full shrink-0",
-          dot,
-          isLive && "animate-seal-pulse"
-        )}
-      />
-      {status}
+      <span aria-hidden="true" className={cn("h-1.5 w-1.5 rounded-full shrink-0", dotColor)} />
+      <span>{status}</span>
     </span>
   );
 }
@@ -399,7 +402,7 @@ export function ProgressBar({
       ? "bg-brass"
       : tone === "verdigris"
       ? "bg-verdigris"
-      : "bg-ink";
+      : "bg-accent";
 
   return (
     <div className={cn("w-full space-y-1.5", className)}>
@@ -407,16 +410,23 @@ export function ProgressBar({
         <div className="flex items-center justify-between text-xs">
           {label && <span className="text-umber font-medium">{label}</span>}
           {showPercent && (
-            <span className="font-mono text-[11px] text-ink font-tabular">
+            <span className="font-mono text-[11px] text-ink tabular-nums">
               {Math.round(pct)}%
             </span>
           )}
         </div>
       )}
-      <div role="progressbar" aria-label={label ?? "Progress"} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(pct)} className="h-2 w-full bg-bone overflow-hidden rounded-full">
+      <div
+        role="progressbar"
+        aria-label={label ?? "Progress"}
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={Math.round(pct)}
+        className="h-2 w-full bg-bone overflow-hidden rounded-full"
+      >
         <div
-          className={cn("h-full rounded-full transition-all duration-700 ease-out", fill)}
-          style={{ width: `${pct}%` }}
+          className={cn("h-full w-full origin-left rounded-full transition-transform duration-500 ease-out", fill)}
+          style={{ transform: `scaleX(${pct / 100})` }}
         />
       </div>
     </div>
@@ -449,26 +459,24 @@ export function Countdown({
 
   if (!mounted) {
     return (
-      <span className="font-mono text-xs text-ash uppercase tracking-[0.08em]">
-        Calculating deadline…
-      </span>
+      <span className="text-xs text-ash">Calculating deadline...</span>
     );
   }
 
   if (parts.isPast) {
     return (
-      <span className="font-mono text-xs uppercase tracking-[0.1em] text-vermilion font-medium">
-        {label ? `${label}: ` : ""}Cutoff Passed ({timezone})
+      <span className="text-xs text-vermilion font-medium">
+        {label ? `${label}: ` : ""}Cutoff passed ({timezone})
       </span>
     );
   }
 
   if (compact) {
     return (
-      <span className="font-mono text-xs text-ink font-tabular">
+      <span className="font-mono text-xs text-ink tabular-nums">
         {parts.days}d {String(parts.hours).padStart(2, "0")}h{" "}
         {String(parts.minutes).padStart(2, "0")}m{" "}
-        <span className="text-ash">{timezone}</span>
+        <span className="text-ash font-sans">{timezone}</span>
       </span>
     );
   }
@@ -483,19 +491,17 @@ export function Countdown({
   return (
     <div className="space-y-1.5">
       {label && (
-        <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-ash">
-          {label} · {timezone}
+        <p className="text-xs text-ash">
+          {label} ({timezone})
         </p>
       )}
-      <div className="inline-flex items-stretch border border-stone bg-ivory rounded-xl overflow-hidden divide-x divide-stone shadow-xs">
+      <div className="inline-flex items-stretch bg-ivory rounded-[12px] apple-shadow-sm overflow-hidden divide-x divide-stone">
         {cells.map((c) => (
-          <div key={c.unit} className="px-3 py-2 text-center min-w-[54px]">
-            <div className="font-mono text-lg font-semibold leading-none text-ink font-tabular">
+          <div key={c.unit} className="px-3.5 py-2 text-center min-w-[54px]">
+            <div className="font-mono text-base font-medium leading-none text-ink tabular-nums">
               {String(c.val).padStart(2, "0")}
             </div>
-            <div className="font-mono text-[9px] uppercase tracking-[0.12em] text-ash mt-1">
-              {c.unit}
-            </div>
+            <div className="text-[11px] text-ash mt-1">{c.unit}</div>
           </div>
         ))}
       </div>
@@ -515,9 +521,9 @@ export function LinkField({
   const safe = safeExternalHref(url);
   if (!safe) {
     return (
-      <div className="flex items-center justify-between border border-stone bg-paper-soft px-3.5 py-2.5 rounded-lg">
+      <div className="flex items-center justify-between bg-paper-soft border border-stone px-3.5 py-2.5 rounded-[9px]">
         <span className="text-xs font-medium text-umber">{label}</span>
-        <span className="font-mono text-[11px] text-ash">Not provided</span>
+        <span className="text-xs text-ash">Not provided</span>
       </div>
     );
   }
@@ -526,14 +532,14 @@ export function LinkField({
       href={safe}
       target="_blank"
       rel="noopener noreferrer nofollow"
-      className="group flex items-center justify-between gap-3 border border-stone bg-ivory hover:border-ink px-3.5 py-2.5 rounded-lg transition-all duration-200 hover:-translate-y-[1px] hover:shadow-sm"
+      className="group flex items-center justify-between gap-3 bg-ivory apple-shadow-sm apple-shadow-hover px-3.5 py-2.5 rounded-[9px]"
     >
       <div className="min-w-0">
-        <p className="text-xs font-semibold text-ink">{label}</p>
+        <p className="text-xs font-medium text-ink">{label}</p>
         <p className="font-mono text-[11px] text-ash truncate mt-0.5">{safe}</p>
         {note && <p className="text-[11px] text-umber mt-0.5">{note}</p>}
       </div>
-      <ExternalLink className="h-3.5 w-3.5 text-ash group-hover:text-vermilion transition-colors shrink-0" />
+      <ExternalLink className="h-3.5 w-3.5 text-ash group-hover:text-accent transition-colors shrink-0" />
     </a>
   );
 }

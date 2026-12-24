@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ArrowRight, ClipboardCheck, Clock, FileText, ShieldCheck } from "lucide-react";
+import { ArrowRight, ClipboardCheck, Clock, FileText } from "lucide-react";
 import { WorkspaceShell } from "@/components/layout/WorkspaceShell";
 import { PageTransition } from "@/components/ui/Motion";
 import { Button, ButtonLink, Card, StatusBadge } from "@/components/ui/Primitives";
@@ -70,11 +70,11 @@ export default function JudgeDashboardPage() {
   return (
     <WorkspaceShell requiredRole="judge" pageTitle="Judge Workspace" breadcrumb={"Judge Workspace · " + selectedEvent.name}>
       <PageTransition className="space-y-6">
-        <Card className="p-6 sm:p-8 border-t-[3px] border-t-pine bg-ivory">
+        <Card className="p-6 sm:p-8 bg-ivory">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
             <div className="space-y-2">
-              <div className="flex items-center gap-2 flex-wrap">
-                <span className="font-mono text-[10px] uppercase tracking-[0.15em] text-pine font-semibold">Independent Review</span>
+              <div className="flex items-center gap-3 flex-wrap">
+                <span className="text-xs font-medium text-umber">Independent review</span>
                 <StatusBadge status={data.event.status} />
               </div>
               <h2 className="font-editorial text-3xl sm:text-4xl font-semibold text-ink">{data.event.name}</h2>
@@ -96,7 +96,7 @@ export default function JudgeDashboardPage() {
         </div>
 
         {closedWindow > 0 && (
-          <div className="border border-brass-border bg-brass-soft/50 rounded-lg p-4 flex gap-2.5 text-xs text-umber">
+          <div className="border border-stone bg-paper-soft rounded-[10px] p-4 flex gap-2.5 text-xs text-umber">
             <Clock className="h-4 w-4 text-brass shrink-0 mt-0.5" />
             {closedWindow} assignment(s) are outside the active judging window. You can inspect your own saved receipt, but new final submissions are blocked unless the organizer authorizes an extension.
           </div>
@@ -141,9 +141,8 @@ export default function JudgeDashboardPage() {
           )}
         </Card>
 
-        <div className="border border-stone bg-paper-soft p-4 rounded-lg flex gap-2.5 text-xs text-umber">
-          <ShieldCheck className="h-4 w-4 text-pine shrink-0 mt-0.5" />
-          VERDICT keeps reviews independent. You cannot see peer scores, comments, draft activity, or individual evaluation status.
+        <div className="border border-stone bg-paper-soft p-4 rounded-[10px] text-xs text-umber">
+          Verdict keeps reviews independent. You cannot see peer scores, comments, draft activity, or individual evaluation status.
         </div>
       </PageTransition>
     </WorkspaceShell>

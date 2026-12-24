@@ -7,7 +7,6 @@ import {
   ExternalLink,
   Eye,
   Scale,
-  Trophy,
 } from "lucide-react";
 import { WorkspaceShell } from "@/components/layout/WorkspaceShell";
 import { PageTransition } from "@/components/ui/Motion";
@@ -250,10 +249,10 @@ export default function OrganizerResultsPage() {
     return (
       <WorkspaceShell requiredRole="organizer" pageTitle="Results & Publishing" breadcrumb={"Organizer Workspace · " + selectedEvent.name}>
         <PageTransition className="space-y-6">
-          <Card className="p-8 sm:p-12 max-w-3xl border-t-[3px] border-t-brass space-y-4">
-            <div className="flex items-center gap-2">
+          <Card className="p-8 sm:p-12 max-w-3xl space-y-4">
+            <div className="flex items-center gap-3">
               <StatusBadge status="Blind review sealed" />
-              <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-ash">Results workspace</span>
+              <span className="text-xs text-ash">Results workspace</span>
             </div>
             <h2 className="font-editorial text-3xl font-semibold text-ink">Standings remain concealed</h2>
             <p className="text-sm text-umber leading-relaxed">
@@ -392,12 +391,9 @@ export default function OrganizerResultsPage() {
     >
       <PageTransition className="space-y-6">
         {isPublished && latestPublishedSnapshot ? (
-          <Card className="p-6 border-t-[3px] border-t-pine flex flex-col md:flex-row md:items-center justify-between gap-4 bg-pine-soft/45">
+          <Card className="p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div className="space-y-1">
-              <div className="flex items-center gap-2">
-                <StatusBadge status="Published" />
-                <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-pine font-semibold">Published results</span>
-              </div>
+              <StatusBadge status="Published" />
               <h2 className="font-editorial text-2xl font-semibold text-ink">Approved results are publicly accessible</h2>
               <p className="font-mono text-xs text-umber">
                 Publication v{latestPublishedSnapshot.version_number}
@@ -415,10 +411,10 @@ export default function OrganizerResultsPage() {
             </div>
           </Card>
         ) : (
-          <Card className="p-6 border-t-[3px] border-t-vermilion space-y-5">
+          <Card className="p-6 space-y-5">
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
               <div className="space-y-1">
-                <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-vermilion font-semibold">Publication Readiness</p>
+                <p className="text-xs font-medium text-umber">Publication readiness</p>
                 <h2 className="font-editorial text-2xl font-semibold text-ink">Verify every gate before releasing the leaderboard</h2>
                 <p className="text-xs text-ash">
                   {totalProjects} finalized projects · {completeProjects} have met the required judge count
@@ -434,7 +430,7 @@ export default function OrganizerResultsPage() {
                   </Button>
                 )}
                 <Button variant="accent" disabled={!preview.readiness.ready || saving} onClick={() => setPublishConfirmOpen(true)}>
-                  <Trophy className="h-4 w-4" /> Confirm publish
+                  Confirm publish
                 </Button>
               </div>
             </div>

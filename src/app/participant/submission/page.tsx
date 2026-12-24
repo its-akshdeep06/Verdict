@@ -319,10 +319,7 @@ function SubmissionWizardForm({
         breadcrumb={"Participant Workspace · " + teamName}
       >
         <Card className="p-8 sm:p-10 max-w-2xl mx-auto space-y-5">
-          <div className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.16em] text-pine bg-pine-soft border border-pine-border px-2.5 py-1">
-            <Lock className="h-3 w-3" />
-            Submission Locked
-          </div>
+          <StatusBadge status="Submission Locked" />
           <h2 className="font-editorial text-3xl font-semibold text-ink">{existing.title} is locked for judging.</h2>
           <p className="text-sm text-umber leading-relaxed">
             Final submissions cannot be edited after locking unless an organizer explicitly reopens the entry with a recorded reason.

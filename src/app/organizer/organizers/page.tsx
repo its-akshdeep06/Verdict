@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import { UserPlus, Copy, RefreshCw, ShieldCheck } from "lucide-react";
+import { UserPlus, Copy, RefreshCw } from "lucide-react";
 import { WorkspaceShell } from "@/components/layout/WorkspaceShell";
 import { PageTransition } from "@/components/ui/Motion";
 import { Button, Card, Input, StatusBadge } from "@/components/ui/Primitives";
@@ -123,8 +123,8 @@ export default function OrganizerManagementPage() {
           </div>
         </div>
         {error && <EmptyState title="Organizer list unavailable" description={error} action={<Button variant="secondary" onClick={() => { setLoadedEvent(null); setReload((value) => value + 1); }}>Retry</Button>} />}
-        {inviteUrl && <Card className="p-4 space-y-2 border-l-[3px] border-l-brass">
-          <p className="text-xs font-semibold text-ink flex items-center gap-2"><ShieldCheck className="h-4 w-4 text-brass" /> Secure organizer invitation link</p>
+        {inviteUrl && <Card className="p-4 space-y-2">
+          <p className="text-xs font-semibold text-ink">Secure organizer invitation link</p>
           <Input value={inviteUrl} readOnly aria-label="Organizer invitation link" />
           <Button variant="secondary" size="sm" onClick={() => void copyInvite()}><Copy className="h-3.5 w-3.5" /> Copy link</Button>
         </Card>}

@@ -1,16 +1,18 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
-import { Menu, X, ArrowUpRight } from "lucide-react";
+import { ArrowUp, ArrowUpRight, Menu, X } from "lucide-react";
 import { BrandMark } from "@/components/ui/BrandMark";
 import { ButtonLink } from "@/components/ui/Primitives";
-import { FooterCurtain, ScrollProgressBar } from "@/components/ui/Motion";
+import { Magnet } from "@/components/motion/Magnet";
+import { gsap, useGSAP } from "@/lib/gsap";
 import { useVerdict } from "@/context/VerdictContext";
 import { getHomeRouteForRole, getWorkspaceName } from "@/lib/routes";
 import { cn } from "@/lib/formatters";
+import { SHOWCASE_EVENTS } from "@/lib/showcaseEvents";
 
 function PublicHeader() {
   const pathname = usePathname();
@@ -25,24 +27,31 @@ function PublicHeader() {
     return () => window.removeEventListener("keydown", closeOnEscape);
   }, []);
 
-  const publishedEvent = events.find((event) => event.status === "Published");
+  const sourceEvents = events.length > 0 ? events : SHOWCASE_EVENTS;
+  const publishedEvent = sourceEvents.find((event) => event.status === "Published");
 
   const navItems = [
-    { href: "/events", label: "Explore Events" },
-    { href: "/#how-it-works", label: "How It Works" },
-    ...(publishedEvent
-      ? [{ href: `/events/${publishedEvent.slug}/results`, label: "Results" }]
-      : []),
+    { href: "/events", label: "Hackathons" },
+    { href: "/#how-it-works", label: "How it works" },
+    {
+      href: publishedEvent
+        ? `/events/${publishedEvent.slug}/results`
+        : "/events?filter=published",
+      label: "Results",
+    },
   ];
 
   return (
-    <header className="sticky top-0 z-50 bg-paper/92 backdrop-blur-md border-b border-stone">
-      <div className="max-w-[1360px] mx-auto px-5 sm:px-8 h-[68px] flex items-center justify-between gap-4">
-        <Link href="/" className="group shrink-0 focus-visible:outline-offset-4">
+    <header className="sticky top-0 z-50 bg-paper/85 backdrop-blur-xl">
+      <div className="max-w-[1360px] mx-auto px-5 sm:px-8 h-[64px] flex items-center justify-between gap-4">
+        <Link href="/" className="shrink-0 focus-visible:outline-offset-4">
           <BrandMark tone="dark" />
         </Link>
 
-        <nav aria-label="Primary navigation" className="hidden md:flex items-center gap-8">
+        <nav
+          aria-label="Primary navigation"
+          className="hidden md:flex items-center gap-8"
+        >
           {navItems.map((item) => {
             const active =
               item.href === "/events"
@@ -55,37 +64,42 @@ function PublicHeader() {
                 key={item.label}
                 href={item.href}
                 className={cn(
-                  "editorial-link text-[13px] font-medium tracking-[0.01em] transition-colors py-1",
-                  active ? "text-ink font-semibold" : "text-umber hover:text-ink"
+                  "relative text-[14px] transition-colors py-1",
+                  active
+                    ? "text-ink font-medium"
+                    : "text-umber hover:text-ink font-normal"
                 )}
               >
                 {item.label}
                 {active && (
-                  <span className="absolute left-0 right-0 -bottom-[2px] h-[2px] bg-vermilion rounded-full" />
+                  <span className="absolute left-0 right-0 -bottom-1 h-[2px] bg-accent rounded-full" />
                 )}
               </Link>
             );
           })}
         </nav>
 
-        <div className="hidden md:flex items-center gap-2.5">
+        <div className="hidden md:flex items-center gap-4">
           {currentUser ? (
             currentRole ? (
               <ButtonLink href={getHomeRouteForRole(currentRole)} size="sm">
-                Enter {getWorkspaceName(currentRole)}
+                Open {getWorkspaceName(currentRole)}
                 <ArrowUpRight className="h-3.5 w-3.5" />
               </ButtonLink>
             ) : (
               <ButtonLink href="/events" size="sm">
-                Explore Events
+                Explore hackathons
                 <ArrowUpRight className="h-3.5 w-3.5" />
               </ButtonLink>
             )
           ) : (
             <>
-              <ButtonLink href="/login" variant="ghost" size="sm">
-                Sign In
-              </ButtonLink>
+              <Link
+                href="/login"
+                className="text-[14px] font-medium text-umber hover:text-ink transition-colors px-2 py-1.5"
+              >
+                Sign in
+              </Link>
               <ButtonLink href="/register" size="sm">
                 Register
               </ButtonLink>
@@ -99,42 +113,50 @@ function PublicHeader() {
           aria-label={mobileOpen ? "Close menu" : "Open menu"}
           aria-expanded={mobileOpen}
           aria-controls="public-mobile-navigation"
-          className="md:hidden h-10 w-10 flex items-center justify-center border border-stone bg-ivory hover:border-ink rounded-lg text-ink transition-colors cursor-pointer"
+          className="md:hidden h-10 w-10 flex items-center justify-center bg-ivory border border-stone-strong rounded-[9px] text-ink apple-shadow-sm cursor-pointer"
         >
-          {mobileOpen ? <X className="h-4.5 w-4.5" /> : <Menu className="h-4.5 w-4.5" />}
+          {mobileOpen ? (
+            <X className="h-4.5 w-4.5" />
+          ) : (
+            <Menu className="h-4.5 w-4.5" />
+          )}
         </button>
       </div>
 
       <AnimatePresence>
         {mobileOpen && (
           <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: "auto", opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.2 }}
+            initial={{ opacity: 0.9, y: -6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0.9, y: -6 }}
+            transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
             id="public-mobile-navigation"
             role="region"
             aria-label="Mobile navigation"
-            className="md:hidden overflow-hidden border-t border-stone bg-ivory"
+            className="md:hidden border-t border-stone bg-ivory"
           >
-            <div className="px-5 py-5 flex flex-col gap-3">
+            <div className="px-5 py-4 flex flex-col gap-1">
               {navItems.map((item) => (
                 <Link
                   key={item.label}
                   href={item.href}
                   onClick={() => setMobileOpen(false)}
-                  className="text-base font-medium text-ink py-2 border-b border-stone/60"
+                  className="text-[15px] font-medium text-ink py-2.5 border-b border-stone/70"
                 >
                   {item.label}
                 </Link>
               ))}
-              <div className="flex flex-col gap-2.5 pt-3">
+              <div className="flex flex-col gap-2 pt-4">
                 {currentUser ? (
                   <ButtonLink
-                    href={currentRole ? getHomeRouteForRole(currentRole) : "/events"}
+                    href={
+                      currentRole ? getHomeRouteForRole(currentRole) : "/events"
+                    }
                     onClick={() => setMobileOpen(false)}
                   >
-                    {currentRole ? `Enter ${getWorkspaceName(currentRole)}` : "Explore Events"}
+                    {currentRole
+                      ? `Open ${getWorkspaceName(currentRole)}`
+                      : "Explore hackathons"}
                   </ButtonLink>
                 ) : (
                   <>
@@ -143,13 +165,13 @@ function PublicHeader() {
                       variant="secondary"
                       onClick={() => setMobileOpen(false)}
                     >
-                      Sign In
+                      Sign in
                     </ButtonLink>
                     <ButtonLink
                       href="/register"
                       onClick={() => setMobileOpen(false)}
                     >
-                      Register as Participant
+                      Create account
                     </ButtonLink>
                   </>
                 )}
@@ -164,75 +186,151 @@ function PublicHeader() {
 
 function PublicFooter() {
   const { publicEvents: events, currentUser } = useVerdict();
-  const featured = events.filter((event) => event.featured).slice(0, 3);
-  const publishedEvent = events.find((event) => event.status === "Published");
+  const footerRef = useRef<HTMLElement>(null);
+  const sourceEvents = events.length > 0 ? events : SHOWCASE_EVENTS;
+  const featured = sourceEvents.filter((event) => event.featured).slice(0, 3);
+  const publishedEvent = sourceEvents.find((event) => event.status === "Published");
+
+  useGSAP(
+    () => {
+      if (
+        typeof window === "undefined" ||
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      ) {
+        return;
+      }
+      const wordmark = footerRef.current?.querySelector("[data-footer-wordmark]");
+      if (!wordmark) return;
+
+      gsap.fromTo(
+        wordmark,
+        { y: 42 },
+        {
+          y: 0,
+          ease: "none",
+          scrollTrigger: {
+            trigger: footerRef.current,
+            start: "top bottom",
+            end: "bottom bottom",
+            scrub: 0.6,
+          },
+        }
+      );
+    },
+    { scope: footerRef }
+  );
 
   return (
-    <footer className="bg-chamber text-paper chamber-grain overflow-hidden border-t border-chamber-rule">
-      <div className="relative z-10 max-w-[1360px] mx-auto px-5 sm:px-8 pt-12 sm:pt-16 pb-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 pb-10 border-b border-chamber-rule">
+    <footer
+      ref={footerRef}
+      className="bg-chamber text-chamber-ink pt-16 sm:pt-24 pb-10 sm:pb-12 overflow-hidden"
+    >
+      <div className="max-w-[1360px] mx-auto px-5 sm:px-8">
+        <div className="overflow-hidden pb-6 sm:pb-10">
+          <h2
+            data-footer-wordmark
+            className="font-display font-semibold text-chamber-ink text-[clamp(3.8rem,16vw,14rem)] leading-[0.84] tracking-[-0.045em] select-none"
+          >
+            VERDICT
+          </h2>
+        </div>
+
+        <div className="pt-10 sm:pt-12 border-t border-chamber-rule grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12">
           <div className="lg:col-span-5 space-y-5">
-            <BrandMark tone="light" showTagline size="md" />
-            <p className="font-editorial text-2xl sm:text-3xl leading-[1.2] text-paper/95 max-w-md tracking-[-0.02em]">
-              Independent judging and clear results for every hackathon.
+            <p className="text-[18px] sm:text-[20px] text-chamber-ink font-medium leading-snug max-w-sm">
+              Independent hackathon judging and verified results.
             </p>
-            <p className="text-sm text-stone/80 leading-relaxed max-w-sm">
-              Manage event setup, team submissions, judge assignments, reviews, and result publication in one place.
-            </p>
+            <div className="flex flex-wrap items-center gap-3">
+              <ButtonLink href="/events" variant="accent" size="md">
+                Explore hackathons
+              </ButtonLink>
+              <ButtonLink href="/register" variant="outlineLight" size="md">
+                Create account
+              </ButtonLink>
+            </div>
           </div>
 
-          <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-8 text-sm">
+          <div className="lg:col-span-7 grid grid-cols-2 sm:grid-cols-3 gap-8 text-[14px]">
             <div className="space-y-3">
-              <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-brass-bright">
+              <p className="text-[12px] font-medium text-chamber-muted">
                 Platform
               </p>
-              <ul className="space-y-2.5 text-stone/90">
+              <ul className="space-y-2.5 text-chamber-ink/90">
                 <li>
-                  <Link href="/" className="hover:text-paper transition-colors">
+                  <Link href="/" className="hover:text-accent-signal transition-colors">
                     Overview
                   </Link>
                 </li>
                 <li>
-                  <Link href="/events" className="hover:text-paper transition-colors">
-                    Explore Events
+                  <Link href="/events" className="hover:text-accent-signal transition-colors">
+                    Hackathons
                   </Link>
                 </li>
                 <li>
-                  <Link href="/#how-it-works" className="hover:text-paper transition-colors">
-                    How It Works
+                  <Link
+                    href="/#how-it-works"
+                    className="hover:text-accent-signal transition-colors"
+                  >
+                    How it works
                   </Link>
                 </li>
                 <li>
-                  <Link href={currentUser ? "/events" : "/login"} className="hover:text-paper transition-colors">
-                    {currentUser ? "Explore Events" : "Sign In"}
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/register" className="hover:text-paper transition-colors">
-                    Register
+                  <Link
+                    href={currentUser ? "/events" : "/login"}
+                    className="hover:text-accent-signal transition-colors"
+                  >
+                    {currentUser ? "Browse events" : "Sign in"}
                   </Link>
                 </li>
               </ul>
             </div>
 
             <div className="space-y-3">
-              <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-brass-bright">
-                Featured events
+              <p className="text-[12px] font-medium text-chamber-muted">
+                Workspaces
               </p>
-              <ul className="space-y-2.5 text-stone/90">
-                {featured.length > 0 ? featured.map((event) => (
-                  <li key={event.id}>
-                    <Link
-                      href={`/events/${event.slug}`}
-                      className="hover:text-paper transition-colors block leading-snug"
-                    >
-                      {event.name}
-                    </Link>
-                  </li>
-                )) : (
+              <ul className="space-y-2.5 text-chamber-ink/90">
+                <li>
+                  <Link href="/register" className="hover:text-accent-signal transition-colors">
+                    Participant Workspace
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/login" className="hover:text-accent-signal transition-colors">
+                    Judge Workspace
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/login" className="hover:text-accent-signal transition-colors">
+                    Organizer Workspace
+                  </Link>
+                </li>
+              </ul>
+            </div>
+
+            <div className="space-y-3">
+              <p className="text-[12px] font-medium text-chamber-muted">
+                Events
+              </p>
+              <ul className="space-y-2.5 text-chamber-ink/90">
+                {featured.length > 0 ? (
+                  featured.map((event) => (
+                    <li key={event.id}>
+                      <Link
+                        href={`/events/${event.slug}`}
+                        className="hover:text-accent-signal transition-colors block leading-snug"
+                      >
+                        {event.name}
+                      </Link>
+                    </li>
+                  ))
+                ) : (
                   <li>
-                    <Link href="/events" className="hover:text-paper transition-colors">
-                      Browse all events
+                    <Link
+                      href="/events"
+                      className="hover:text-accent-signal transition-colors"
+                    >
+                      Public directory
                     </Link>
                   </li>
                 )}
@@ -240,31 +338,30 @@ function PublicFooter() {
                   <li>
                     <Link
                       href={`/events/${publishedEvent.slug}/results`}
-                      className="hover:text-paper transition-colors text-brass-bright"
+                      className="text-accent-signal hover:underline transition-colors"
                     >
-                      Published results →
+                      Published results
                     </Link>
                   </li>
                 )}
               </ul>
             </div>
-
-
           </div>
         </div>
 
-        <div className="py-7 sm:py-8 border-b border-chamber-rule select-none overflow-hidden">
-          <div className="flex items-end justify-between gap-4">
-            <p className="font-editorial font-bold uppercase tracking-[0.06em] text-paper/[0.94] leading-[0.82] text-[clamp(3.4rem,13vw,9.8rem)]">
-              Verdict<span className="text-vermilion">.</span>
-            </p>
+        <div className="mt-14 pt-6 border-t border-chamber-rule flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-[13px] text-chamber-muted">
+          <p suppressHydrationWarning>© {new Date().getFullYear()} Verdict</p>
 
-          </div>
-        </div>
-
-        <div className="pt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 font-mono text-[10px] uppercase tracking-[0.12em] text-stone/65">
-          <p>© {new Date().getFullYear()} VERDICT Platform. Every project deserves a fair verdict.</p>
-          <p>Transparent Judging · Secure Results</p>
+          <Magnet strength={0.2}>
+            <button
+              type="button"
+              onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+              className="inline-flex items-center gap-1.5 text-chamber-ink/85 hover:text-accent-signal transition-colors cursor-pointer"
+            >
+              <span>Back to top</span>
+              <ArrowUp className="h-4 w-4" />
+            </button>
+          </Magnet>
         </div>
       </div>
     </footer>
@@ -273,31 +370,13 @@ function PublicFooter() {
 
 export function PublicShell({
   children,
-  useCurtain = false,
 }: {
   children: React.ReactNode;
+  headerTone?: "dark" | "light";
   useCurtain?: boolean;
 }) {
-  if (useCurtain) {
-    return (
-      <>
-        <ScrollProgressBar />
-        <FooterCurtain
-          content={
-            <div className="min-h-screen flex flex-col bg-paper">
-              <PublicHeader />
-              <main className="flex-1">{children}</main>
-            </div>
-          }
-          footer={<PublicFooter />}
-        />
-      </>
-    );
-  }
-
   return (
     <div className="min-h-screen flex flex-col bg-paper">
-      <ScrollProgressBar />
       <PublicHeader />
       <main className="flex-1">{children}</main>
       <PublicFooter />

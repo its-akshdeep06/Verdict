@@ -12,16 +12,15 @@ import {
   ClipboardCheck,
   FileText,
   FolderKanban,
-  Gavel,
   GitCompareArrows,
   LayoutDashboard,
   ListChecks,
   LogOut,
   Menu,
   Plus,
-  Scale,
   Settings2,
   ShieldCheck,
+  Scale,
   Trophy,
   UserCheck,
   Users,
@@ -141,31 +140,21 @@ export function WorkspaceShell({
   }, [currentUser, selectedEvent, currentRole, requiredRole]);
 
   const workspaceName = getWorkspaceName(requiredRole);
-  const accentStrip =
+  const roleDotColor =
     requiredRole === "organizer"
-      ? "border-t-vermilion"
+      ? "bg-accent"
       : requiredRole === "judge"
-      ? "border-t-ink"
-      : "border-t-pine";
-
-  const roleBadgeStyle =
-    requiredRole === "organizer"
-      ? "bg-vermilion-soft text-vermilion border-vermilion-border"
-      : requiredRole === "judge"
-      ? "bg-ink text-paper border-ink"
-      : "bg-pine-soft text-pine border-pine-border";
+      ? "bg-ink"
+      : "bg-pine";
 
   if (!hydrated) {
     return (
       <div className="min-h-screen bg-paper flex items-center justify-center">
-        <p className="font-mono text-xs uppercase tracking-[0.16em] text-ash">
-          Loading {workspaceName}…
-        </p>
+        <p className="text-sm text-ash">Loading {workspaceName}...</p>
       </div>
     );
   }
 
-  // Unauthenticated or mismatched event-scoped role guard
   if (!currentUser || !hasRequiredRoleForSelectedEvent) {
     const eligibleMemberships =
       currentUser?.memberships.filter((m) => m.role === requiredRole) ?? [];
@@ -203,8 +192,8 @@ export function WorkspaceShell({
         />
 
         {currentUser && eligibleMemberships.length > 0 && (
-          <div className="max-w-xl mx-auto mt-4 border border-stone bg-paper-soft p-5 rounded-xl">
-            <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-ash mb-3">
+          <div className="max-w-xl mx-auto mt-4 bg-ivory apple-shadow p-5 rounded-[14px]">
+            <p className="text-xs font-medium text-ash mb-3">
               Switch to an event where you hold {requiredRole} access
             </p>
             <div className="flex flex-wrap gap-2">
@@ -215,7 +204,7 @@ export function WorkspaceShell({
                     key={m.eventId}
                     type="button"
                     onClick={() => selectEventByIdOrSlug(m.eventId)}
-                    className="border border-stone bg-ivory hover:border-ink px-3 py-2 rounded-lg text-xs font-medium text-ink cursor-pointer"
+                    className="border border-stone-strong bg-ivory hover:border-ink px-3 py-2 rounded-[9px] text-xs font-medium text-ink cursor-pointer"
                   >
                     {ev?.name ?? m.eventId}
                   </button>
@@ -229,15 +218,15 @@ export function WorkspaceShell({
   }
 
   const sidebarContent = (onNavigate?: () => void) => (
-    <div className={cn("flex flex-col h-full bg-ivory border-r border-stone border-t-[3px]", accentStrip)}>
-      <div className="px-5 h-[68px] flex items-center justify-between border-b border-stone shrink-0">
-        <Link href="/" className="group flex items-center gap-2.5 min-w-0">
+    <div className="flex flex-col h-full bg-ivory border-r border-stone">
+      <div className="px-5 h-[60px] flex items-center justify-between border-b border-stone shrink-0">
+        <Link href="/" className="flex items-center gap-2.5 min-w-0">
           <BrandLogoMark tone="dark" size="sm" />
           <div className="leading-none min-w-0">
-            <p className="font-editorial font-bold text-sm tracking-[0.12em] uppercase text-ink">
+            <p className="font-sans font-semibold text-[15px] tracking-[-0.03em] text-ink">
               Verdict
             </p>
-            <p className="font-mono text-[9px] uppercase tracking-[0.14em] text-ash mt-1 truncate">
+            <p className="text-[11px] text-ash mt-0.5 truncate">
               {workspaceName}
             </p>
           </div>
@@ -254,25 +243,18 @@ export function WorkspaceShell({
         )}
       </div>
 
-      <div className="px-5 py-3.5 border-b border-stone/70 bg-paper-soft">
-        <p className="font-mono text-[9px] uppercase tracking-[0.14em] text-ash">
-          Active Event Role
-        </p>
-        <div className="mt-1.5 flex flex-wrap items-center gap-2">
-          <span
-            className={cn(
-              "inline-flex items-center gap-1.5 border rounded-full px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.08em]",
-              roleBadgeStyle
-            )}
-          >
-            {requiredRole === "judge" && <Gavel className="h-3 w-3" />}
-            {requiredRole}
+      <div className="px-5 py-3.5 border-b border-stone bg-paper-soft">
+        <p className="text-[11px] text-ash">Active event role</p>
+        <div className="mt-1.5 flex flex-wrap items-center gap-3">
+          <span className="inline-flex items-center gap-2 text-[13px] font-medium text-ink capitalize whitespace-nowrap">
+            <span aria-hidden="true" className={cn("h-1.5 w-1.5 rounded-full shrink-0", roleDotColor)} />
+            <span>{requiredRole}</span>
           </span>
           {selectedEvent && <StatusBadge status={selectedEvent.status} />}
         </div>
         {events.length > 1 && (
           <div className="mt-3 lg:hidden">
-            <label htmlFor="workspace-event-select-mobile" className="block font-mono text-[9px] uppercase tracking-[0.12em] text-ash mb-1.5">
+            <label htmlFor="workspace-event-select-mobile" className="block text-[11px] text-ash mb-1.5">
               Switch event
             </label>
             <select
@@ -285,7 +267,7 @@ export function WorkspaceShell({
                   onNavigate?.();
                 }
               }}
-              className="w-full min-w-0 bg-ivory border border-stone-strong rounded-lg px-2.5 py-2 text-xs font-medium text-ink cursor-pointer focus:outline-none focus:border-ink"
+              className="w-full min-w-0 bg-ivory border border-stone-strong rounded-[9px] px-2.5 py-2 text-xs font-medium text-ink cursor-pointer focus:outline-none focus:border-accent"
             >
               {events.map((evt) => (
                 <option key={evt.id} value={evt.id}>
@@ -306,36 +288,23 @@ export function WorkspaceShell({
           const isActive = item.matchExact
             ? pathname === item.href || pathname.startsWith("/participant/submission/preview")
             : pathname === item.href ||
-              (item.href !== "/events" &&
-                pathname.startsWith(`${item.href}/`));
+              (item.href !== "/events" && pathname.startsWith(`${item.href}/`));
           return (
             <Link
               key={item.href}
               href={item.href}
               onClick={onNavigate}
               className={cn(
-                "group flex items-center gap-3 px-3 py-2.5 rounded-lg text-[13px] font-medium transition-all duration-150 relative",
+                "flex items-center gap-3 px-3 py-2 rounded-[9px] text-[13.5px] transition-colors duration-150",
                 isActive
-                  ? "bg-paper text-ink border border-stone shadow-2xs"
-                  : "text-umber hover:text-ink hover:bg-paper-soft hover:translate-x-[2px] border border-transparent"
+                  ? "bg-bone text-ink font-medium"
+                  : "text-umber hover:text-ink hover:bg-paper-soft font-normal"
               )}
             >
-              {isActive && (
-                <span
-                  className={cn(
-                    "absolute left-0 top-1.5 bottom-1.5 w-[3px]",
-                    requiredRole === "organizer"
-                      ? "bg-vermilion"
-                      : requiredRole === "judge"
-                      ? "bg-ink"
-                      : "bg-pine"
-                  )}
-                />
-              )}
               <Icon
                 className={cn(
                   "h-4 w-4 shrink-0",
-                  isActive ? "text-ink" : "text-ash"
+                  isActive ? "text-accent" : "text-ash"
                 )}
               />
               <span className="truncate">{item.label}</span>
@@ -344,24 +313,23 @@ export function WorkspaceShell({
         })}
       </nav>
 
-      <div className="p-4 border-t border-stone bg-paper-soft space-y-2.5 shrink-0">
+      <div className="p-4 border-t border-stone bg-paper-soft shrink-0">
         <div className="flex items-center gap-2.5">
-          <div className="h-8 w-8 rounded-lg bg-ink text-paper flex items-center justify-center font-mono text-[11px] font-semibold shrink-0">
+          <div className="h-8 w-8 rounded-[9px] bg-ink text-ivory flex items-center justify-center font-mono text-[11px] font-medium shrink-0">
             {currentUser.initials}
           </div>
           <div className="min-w-0 flex-1">
-            <p className="text-xs font-semibold text-ink truncate">{currentUser.name}</p>
+            <p className="text-xs font-medium text-ink truncate">{currentUser.name}</p>
             <p className="text-[11px] text-ash truncate">{currentUser.email}</p>
           </div>
         </div>
-
       </div>
     </div>
   );
 
   return (
     <div className="min-h-screen bg-paper flex">
-      <aside className="hidden lg:block w-[256px] shrink-0 sticky top-0 h-screen">
+      <aside className="hidden lg:block w-[252px] shrink-0 sticky top-0 h-screen">
         {sidebarContent()}
       </aside>
 
@@ -373,13 +341,13 @@ export function WorkspaceShell({
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setMobileOpen(false)}
-              className="absolute inset-0 bg-chamber/55"
+              className="absolute inset-0 bg-chamber/45"
             />
             <motion.aside
               initial={{ x: "-100%" }}
               animate={{ x: 0 }}
               exit={{ x: "-100%" }}
-              transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
               id="workspace-mobile-nav"
               role="dialog"
               aria-modal="true"
@@ -393,7 +361,7 @@ export function WorkspaceShell({
       </AnimatePresence>
 
       <div className="flex-1 min-w-0 flex flex-col">
-        <header className="sticky top-0 z-40 h-[68px] bg-paper/94 backdrop-blur-md border-b border-stone px-4 sm:px-7 flex items-center justify-between gap-3">
+        <header className="sticky top-0 z-40 h-[60px] bg-paper/82 backdrop-blur-xl border-b border-stone px-4 sm:px-7 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
@@ -402,23 +370,23 @@ export function WorkspaceShell({
               aria-expanded={mobileOpen}
               aria-controls="workspace-mobile-nav"
               aria-haspopup="dialog"
-              className="lg:hidden h-9 w-9 flex items-center justify-center border border-stone bg-ivory hover:border-ink rounded-lg text-ink shrink-0 transition-colors cursor-pointer"
+              className="lg:hidden h-9 w-9 flex items-center justify-center border border-stone-strong bg-ivory rounded-[9px] text-ink shrink-0 cursor-pointer"
             >
               <Menu className="h-4.5 w-4.5" />
             </button>
             <div className="min-w-0">
               {breadcrumb && (
-                <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-ash truncate leading-none mb-1">
+                <p className="text-[11px] text-ash truncate leading-none mb-0.5">
                   {breadcrumb}
                 </p>
               )}
-              <h1 className="font-editorial text-lg sm:text-xl font-semibold text-ink tracking-[-0.02em] truncate leading-tight">
+              <h1 className="text-[17px] sm:text-[18px] font-semibold text-ink tracking-[-0.02em] truncate leading-tight">
                 {pageTitle}
               </h1>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+          <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
             {events.length > 0 && (
               <div className="hidden sm:flex items-center">
                 <label htmlFor="workspace-event-select" className="sr-only">
@@ -433,7 +401,7 @@ export function WorkspaceShell({
                       pushToast("Event context updated", "Workspace refreshed for selected event.", "info");
                     }
                   }}
-                  className="bg-ivory border border-stone-strong rounded-lg px-2.5 py-1.5 text-xs font-medium text-ink max-w-[190px] cursor-pointer transition-colors hover:border-ink focus:outline-none focus:border-ink"
+                  className="bg-ivory border border-stone-strong rounded-[9px] px-2.5 py-1.5 text-xs font-medium text-ink max-w-[190px] cursor-pointer focus:outline-none focus:border-accent"
                 >
                   {events.map((evt) => (
                     <option key={evt.id} value={evt.id}>
@@ -455,11 +423,11 @@ export function WorkspaceShell({
                 aria-expanded={notifOpen}
                 aria-controls="workspace-notifications"
                 aria-haspopup="dialog"
-                className="relative h-9 w-9 flex items-center justify-center border border-stone bg-ivory hover:border-ink rounded-lg text-ink transition-all duration-150 cursor-pointer"
+                className="relative h-9 w-9 flex items-center justify-center border border-stone-strong bg-ivory rounded-[9px] text-ink apple-shadow-sm cursor-pointer"
               >
                 <Bell className="h-4 w-4" />
                 {unreadCount > 0 && (
-                  <span className="absolute -top-1 -right-1 h-4 min-w-[16px] px-1 bg-vermilion text-paper font-mono text-[9px] font-bold rounded-full flex items-center justify-center">
+                  <span className="absolute -top-1 -right-1 h-4 min-w-[16px] px-1 bg-vermilion text-ivory font-mono text-[9px] font-medium rounded-full flex items-center justify-center">
                     {unreadCount}
                   </span>
                 )}
@@ -475,17 +443,17 @@ export function WorkspaceShell({
                     id="workspace-notifications"
                     role="dialog"
                     aria-label="Notifications"
-                    className="absolute right-0 mt-2 w-[320px] max-w-[calc(100vw-2rem)] bg-ivory border border-ink rounded-xl shadow-xl z-50 overflow-hidden"
+                    className="absolute right-0 mt-2 w-[320px] max-w-[calc(100vw-2rem)] bg-ivory rounded-[14px] apple-shadow z-50 overflow-hidden"
                   >
                     <div className="px-4 py-3 border-b border-stone flex items-center justify-between">
-                      <span className="font-mono text-[10px] uppercase tracking-[0.12em] font-semibold text-ink">
+                      <span className="text-xs font-medium text-ink">
                         Notices ({unreadCount} unread)
                       </span>
                       {unreadCount > 0 && (
                         <button
                           type="button"
                           onClick={() => void markAllNotificationsRead()}
-                          className="text-[11px] font-medium text-vermilion hover:underline cursor-pointer"
+                          className="text-xs font-medium text-accent hover:underline cursor-pointer"
                         >
                           Mark all read
                         </button>
@@ -507,20 +475,20 @@ export function WorkspaceShell({
                               if (n.href) router.push(n.href);
                             }}
                             className={cn(
-                              "w-full px-4 py-3 text-left cursor-pointer hover:bg-paper-soft focus-visible:bg-paper-soft transition-colors",
-                              !n.read && "bg-brass-soft/45"
+                              "w-full px-4 py-3 text-left cursor-pointer hover:bg-paper-soft transition-colors",
+                              !n.read && "bg-accent-soft/50"
                             )}
                           >
                             <div className="flex items-start justify-between gap-2">
-                              <p className="text-xs font-semibold text-ink">{n.title}</p>
+                              <p className="text-xs font-medium text-ink">{n.title}</p>
                               {!n.read && (
-                                <span className="h-1.5 w-1.5 rounded-full bg-vermilion mt-1 shrink-0" />
+                                <span className="h-1.5 w-1.5 rounded-full bg-accent mt-1 shrink-0" />
                               )}
                             </div>
                             <p className="text-xs text-umber mt-0.5 leading-relaxed">
                               {n.message}
                             </p>
-                            <p className="font-mono text-[9px] text-ash uppercase mt-1.5">
+                            <p className="text-[11px] text-ash mt-1">
                               {formatRelativeTime(n.timestamp)}
                             </p>
                           </button>
@@ -543,9 +511,9 @@ export function WorkspaceShell({
                 aria-expanded={profileOpen}
                 aria-controls="workspace-account-menu"
                 aria-haspopup="dialog"
-                className="flex items-center gap-2 border border-stone bg-ivory hover:border-ink px-2.5 h-9 rounded-lg transition-all duration-150 cursor-pointer"
+                className="flex items-center gap-2 border border-stone-strong bg-ivory px-2.5 h-9 rounded-[9px] apple-shadow-sm cursor-pointer"
               >
-                <span className="h-6 w-6 bg-ink text-paper font-mono text-[10px] font-semibold flex items-center justify-center rounded-md">
+                <span className="h-6 w-6 bg-ink text-ivory font-mono text-[10px] font-medium flex items-center justify-center rounded-[6px]">
                   {currentUser.initials}
                 </span>
                 <span className="hidden md:inline text-xs font-medium text-ink max-w-[110px] truncate">
@@ -564,20 +532,20 @@ export function WorkspaceShell({
                     id="workspace-account-menu"
                     role="dialog"
                     aria-label="Account menu"
-                    className="absolute right-0 mt-2 w-[260px] max-w-[calc(100vw-2rem)] bg-ivory border border-ink rounded-xl shadow-xl z-50 overflow-hidden"
+                    className="absolute right-0 mt-2 w-[260px] max-w-[calc(100vw-2rem)] bg-ivory rounded-[14px] apple-shadow z-50 overflow-hidden"
                   >
                     <div className="px-4 py-3 border-b border-stone bg-paper-soft">
-                      <p className="text-xs font-semibold text-ink">{currentUser.name}</p>
+                      <p className="text-xs font-medium text-ink">{currentUser.name}</p>
                       <p className="text-[11px] text-ash truncate">{currentUser.email}</p>
-                      <p className="font-mono text-[9px] uppercase tracking-[0.12em] text-pine mt-1">
-                        {currentUser.emailVerified ? "Verified Email" : "Verification Pending"}
+                      <p className="text-[11px] text-pine mt-1">
+                        {currentUser.emailVerified ? "Verified email" : "Verification pending"}
                       </p>
                     </div>
 
                     {currentUser.memberships.length > 0 && (
                       <div className="p-2 border-b border-stone">
-                        <p className="px-2 py-1 font-mono text-[9px] uppercase tracking-[0.14em] text-ash">
-                          Your Event Memberships
+                        <p className="px-2 py-1 text-[11px] text-ash">
+                          Event memberships
                         </p>
                         {currentUser.memberships.map((m) => {
                           const ev = events.find((e) => e.id === m.eventId);
@@ -590,10 +558,10 @@ export function WorkspaceShell({
                                 setProfileOpen(false);
                                 router.push(getHomeRouteForRole(m.role));
                               }}
-                              className="w-full text-left px-2.5 py-2 text-xs rounded-lg flex items-center justify-between text-umber hover:bg-paper-soft hover:text-ink cursor-pointer"
+                              className="w-full text-left px-2.5 py-2 text-xs rounded-[8px] flex items-center justify-between text-umber hover:bg-paper-soft hover:text-ink cursor-pointer"
                             >
                               <span className="truncate">{ev?.name ?? "Event"}</span>
-                              <span className="font-mono text-[9px] uppercase tracking-[0.08em] text-ash ml-2">
+                              <span className="text-[11px] text-ash capitalize ml-2">
                                 {m.role}
                               </span>
                             </button>
@@ -606,10 +574,10 @@ export function WorkspaceShell({
                       <Link
                         href="/events"
                         onClick={() => setProfileOpen(false)}
-                        className="w-full text-left px-2.5 py-2 text-xs text-umber hover:text-ink hover:bg-paper-soft rounded-lg flex items-center gap-2"
+                        className="w-full text-left px-2.5 py-2 text-xs text-umber hover:text-ink hover:bg-paper-soft rounded-[8px] flex items-center gap-2"
                       >
                         <Calendar className="h-3.5 w-3.5" />
-                        Explore Events
+                        Explore events
                       </Link>
                       <button
                         type="button"
@@ -618,10 +586,10 @@ export function WorkspaceShell({
                           setProfileOpen(false);
                           router.push("/");
                         }}
-                        className="w-full text-left px-2.5 py-2 text-xs text-vermilion hover:bg-vermilion-soft rounded-lg flex items-center gap-2 cursor-pointer"
+                        className="w-full text-left px-2.5 py-2 text-xs text-vermilion hover:bg-vermilion-soft rounded-[8px] flex items-center gap-2 cursor-pointer"
                       >
                         <LogOut className="h-3.5 w-3.5" />
-                        Sign Out
+                        Sign out
                       </button>
                     </div>
                   </motion.div>
@@ -632,7 +600,7 @@ export function WorkspaceShell({
         </header>
 
         <main
-          className="flex-1 px-4 sm:px-7 py-6 sm:py-8 max-w-[1320px] w-full mx-auto"
+          className="flex-1 px-4 sm:px-7 py-6 sm:py-8 max-w-[1280px] w-full mx-auto"
           onClick={() => {
             if (notifOpen) setNotifOpen(false);
             if (profileOpen) setProfileOpen(false);
@@ -640,7 +608,6 @@ export function WorkspaceShell({
         >
           {children}
         </main>
-
       </div>
     </div>
   );

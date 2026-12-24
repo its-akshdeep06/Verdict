@@ -170,7 +170,7 @@ export default function SubmissionPreviewPage() {
           </div>
         )}
 
-        <Card className="p-6 sm:p-10 space-y-8 border-t-[3px] border-t-ink">
+        <Card className="p-6 sm:p-10 space-y-8">
           <header className="space-y-2 pb-6 border-b border-stone">
             <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-vermilion font-semibold">
               {submission.docketId} · {track?.name ?? "Track"} · {teamName}
@@ -215,11 +215,7 @@ export default function SubmissionPreviewPage() {
             </div>
             <div>
               <h3 className="font-mono text-[10px] uppercase tracking-[0.14em] text-ash mb-2">Technology Stack</h3>
-              <div className="flex flex-wrap gap-1.5">
-                {submission.techStack.map((tech) => (
-                  <span key={tech} className="font-mono text-[11px] bg-bone text-ink px-2.5 py-0.5 rounded-lg">{tech}</span>
-                ))}
-              </div>
+              <p className="text-sm text-ink">{submission.techStack.join(" · ")}</p>
             </div>
           </section>
 

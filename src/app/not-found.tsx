@@ -1,27 +1,28 @@
 import { PublicShell } from "@/components/layout/PublicShell";
 import { ButtonLink } from "@/components/ui/Primitives";
-import { Scale } from "lucide-react";
+import { BrandLogoMark } from "@/components/ui/BrandMark";
 
 export default function NotFound() {
   return (
     <PublicShell>
-      <div className="max-w-2xl mx-auto px-5 py-24 sm:py-32 text-center">
-        <div className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.18em] text-vermilion border border-vermilion-border bg-vermilion-soft px-3 py-1 mb-6">
-          <Scale className="h-3.5 w-3.5" />
-          Error 404 · Unlisted Docket
-        </div>
-        <h1 className="font-editorial text-4xl sm:text-6xl font-semibold text-ink tracking-[-0.03em]">
-          This record could not be found.
-        </h1>
-        <p className="text-base text-umber mt-4 max-w-md mx-auto leading-relaxed">
-          The page you requested may have moved, never existed, or require an active
-          event session.
-        </p>
-        <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-          <ButtonLink href="/">Return Home</ButtonLink>
-          <ButtonLink href="/events" variant="secondary">
-            Explore Events
-          </ButtonLink>
+      <div className="max-w-lg mx-auto px-5 py-24 sm:py-32">
+        <div className="bg-ivory rounded-[18px] p-10 text-center apple-shadow">
+          <div className="flex justify-center mb-5">
+            <BrandLogoMark tone="dark" size="lg" />
+          </div>
+          <h1 className="font-display text-3xl font-semibold text-ink tracking-[-0.03em]">
+            Page not found
+          </h1>
+          <p className="text-sm text-umber mt-3 leading-relaxed">
+            The page you requested may have moved, never existed, or require an
+            active event session.
+          </p>
+          <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
+            <ButtonLink href="/">Return home</ButtonLink>
+            <ButtonLink href="/events" variant="secondary">
+              Explore hackathons
+            </ButtonLink>
+          </div>
         </div>
       </div>
     </PublicShell>
