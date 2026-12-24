@@ -221,9 +221,9 @@ export default function OrganizerSubmissionsPage() {
         <Drawer open={Boolean(selected)} onClose={() => setSelected(null)} title={selected?.title ?? ""} subtitle={selected?.docketId}>
           {selected && (
             <div className="space-y-5 text-sm">
-              <div className="flex items-center justify-between"><StatusBadge status={selected.status} /><span className="text-xs text-ash">{selected.teamName}</span></div>
+              <div className="flex flex-wrap items-center justify-between gap-2"><StatusBadge status={selected.status} /><span className="text-xs text-ash break-words">{selected.teamName}</span></div>
               <p className="text-xs text-umber leading-relaxed">{selected.tagline || "No project tagline supplied."}</p>
-              <div className="grid grid-cols-2 gap-3 text-xs">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                 <div><p className="text-ash font-mono uppercase text-[10px]">Track</p><p className="text-ink mt-1">{selected.trackName}</p></div>
                 <div><p className="text-ash font-mono uppercase text-[10px]">Supporting files</p><p className="text-ink mt-1">{selected.fileCount}</p></div>
                 <div><p className="text-ash font-mono uppercase text-[10px]">Last updated</p><p className="text-ink mt-1">{selected.updatedAt ? formatDateTime(selected.updatedAt, selectedEvent.timezone) : "—"}</p></div>

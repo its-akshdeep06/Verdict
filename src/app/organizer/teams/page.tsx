@@ -178,7 +178,7 @@ export default function OrganizerTeamsPage() {
         <Drawer open={Boolean(selectedTeam)} onClose={() => setSelectedTeam(null)} title={selectedTeam?.name ?? ""} subtitle={selectedTeam?.trackName}>
           {selectedTeam && (
             <div className="space-y-5">
-              <div className="grid grid-cols-2 gap-3 text-xs">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                 <div><p className="font-mono text-[10px] uppercase text-ash">Leader</p><p className="text-ink mt-1">{selectedTeam.leaderName}</p></div>
                 <div><p className="font-mono text-[10px] uppercase text-ash">Created</p><p className="text-ink mt-1">{selectedTeam.createdAt ? formatDateTime(selectedTeam.createdAt, selectedEvent.timezone) : "—"}</p></div>
               </div>

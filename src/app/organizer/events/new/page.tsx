@@ -181,8 +181,8 @@ export default function CreateEventPage() {
 
           {step === 4 && <div className="space-y-5">
             <div className="rounded-xl border border-stone bg-paper-soft p-5">
-              <div className="flex justify-between gap-4"><div><h3 className="font-editorial text-xl font-semibold text-ink">{name || "Untitled hackathon"}</h3><p className="text-sm text-umber mt-1">{tagline}</p></div><span className="rounded-full bg-stone px-3 py-1 text-[10px] font-mono uppercase text-umber h-fit">Private draft</span></div>
-              <div className="grid grid-cols-2 gap-4 mt-5 text-sm">
+              <div className="flex flex-wrap justify-between gap-4"><div className="min-w-0 flex-1"><h3 className="font-editorial text-xl font-semibold text-ink break-words">{name || "Untitled hackathon"}</h3><p className="text-sm text-umber mt-1">{tagline}</p></div><span className="rounded-full bg-stone px-3 py-1 text-[10px] font-mono uppercase text-umber h-fit">Private draft</span></div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-5 text-sm">
                 <div><p className="text-[10px] uppercase text-ash">Organizer</p><p>{organizerOrg || "Not specified"}</p></div><div><p className="text-[10px] uppercase text-ash">Format</p><p>{format}</p></div>
                 <div><p className="text-[10px] uppercase text-ash">Location</p><p>{location || "Not specified"}</p></div><div><p className="text-[10px] uppercase text-ash">Timezone</p><p>{timezone}</p></div>
                 <div><p className="text-[10px] uppercase text-ash">Tracks</p><p>{tracks.length}</p></div><div><p className="text-[10px] uppercase text-ash">Team size</p><p>{minTeamSize}–{maxTeamSize}</p></div>
